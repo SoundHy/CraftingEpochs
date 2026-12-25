@@ -1,0 +1,27 @@
+<div id="game" hidden>
+<header><div class="wrap bar"><div class="brand"><i></i><span id="era">河谷工坊</span></div><nav><a href="#about">玩法介绍</a><a href="#play" id="pause">暂停</a><a href="#play" id="reset">重开</a></nav></div></header>
+<div class="stock"><div class="wrap" id="resources"></div></div>
+<main class="wrap">
+<div class="goal" id="goal"></div>
+<div class="layout">
+<div class="left">
+<div id="scene">MILLART
+<svg id="gate" hidden viewBox="0 0 180 100" shape-rendering="crispEdges" role="img" aria-label="分步建造的百工之门">
+<defs><pattern id="brick" width="12" height="8" patternUnits="userSpaceOnUse"><rect width="12" height="8" fill="#806b59"/><path fill="#ad9271" d="M0 0h11v3H0ZM-6 4H5v3H-6Zm12 0h11v3H6Z"/></pattern>
+<g id="cog"><path stroke="#74432b" stroke-width="6" d="M-14 0H14M0-14V14M-10-10L10 10M-10 10L10-10"/><circle r="10" fill="none" stroke="#cc773e" stroke-width="4"/><rect width="6" height="6" x="-3" y="-3" fill="#ffd987"/></g></defs>
+<rect width="180" height="100" fill="#295050"/><path fill="#376962" d="M0 44L25 15 60 63 87 22 90 70 145 8 180 54V100H0"/><path fill="#8c9c54" d="M0 77H180V100H0Z"/><path fill="#c3a367" d="M65 80H115L147 100H33Z"/>
+<g id="portal"><path fill="#66dfc6" stroke="#f6e99f" stroke-width="3" d="M68 80V40L90 21 112 40V80Z"/><path fill="#faf6bb" d="M76 76V45L90 32 104 45V76Z"/></g>
+<g id="pg0"><path fill="url(#brick)" stroke="#523728" stroke-width="2" d="M36 84V29H66V84ZM114 84V29H144V84Z"/><path d="M37 28H143V34H37ZM30 78H69V86H30ZM111 78H150V86H111Z" fill="#573729"/></g>
+<g id="pg1"><path fill="#b96335" stroke="#532f22" stroke-width="2" d="M28 83V61H44V83ZM136 83V61H152V83Z"/><path d="M32 79V71H40V79ZM140 79V71H148V79Z" fill="#ffd260"/><path fill="none" d="M36 60V44H50V32M144 60V44H130V32" stroke="#e09342" stroke-width="4"/></g>
+<g id="pg2"><path d="M25 31L52 9 69 20 90 3 111 20 128 9 155 31Z" fill="#c86137" stroke="#73352a" stroke-width="3"/><path d="M69 47V36L90 19 111 36V47" fill="none" stroke="#edbc6c" stroke-width="5"/><use href="#cog" x="51" y="50"/><use href="#cog" x="129" y="50"/><rect x="87" y="12" width="6" height="6" fill="#ffeda7"/></g></svg>
+<div id="weather"></div><span id="clock"></span></div>
+<div class="gather"><button id="wood">伐木 <b>＋6 木</b></button><button id="rock">采矿 <b>＋4 铁 · 3 土</b></button></div>
+<div class="tele"><div id="line"></div><div id="job"></div></div>
+</div>
+<div class="right">
+<div id="tabs"></div><div id="flash" role="status"></div><div id="actions"></div></div>
+</div>
+<details><summary>操作说明与最近记录</summary><p class="mut">点击上方目标可以前往对应页面。采集有短暂冷却，成本为每次实际扣除量。研究与自动生产同步进行，切换到后台会暂停。可随时调整产线，手动加工始终可用。遗迹支线和工坊增益均为本次试玩的简化设计。</p><p id="saveinfo"></p><ol id="log"></ol></details>
+</main>
+<dialog id="pop"><h2 id="popTitle"></h2><p id="popText"></p><div class="group2"><button id="ok">继续</button><button class="outline" id="no">取消</button></div></dialog>
+</div>
