@@ -1,0 +1,80 @@
+name: Publish T0 playtest
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/playtest.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: crafting-epochs-playtest-010
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'SoundHy/CraftingEpochs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version is new
+        run: |
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "v0.1.0 already exists, leaving it unchanged."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Build the playtest and simulate the gate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          # Normalize final newlines from web-based edits of inline assets.
+          for name in ['river.svg', 'game.css', 'game.html', 'game.js']:
+              p = Path('work') / name
+              p.write_bytes(p.read_bytes().rstrip(b'\r\n') + (b'' if name.endswith('.svg') else b'\n'))
+          PY
+          python3 -X utf8 build.py
+      - name: Compare with local playtest and package downloads
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from zipfile import ZipFile, ZIP_DEFLATED
+          target = Path('publish')
+          expected = {
+              '工艺纪元_全局与T0设计文档_v1.0.html': '92061f418e787e5e0d702b310e82d0dfcdf2a699d368e9e4c928d0310329d36d',
+              '工艺纪元_开发方案与试玩指南_v1.0.html': '160f947f9efda47d5ed6cc10e73a330946c36edd140457f1a4d3719d526d6948',
+              '工艺纪元_玩法介绍与河谷试玩.html': 'fec81f57f925deefce58f9ca9b35abe716f64459536e390dc5678836965a814a',
+          }
+          for name, digest in expected.items():
+              assert sha256((target / name).read_bytes()).hexdigest() == digest, name
+              print('Verified', name)
+          pack = target / 'CraftingEpochs_T0_1.21.1.zip'
+          with ZipFile(pack) as z:
+              assert z.testzip() is None
+              assert sha256(b''.join(z.read(k) for k in sorted(z.namelist()))).hexdigest() == '16d5cc0c110c20eb6049c5ada033de9cc33b2b08225dfc1a4e0d427634715d6c'
+          with ZipFile('CraftingEpochs-Playtest-v0.1.0.zip', 'w', ZIP_DEFLATED) as z:
+              for p in [pack] + [target / name for name in expected]:
+                  z.write(p, p.name)
+              z.writestr('先读我.txt', ('解压外层压缩包。直接打开「工艺纪元_玩法介绍与河谷试玩.html」即可离线试玩。\n游戏内测试请将 CraftingEpochs_T0_1.21.1.zip 原样装进 Minecraft Java 1.21.1 全新单人测试世界，进入后输入 /trigger ce_river 。\n安装步骤与施工图见「工艺纪元_开发方案与试玩指南_v1.0.html」前两节。\n试玩反馈 https://github.com/SoundHy/CraftingEpochs/issues\n').encode('utf-8-sig'))
+          PY
+      - name: Commit generated files and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publish work/river.svg work/game.css work/game.html work/game.js
+          if ! git diff --cached --quiet; then
+            git commit -m '发布经过核对的网页、文档与 Java 1.21.1 数据包'
+            git push origin HEAD:main
+          fi
+          cat > notes.md <<'NOTES'
+          ## 从河谷工坊到百工之门
+          - [完整试玩包](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.1.0/CraftingEpochs-Playtest-v0.1.0.zip)　解压后用浏览器打开「玩法介绍与河谷试玩」HTML。含两份完整文档和施工图。
+          - [仅下载游戏数据包](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.1.0/CraftingEpochs_T0_1.21.1.zip)　适用 Minecraft Java 1.21.1。原样放进全新单人测试世界的 `datapacks`，进世界后输入 `/trigger ce_river`。
+          - [安装说明](https://github.com/SoundHy/CraftingEpochs#readme) · [提交试玩反馈](https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md)
+
+          网页已测试水车与风车两条路线。数据包完成静态检查及逻辑模拟，实机表现待测试。两个版本在 T1 点火时结束，不含正式 Mod JAR，进度不互通。
+          NOTES
+          gh release create v0.1.0 --target "$(git rev-parse HEAD)" --title "工艺纪元 v0.1.0 · 百工之门" --notes-file notes.md CraftingEpochs-Playtest-v0.1.0.zip publish/CraftingEpochs_T0_1.21.1.zip
