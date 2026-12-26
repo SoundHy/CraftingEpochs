@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftingepochs:block/wheel",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "craftingepochs:block/wheel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "craftingepochs:block/wheel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "craftingepochs:block/wheel",
+      "y": 270
+    }
+  }
+}

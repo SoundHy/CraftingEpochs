@@ -1,0 +1,27 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+group = 'dev.craftingepochs'
+version = '0.2.0'
+base.archivesName = 'CraftingEpochs-1.21.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.217'
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+        gameTestServer { type = 'gameTestServer' }
+    }
+    mods {
+        craftingepochs { sourceSet sourceSets.main }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// In-game regression tests are available to the dev server only.
+tasks.named('jar') {
+    exclude '**/WorkshopTests*.class', 'data/craftingepochs/structure/test_room.nbt'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
