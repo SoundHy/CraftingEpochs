@@ -16,12 +16,12 @@ import static dev.craftingepochs.Epochs.*;
 
 @EventBusSubscriber(modid=Epochs.ID, value=Dist.CLIENT)
 public final class Client implements BlockEntityRenderer<Workshop> {
-    static final ModelResourceLocation ROTOR = model("rotor"), CRANK = model("crank");
+    static final ModelResourceLocation ROTOR = model("rotor"), CRANK = model("crank"), SAILS = model("sails");
     static ModelResourceLocation model(String id) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(ID,"block/"+id));
     }
     @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){ e.register(MENU.get(), BenchScreen::new); }
-    @SubscribeEvent public static void models(ModelEvent.RegisterAdditional e){e.register(ROTOR);e.register(CRANK);}
+    @SubscribeEvent public static void models(ModelEvent.RegisterAdditional e){e.register(ROTOR);e.register(CRANK);e.register(SAILS);}
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){
         e.registerBlockEntityRenderer(TYPE.get(), context -> new Client());
     }
@@ -30,7 +30,7 @@ public final class Client implements BlockEntityRenderer<Workshop> {
         var state=w.getBlockState();
         if(state.is(DESK.get()))return;
         var mc=Minecraft.getInstance();
-        var moving=mc.getModelManager().getModel(state.is(WHEEL.get())?ROTOR:CRANK);
+        var moving=mc.getModelManager().getModel(state.is(WHEEL.get())?ROTOR:state.is(WIND.get())?SAILS:CRANK);
         pose.pushPose();
         pose.translate(.5,.5,.5);
         float yaw=switch(state.getValue(Machine.FACE)){

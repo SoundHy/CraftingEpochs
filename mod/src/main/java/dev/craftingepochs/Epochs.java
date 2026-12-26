@@ -23,11 +23,15 @@ public final class Epochs {
     static final DeferredBlock<Machine> DESK = machine("desk");
     static final DeferredBlock<Machine> MILL = machine("mill");
     static final DeferredBlock<Machine> WHEEL = machine("wheel");
+    static final DeferredBlock<Machine> WIND = machine("windmill");
+    static final DeferredItem<Item> BLANK = ITEMS.registerSimpleItem("blank");
+    static final DeferredItem<Item> PRECISION = ITEMS.registerSimpleItem("precision");
+    static final DeferredItem<Item> CORE = ITEMS.registerSimpleItem("steam_core");
     static final DeferredItem<Item> SHAFT = ITEMS.registerSimpleItem("shaft");
     static final DeferredItem<Item> FITTING = ITEMS.registerSimpleItem("fitting");
     static final DeferredItem<Item> GEAR = ITEMS.registerSimpleItem("gear");
     static final Supplier<BlockEntityType<Workshop>> TYPE = TYPES.register("workshop",
-        () -> BlockEntityType.Builder.of(Workshop::new, DESK.get(), MILL.get(), WHEEL.get()).build(null));
+        () -> BlockEntityType.Builder.of(Workshop::new, DESK.get(), MILL.get(), WHEEL.get(), WIND.get()).build(null));
     static final Supplier<MenuType<BenchMenu>> MENU = MENUS.register("workshop",
         () -> IMenuTypeExtension.create(BenchMenu::new));
 

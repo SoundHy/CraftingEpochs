@@ -83,7 +83,7 @@ public final class WorkshopTests {
         var menu=w.createMenu(1,player.getInventory(),player);
         menu.tray.setItem(0,new ItemStack(Items.OAK_LOG,2));
         menu.tray.setItem(1,new ItemStack(Items.COBBLESTONE,4));
-        h.assertTrue(!menu.clickMenuButton(player,8),"locked mill crafted");
+        h.assertTrue(!menu.clickMenuButton(player,Plans.COUNT+3),"locked mill crafted");
         h.assertTrue(menu.clickMenuButton(player,0) && menu.tray.isEmpty(),"tray payment");
         h.assertTrue(!menu.clickMenuButton(player,0),"duplicate button");
         h.setBlock(pos,Blocks.AIR);
@@ -97,7 +97,7 @@ public final class WorkshopTests {
         var other=second.createMenu(2,inv,player);
         inv.add(new ItemStack(Items.BIRCH_LOG));
         inv.add(new ItemStack(Items.COBBLESTONE,3));
-        h.assertTrue(other.clickMenuButton(player,5) && inv.countItem(Items.STONE_AXE)==1,"assembly");
+        h.assertTrue(other.clickMenuButton(player,Plans.COUNT) && inv.countItem(Items.STONE_AXE)==1,"assembly");
         h.succeed();
     }
     @GameTest(template="test_room")
@@ -114,6 +114,85 @@ public final class WorkshopTests {
         net.minecraft.world.level.block.entity.HopperBlockEntity hopper=h.getBlockEntity(p.below());
         h.assertTrue(net.minecraft.world.level.block.entity.HopperBlockEntity.suckInItems(h.getLevel(),hopper),"hopper extraction");
         h.assertTrue(hopper.countItem(Items.IRON_NUGGET)==1 && inv.getStackInSlot(2).getCount()==9,"iron yield");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void wind(GameTestHelper h) {
+        BlockPos p=new BlockPos(2,2,4), wind=p.east(), obstacle=wind.north(2).west();
+        h.setBlock(p,MILL.get());
+        h.setBlock(wind,WIND.get());
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        Workshop mill=h.getBlockEntity(p);
+        mill.assign(player);
+        var level=h.getLevel();
+        var data=Research.of(level);
+        var team=data.get(player.getUUID(),level.getGameTime());
+        team.known=15;
+        h.assertTrue(!team.ready(Plans.MACHINING),"no source researched");
+        team.known|=1<<5;
+        h.assertTrue(team.ready(Plans.MACHINING) && Plans.ready(1<<4,Plans.MACHINING),"alternative power branch");
+        team.known|=1<<Plans.MACHINING;
+        h.assertTrue(!team.ready(Plans.GATE),"missing production proof");
+        mill.io.insertItem(0,new ItemStack(BLANK.get()),false);
+        mill.io.insertItem(1,new ItemStack(FITTING.get()),false);
+        h.assertTrue(mill.drive()==2,"windmill failed to drive");
+        for(int i=0;i<40;i++)mill.tick(level,mill.getBlockState());
+        h.setBlock(obstacle,Blocks.GLASS);
+        mill.crank(player);
+        mill.tick(level,mill.getBlockState());
+        h.assertTrue(mill.issue()==3 && mill.progress==40 && !team.machined,"wind obstruction or crank bypass");
+        CompoundTag saved=mill.saveWithoutMetadata(level.registryAccess());
+        h.setBlock(p,Blocks.AIR);
+        h.setBlock(p,MILL.get());
+        mill=h.getBlockEntity(p);
+        mill.loadWithComponents(saved,level.registryAccess());
+        h.setBlock(obstacle,Blocks.AIR);
+        for(int i=0;i<40;i++)mill.tick(level,mill.getBlockState());
+        h.assertTrue(team.ready(Plans.GATE) && mill.io.getStackInSlot(2).is(PRECISION.get()),"lost operator or precise output");
+        h.assertTrue(mill.io.getStackInSlot(0).isEmpty() && mill.io.getStackInSlot(1).isEmpty(),"free part");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void gate(GameTestHelper h) {
+        var level=h.getLevel();
+        var pos=new BlockPos(2,1,3);
+        h.setBlock(pos,DESK.get().defaultBlockState().setValue(Machine.FACE,Direction.WEST));
+        Workshop desk=h.getBlockEntity(pos);
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=player.getInventory();
+        var data=Research.of(level);
+        var team=data.get(player.getUUID(),level.getGameTime());
+        team.known=(1<<Plans.COUNT)-1;
+        team.machined=true;
+        BlockPos centre=pos.east(2);
+        for(int x=-2;x<=2;x++){
+            h.setBlock(centre.south(x),Blocks.STONE_BRICKS);
+            h.setBlock(centre.south(x).above(4),x==0?Blocks.FURNACE:Blocks.BIRCH_PLANKS);
+            if(Math.abs(x)==2)for(int y=1;y<=3;y++)h.setBlock(centre.south(x).above(y),Blocks.OAK_LOG);
+        }
+        Gate.inspect(level,desk,player,true);
+        h.assertTrue(team.gate==null,"no core");
+        bag.add(new ItemStack(CORE.get(),2));
+        h.setBlock(centre.above(),Blocks.GLASS);
+        var fail=Gate.check(level,desk,null);
+        h.assertTrue(fail.errors()==1 && fail.message().contains("空气"),"opening not checked");
+        Gate.inspect(level,desk,player,true);
+        h.assertTrue(bag.countItem(CORE.get())==2 && team.gate==null,"failed check consumed core");
+        h.setBlock(centre.above(),Blocks.AIR);
+        Gate.inspect(level,desk,player,false);
+        h.assertTrue(team.gate==null,"preview ignited gate");
+        Gate.inspect(level,desk,player,true);
+        h.assertTrue(h.absolutePos(centre).equals(team.gate) && bag.countItem(CORE.get())==1,"sideways gate failed");
+        h.setBlock(centre.above(4),Blocks.AIR);
+        h.assertTrue(Gate.check(level,desk,null).errors()==1 && team.gate!=null,"lost T1 on damage");
+        h.setBlock(centre.above(4),Blocks.FURNACE);
+        Gate.inspect(level,desk,player,true);
+        h.assertTrue(bag.countItem(CORE.get())==1,"repeat ignition charged player");
+        var reg=level.registryAccess();
+        var t=Research.load(data.save(new CompoundTag(),reg),reg).get(player.getUUID(),level.getGameTime());
+        h.assertTrue(t.machined && team.gate.equals(t.gate),"T1 not saved");
         h.succeed();
     }
 }

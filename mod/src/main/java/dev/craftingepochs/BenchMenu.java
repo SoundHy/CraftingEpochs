@@ -12,6 +12,7 @@ import net.neoforged.neoforge.items.*;
 import static dev.craftingepochs.Epochs.*;
 
 final class BenchMenu extends AbstractContainerMenu {
+    static final int INSPECT=100, IGNITE=101;
     final boolean desk;
     final Inventory bag;
     final SimpleContainer tray = new SimpleContainer(3);
@@ -58,12 +59,13 @@ final class BenchMenu extends AbstractContainerMenu {
             long now=level.getServer().overworld().getGameTime();
             Research.Team t=Research.of(level).get(bag.player.getUUID(),now);
             data.set(0,t.known);
+            data.set(3,(t.machined?1:0)|(t.gate!=null?2:0));
             data.set(1,t.job+1);
             data.set(2,(int)Math.max(0,t.due-now));
         }else{
             data.set(0,station.progress);
             data.set(1,station.issue());
-            data.set(2,station.powered()?1:0);
+            data.set(2,station.drive());
         }
     }
     @Override public void broadcastChanges(){sync();super.broadcastChanges();}
@@ -76,6 +78,12 @@ final class BenchMenu extends AbstractContainerMenu {
         ServerLevel level=(ServerLevel)station.getLevel();
         long now=level.getServer().overworld().getGameTime();
         Research research=Research.of(level);
+        if(button==INSPECT || button==IGNITE){
+            String result=Gate.inspect(level,station,p,button==IGNITE);
+            p.closeContainer();
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal(result),false);
+            return true;
+        }
         if(button<Plans.COUNT){
             return research.start(p.getUUID(),now,button,()->Plans.pay(source(),Plans.STUDY[button]));
         }

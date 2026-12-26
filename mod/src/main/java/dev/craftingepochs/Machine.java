@@ -27,6 +27,11 @@ final class Machine extends Block implements EntityBlock {
     @Override public BlockState getStateForPlacement(BlockPlaceContext c) {
         return defaultBlockState().setValue(FACE, c.getHorizontalDirection().getOpposite());
     }
+    @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                                      net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        if (!level.isClientSide && state.is(MILL.get()) && placer instanceof Player player &&
+                level.getBlockEntity(pos) instanceof Workshop shop) shop.assign(player);
+    }
     @Override public BlockEntity newBlockEntity(BlockPos p, BlockState s) { return new Workshop(p,s); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> type) {
         if (s.is(DESK.get()) || type != TYPE.get()) return null;
@@ -34,11 +39,12 @@ final class Machine extends Block implements EntityBlock {
     }
     @Override protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player player, BlockHitResult hit) {
         if (!l.isClientSide && l.getBlockEntity(p) instanceof Workshop w) {
-            if (s.is(WHEEL.get())) {
+            if (s.is(WHEEL.get()) || s.is(WIND.get())) {
                 player.displayClientMessage(Component.literal(w.wheelInfo()),true);
             } else if (s.is(MILL.get()) && hit.getDirection()==s.getValue(FACE) && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown()) {
                 w.crank(player);
             } else {
+                if (s.is(MILL.get())) w.assign(player);
                 player.openMenu(w, buf -> { buf.writeBlockPos(p); buf.writeBoolean(s.is(DESK.get())); });
             }
         }

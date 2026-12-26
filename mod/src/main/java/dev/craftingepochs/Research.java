@@ -2,6 +2,7 @@ package dev.craftingepochs;
 
 import java.util.*;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -12,11 +13,14 @@ final class Research extends SavedData {
     private final Map<UUID, Team> teams = new HashMap<>();
     static final class Team {
         int known;
+        boolean machined;
+        BlockPos gate; // The first successful overworld ignition also unlocks T1.
+
         int job = -1;
         long due;
 
         boolean learned(int tech) { return (known & (1 << tech)) != 0; }
-        boolean ready(int tech) { return (known & Plans.REQUIRES[tech]) == Plans.REQUIRES[tech]; }
+        boolean ready(int tech) { return Plans.ready(known,tech) && (tech != Plans.GATE || machined); }
     }
 
     static Research of(ServerLevel level) {
@@ -50,6 +54,8 @@ final class Research extends SavedData {
             CompoundTag n = new CompoundTag();
             n.putUUID("owner", uuid);
             n.putInt("known", t.known);
+            n.putBoolean("machined",t.machined);
+            if (t.gate != null) n.putLong("gate",t.gate.asLong());
             n.putInt("job", t.job);
             n.putLong("due", t.due);
             list.add(n);
@@ -65,6 +71,8 @@ final class Research extends SavedData {
             CompoundTag n = (CompoundTag) raw;
             Team t = new Team();
             t.known = n.getInt("known");
+            t.machined = n.getBoolean("machined");
+            if (n.contains("gate",Tag.TAG_LONG)) t.gate=BlockPos.of(n.getLong("gate"));
             t.job = n.getInt("job");
             t.due = n.getLong("due");
             data.teams.put(n.getUUID("owner"), t);

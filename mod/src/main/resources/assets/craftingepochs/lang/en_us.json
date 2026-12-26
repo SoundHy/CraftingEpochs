@@ -2,7 +2,11 @@
   "block.craftingepochs.desk": "Workshop Desk",
   "block.craftingepochs.mill": "Hand Mill",
   "block.craftingepochs.wheel": "Waterwheel",
+  "block.craftingepochs.windmill": "Windmill",
   "item.craftingepochs.shaft": "Wooden Shaft",
   "item.craftingepochs.fitting": "Iron Fitting",
-  "item.craftingepochs.gear": "Drive Gear"
+  "item.craftingepochs.gear": "Drive Gear",
+  "item.craftingepochs.blank": "Machining Blank",
+  "item.craftingepochs.precision": "Precision Part",
+  "item.craftingepochs.steam_core": "Steam Industrial Core"
 }

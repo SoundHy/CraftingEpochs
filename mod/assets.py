@@ -29,10 +29,17 @@ for key,pal in colors.items():
         band=rng.choice([1,2,2,3])
         tiles.append([pal[0 if y in (0,15) or x==15 else 4 if y==1 else rng.choice([band,band,band,2,1,3])] for x in range(16)])
     sprite('block/'+key,tiles)
-for kind in ['gear','shaft','fitting']:
+for kind in ['gear','shaft','fitting','blank','precision','steam_core']:
     def pixel(x,y):
         a,b=abs(x-7.5),abs(y-7.5)
         r=a*a+b*b
+        if kind in ('blank','precision','steam_core'):
+            if max(a,b)>6 or a+b>10:return ''
+            if kind=='steam_core':
+                mat='brass' if a+b<3 or a+b>=8 else 'teal'
+            elif kind=='blank': mat='wood' if r>23 else 'iron'
+            else: mat='brass' if 6<r<29 else 'teal'
+            return colors[mat][4 if x+y<11 else 1 if x+y>19 else 3 if x%3 else 2]
         if kind=='gear':
             if max(a,b)>6 and min(a,b)>1.5 or r>42 and min(a,b)>1.5 and not (min(a,b)>=3.5 and max(a,b)<=5.5):return ''
             if max(a,b)<1.6 or (12<r<22 and a>0.6 and b>0.6):return ''
@@ -67,23 +74,28 @@ for a in [0,45]:
     for i in [1,14]:
         rotor.extend([box('oak',5,i,1,11,i+1,7,a),box('oak',i,5,1,i+1,11,7,a)])
 rotor.extend([box('iron',5,5,1,11,11,6),box('brass',6,6,0,10,10,1)])
+windmill=[box('wood',1,0,6,15,2,15),box('teal',5,2,7,11,13,13),box('oak',4,12,6,12,14,14),box('iron',7,7,2,9,9,9)]
+sails=[box('oak',7.5,1,2,8.5,15,3),box('oak',1,7.5,2,15,8.5,3),box('brass',6.5,6.5,0,9.5,9.5,2),
+       box('paper',8.5,1.5,2,11.5,6,3),box('paper',10,8.5,2,14.5,11.5,3),
+       box('paper',4.5,10,2,7.5,14.5,3),box('paper',1.5,4.5,2,6,7.5,3)]
+model('block/sails',sails)
 model('block/rotor',rotor)
 model('block/crank',crank)
-for name,fixed,moving in [('desk',desk,[]),('mill',mill,crank),('wheel',wheel,rotor)]:
+for name,fixed,moving in [('desk',desk,[]),('mill',mill,crank),('wheel',wheel,rotor),('windmill',windmill,sails)]:
     model('block/'+name,fixed)
     model('item/'+name,fixed+moving)
     write('blockstates/'+name,{'variants':{'facing='+d:{'model':mod+':block/'+name,'y':i*90} for i,d in enumerate(['north','east','south','west'])}})
     write('loot_table/blocks/'+name,{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':mod+':'+name}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]},root/'data'/mod)
-for lang,strings in [('zh_cn',['手工业研发台','手摇加工机','直驱水车','木轴','铁件','传动齿轮']),('en_us',['Workshop Desk','Hand Mill','Waterwheel','Wooden Shaft','Iron Fitting','Drive Gear'])]:
-    write('lang/'+lang,{('block.' if i<3 else 'item.')+mod+'.'+k:strings[i] for i,k in enumerate(['desk','mill','wheel','shaft','fitting','gear'])})
+for lang,strings in [('zh_cn',['手工业研发台','手摇加工机','直驱水车','直驱风车','木轴','铁件','传动齿轮','精密坯件','精密件','蒸汽工业核心模块']),('en_us',['Workshop Desk','Hand Mill','Waterwheel','Windmill','Wooden Shaft','Iron Fitting','Drive Gear','Machining Blank','Precision Part','Steam Industrial Core'])]:
+    write('lang/'+lang,{('block.' if i<4 else 'item.')+mod+'.'+k:strings[i] for i,k in enumerate(['desk','mill','wheel','windmill','shaft','fitting','gear','blank','precision','steam_core'])})
 write('recipe/desk',{'type':'minecraft:crafting_shapeless','ingredients':[{'item':'minecraft:crafting_table'},{'item':'minecraft:iron_ingot'},{'tag':'minecraft:planks'},{'tag':'minecraft:planks'}],'result':{'id':mod+':desk','count':1}},root/'data'/mod)
-# Empty 6 x 4 x 6 GameTest arena, with no copied game assets.
+# Empty 8 x 7 x 8 GameTest arena, with no copied game assets.
 import gzip
 def tag(kind,name):
     return bytes([kind])+struct.pack('>H',len(name))+name.encode()
 def seq(name,kind,n):
     return tag(9,name)+struct.pack('>Bi',kind,n)
-room=tag(10,'')+tag(3,'DataVersion')+struct.pack('>i',3955)+seq('size',3,3)+struct.pack('>iii',6,4,6)
+room=tag(10,'')+tag(3,'DataVersion')+struct.pack('>i',3955)+seq('size',3,3)+struct.pack('>iii',8,7,8)
 room+=seq('palette',10,1)+tag(8,'Name')+struct.pack('>H',13)+b'minecraft:air\0'
 room+=seq('blocks',10,0)+seq('entities',10,0)+b'\0'
 p=root/'data'/mod/'structure/test_room.nbt'

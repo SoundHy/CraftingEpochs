@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftingepochs:block/windmill",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "craftingepochs:block/windmill",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "craftingepochs:block/windmill",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "craftingepochs:block/windmill",
+      "y": 270
+    }
+  }
+}
