@@ -20,6 +20,28 @@ final class Workshop extends BlockEntity implements MenuProvider {
     static final int CYCLE = 80;
     int progress, impulse;
     private UUID operator;
+    private ItemStack rotor=ItemStack.EMPTY;
+    ItemStack rotor(){return rotor;}
+    String toggleRotor(Inventory bag,boolean install){
+        if(install){
+            if(!rotor.isEmpty())return "已安装回澜轮";
+            for(int i=0;i<36;i++)if(bag.getItem(i).is(RELIC.get())){
+                rotor=bag.removeItem(i,1);
+                bag.setChanged();
+                setChanged();
+                return "已装入回澜轮 · 加工时间减半";
+            }
+            return "背包需要回澜轮实物";
+        }
+        if(rotor.isEmpty())return "没有回澜轮";
+        int slot=bag.getFreeSlot();
+        if(slot<0)return "背包已满";
+        bag.setItem(slot,rotor);
+        rotor=ItemStack.EMPTY;
+        bag.setChanged();
+        setChanged();
+        return "回澜轮已取回";
+    }
     void assign(Player player) {
         if(operator==null && !player.isSpectator()) {
             operator=player.getUUID();
@@ -57,6 +79,7 @@ final class Workshop extends BlockEntity implements MenuProvider {
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider p){
         super.saveAdditional(tag,p);
         tag.put("items",items.serializeNBT(p));
+        if(!rotor.isEmpty()) tag.put("rotor",rotor.save(p));
         tag.putInt("work",progress);
         tag.putString("recipe",recipe);
         if(operator!=null) tag.putUUID("operator",operator);
@@ -64,6 +87,7 @@ final class Workshop extends BlockEntity implements MenuProvider {
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider p){
         super.loadAdditional(tag,p);
         if(tag.contains("items")) items.deserializeNBT(p,tag.getCompound("items"));
+        rotor=ItemStack.parseOptional(p,tag.getCompound("rotor"));
         progress=Math.clamp(tag.getInt("work"),0,CYCLE-1);
         recipe=tag.getString("recipe");
         operator=tag.hasUUID("operator")?tag.getUUID("operator"):null;
@@ -155,13 +179,14 @@ final class Workshop extends BlockEntity implements MenuProvider {
         String next=fine()?"precision":grinding()?"grind":"gear";
         if(!recipe.equals(next)){recipe=next;progress=0;}
         setChanged();
-        if(++progress<CYCLE)return;
+        progress+=rotor.isEmpty()?1:2;
+        if(progress<CYCLE)return;
         progress=0;
         ItemStack r=product();
         if(fine() && operator!=null && l instanceof ServerLevel server) {
             Research data=Research.of(server);
             Research.Team team=data.get(operator,server.getServer().overworld().getGameTime());
-            if(!team.machined && team.learned(Plans.MACHINING)){
+            if(!team.machined && Plans.usable(team.known,Plans.MACHINING)){
                 team.machined=true;
                 data.setDirty();
             }

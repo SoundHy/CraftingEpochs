@@ -29,10 +29,25 @@ for key,pal in colors.items():
         band=rng.choice([1,2,2,3])
         tiles.append([pal[0 if y in (0,15) or x==15 else 4 if y==1 else rng.choice([band,band,band,2,1,3])] for x in range(16)])
     sprite('block/'+key,tiles)
-for kind in ['gear','shaft','fitting','blank','precision','steam_core']:
+for kind in ['gear','shaft','fitting','blank','precision','steam_core','terminal','machining_notes','tide_rotor']:
     def pixel(x,y):
         a,b=abs(x-7.5),abs(y-7.5)
         r=a*a+b*b
+        if kind=='terminal':
+            if a>6 or b>7:return ''
+            if a>=5 or b>=6:return colors['brass'][3 if x+y<14 else 1]
+            if y==12:return colors['brass'][4] if a<1 else colors['iron'][0]
+            return colors['teal'][4 if y in (4,6,8) and 5<=x<=10-(y%3) else 1 if y<10 else 0]
+        if kind=='machining_notes':
+            if a>6 or b>7:return ''
+            if y in (1,2,13,14):return colors['wood'][3 if y in (1,13) else 1]
+            if x in (2,13):return ''
+            if 6<r<14 or a<1 and b<2 or y==11 and a<4:return colors['teal'][0]
+            return colors['paper'][4 if x<10 else 2]
+        if kind=='tide_rotor':
+            if r>51 or 6<r<22 and a>1 and b>1:return ''
+            if r<6 or 22<=r<29:return colors['brass'][4 if x<8 else 2]
+            return colors['teal'][0 if r>42 else 4 if (x+y)%4==0 else 2]
         if kind in ('blank','precision','steam_core'):
             if max(a,b)>6 or a+b>10:return ''
             if kind=='steam_core':
@@ -86,9 +101,11 @@ for name,fixed,moving in [('desk',desk,[]),('mill',mill,crank),('wheel',wheel,ro
     model('item/'+name,fixed+moving)
     write('blockstates/'+name,{'variants':{'facing='+d:{'model':mod+':block/'+name,'y':i*90} for i,d in enumerate(['north','east','south','west'])}})
     write('loot_table/blocks/'+name,{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':mod+':'+name}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]},root/'data'/mod)
-for lang,strings in [('zh_cn',['手工业研发台','手摇加工机','直驱水车','直驱风车','木轴','铁件','传动齿轮','精密坯件','精密件','蒸汽工业核心模块']),('en_us',['Workshop Desk','Hand Mill','Waterwheel','Windmill','Wooden Shaft','Iron Fitting','Drive Gear','Machining Blank','Precision Part','Steam Industrial Core'])]:
-    write('lang/'+lang,{('block.' if i<4 else 'item.')+mod+'.'+k:strings[i] for i,k in enumerate(['desk','mill','wheel','windmill','shaft','fitting','gear','blank','precision','steam_core'])})
+for lang,strings in [('zh_cn',['手工业研发台','手摇加工机','直驱水车','直驱风车','木轴','铁件','传动齿轮','精密坯件','精密件','蒸汽工业核心模块','便携研发终端','机械加工图纸','回澜轮']),('en_us',['Workshop Desk','Hand Mill','Waterwheel','Windmill','Wooden Shaft','Iron Fitting','Drive Gear','Machining Blank','Precision Part','Steam Industrial Core','Research Terminal','Machining Notes','Tide Rotor'])]:
+    write('lang/'+lang,{('block.' if i<4 else 'item.')+mod+'.'+k:strings[i] for i,k in enumerate(['desk','mill','wheel','windmill','shaft','fitting','gear','blank','precision','steam_core','terminal','machining_notes','tide_rotor'])})
 write('recipe/desk',{'type':'minecraft:crafting_shapeless','ingredients':[{'item':'minecraft:crafting_table'},{'item':'minecraft:iron_ingot'},{'tag':'minecraft:planks'},{'tag':'minecraft:planks'}],'result':{'id':mod+':desk','count':1}},root/'data'/mod)
+write('neoforge/loot_modifiers/global_loot_modifiers',{'replace':False,'entries':[mod+':archives']},root/'data')
+write(mod+'/loot_modifiers/archives',{'type':mod+':archives','conditions':[]},root/'data')
 # Empty 8 x 7 x 8 GameTest arena, with no copied game assets.
 import gzip
 def tag(kind,name):

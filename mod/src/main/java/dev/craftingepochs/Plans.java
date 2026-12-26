@@ -10,10 +10,14 @@ final class Plans {
     static final int MACHINING = 6, GATE = 7, MODULE = 8;
     static final String[] TECH = {"基础工艺","木材加工","基础冶金","机械传动","水力驱动","风力驱动","机械加工","百工之门","蒸汽核心"};
     static final int COUNT = TECH.length;
-    static final String[] UNLOCK = {"石斧","木轴","铁件","加工机、漏斗","直驱水车","直驱风车","精密坯件","门楼投影","蒸汽核心"};
+    static final String[] UNLOCK = {"石斧、终端","木轴","铁件","加工机、漏斗","直驱水车","直驱风车","精密坯件","门楼投影","蒸汽核心"};
     static boolean ready(int known, int tech) {
+        if(tech==GATE && !ready(known,MACHINING))return false;
         if (tech == MACHINING) return (known & ((1<<4)|(1<<5))) != 0;
         return (known & REQUIRES[tech]) == REQUIRES[tech];
+    }
+    static boolean usable(int known,int tech){
+        return (known & (1<<tech))!=0 && (tech!=MACHINING || ready(known,tech));
     }
     static final int[] REQUIRES = {0,1,1,6,8,8,0,1<<MACHINING,1<<GATE};
     static final int[] SECONDS = {30,60,120,120,180,180,300,600,180};
@@ -70,7 +74,8 @@ final class Plans {
         new Product(3,"节铁漏斗",Items.HOPPER,1,c(Items.CHEST,1,"箱子"),gear(2),iron(1)),
         new Product(5,"直驱风车",WIND,1,wool(4),shaft(2),gear(2)),
         new Product(MACHINING,"精密坯件",BLANK,1,gear(1),copper(1)),
-        new Product(MODULE,"蒸汽核心",CORE,1,precision(2),c(Items.PISTON,1,"活塞"),copper(4))
+        new Product(MODULE,"蒸汽核心",CORE,1,precision(2),c(Items.PISTON,1,"活塞"),copper(4)),
+        new Product(0,"便携终端",TERMINAL,1,logs(1),copper(1),c(Items.PAPER,1,"纸"))
     };
 
     // Costs within each plan use non-overlapping ingredient sets.

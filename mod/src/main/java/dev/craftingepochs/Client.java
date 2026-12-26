@@ -20,7 +20,7 @@ public final class Client implements BlockEntityRenderer<Workshop> {
     static ModelResourceLocation model(String id) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(ID,"block/"+id));
     }
-    @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){ e.register(MENU.get(), BenchScreen::new); }
+    @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){ e.register(MENU.get(), BenchScreen::new);e.register(PORTABLE.get(),TerminalScreen::new); }
     @SubscribeEvent public static void models(ModelEvent.RegisterAdditional e){e.register(ROTOR);e.register(CRANK);e.register(SAILS);}
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){
         e.registerBlockEntityRenderer(TYPE.get(), context -> new Client());

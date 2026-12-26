@@ -51,8 +51,10 @@ final class Machine extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
     @Override protected void onRemove(BlockState s, Level l, BlockPos p, BlockState next, boolean moved) {
-        if (!next.is(this) && !l.isClientSide && l.getBlockEntity(p) instanceof Workshop w)
+        if (!next.is(this) && !l.isClientSide && l.getBlockEntity(p) instanceof Workshop w){
+            if(!w.rotor().isEmpty())Containers.dropItemStack(l,p.getX(),p.getY(),p.getZ(),w.rotor());
             for (int i=0; i<3; i++) Containers.dropItemStack(l,p.getX(),p.getY(),p.getZ(),w.items.getStackInSlot(i));
+        }
         super.onRemove(s,l,p,next,moved);
     }
 }

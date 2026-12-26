@@ -1,5 +1,8 @@
 package dev.craftingepochs;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.storage.loot.*;
+import net.minecraft.world.level.storage.loot.parameters.*;
 import java.util.UUID;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
@@ -193,6 +196,150 @@ public final class WorkshopTests {
         var reg=level.registryAccess();
         var t=Research.load(data.save(new CompoundTag(),reg),reg).get(player.getUUID(),level.getGameTime());
         h.assertTrue(t.machined && team.gate.equals(t.gate),"T1 not saved");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void teams(GameTestHelper h){
+        var level=h.getLevel();
+        var a=h.makeMockPlayer(GameType.SURVIVAL);
+        var b=h.makeMockPlayer(GameType.SURVIVAL);
+        var host=a.getUUID();
+        var guest=b.getUUID();
+        var data=Research.of(level);
+        var party=data.parties;
+        long now=level.getServer().overworld().getGameTime();
+        var pos=new BlockPos(1,1,1);
+        h.setBlock(pos,DESK.get());
+        h.setBlock(pos.east(),DESK.get());
+        Workshop first=h.getBlockEntity(pos),second=h.getBlockEntity(pos.east());
+        var point=h.absolutePos(pos);
+        for(var player:java.util.List.of(a,b))player.setPos(point.getX()+.5,point.getY()+1,point.getZ()+.5);
+        data.get(guest,now).known=3;
+        var old=second.createMenu(1,b.getInventory(),b);
+        h.assertTrue(party.offer(host,host,guest,now-1200),"missing invitation");
+        h.assertTrue(!party.accept(guest,host,"A",guest,"B",now),"expired invitation");
+        h.assertTrue(party.offer(guest,host,guest,now),"missing application");
+        h.assertTrue(!party.accept(guest,host,"A",guest,"B",now),"self approval");
+        h.assertTrue(party.accept(host,host,"A",guest,"B",now),"approval failed");
+        h.assertTrue(!old.stillValid(b) && !party.offer(host,guest,host,now),"stale desk or cycle");
+        var leader=first.createMenu(2,a.getInventory(),a);
+        var member=second.createMenu(2,b.getInventory(),b);
+        for(var desk:java.util.List.of(leader,member)){
+            desk.tray.setItem(0,new ItemStack(Items.OAK_LOG,2));
+            desk.tray.setItem(1,new ItemStack(Items.COBBLESTONE,4));
+        }
+        h.assertTrue(member.clickMenuButton(b,0) && !leader.clickMenuButton(a,0),"queue not shared");
+        h.assertTrue(member.tray.isEmpty() && leader.tray.getItem(0).getCount()==2,"wrong payment");
+        var reg=level.registryAccess();
+        var saved=data.save(new CompoundTag(),reg);
+        var copy=Research.load(saved,reg);
+        h.assertTrue(copy.get(host,now)==copy.get(guest,now) && copy.get(guest,now+600).known==1,"shared timer lost");
+        h.assertTrue(!copy.parties.remove(UUID.randomUUID(),guest) && copy.parties.remove(guest,guest),"leave rules");
+        h.assertTrue(copy.get(guest,now+600).known==3 && copy.get(host,now+600).known==1,"solo archive overwritten");
+        h.assertTrue(party.remove(host,guest)&&!member.stillValid(b),"removed player retained desk");
+        saved.putInt("schemaVersion",1);
+        saved.remove("members");
+        h.assertTrue(Research.load(saved,reg).get(guest,now).known==3,"legacy solo load");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void terminal(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=p.getInventory();
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(TERMINAL.get()));
+        bag.add(new ItemStack(DRAWING.get(),2));
+        var data=Research.of(h.getLevel());
+        var team=data.get(p.getUUID(),0);
+        var menu=new TerminalMenu(1,bag,InteractionHand.MAIN_HAND,TerminalMenu.roster(p,0));
+        h.assertTrue(!menu.clickMenuButton(p,BenchMenu.TAKE),"remote withdrawal");
+        h.assertTrue(menu.clickMenuButton(p,TerminalMenu.NOTES),"recording failed");
+        data.recordDrawing(p.getUUID(),0,bag);
+        h.assertTrue(team.learned(Plans.MACHINING) && bag.countItem(DRAWING.get())==1,"duplicate notes consumed");
+        h.assertTrue(!Plans.usable(team.known,Plans.MACHINING) && !Plans.ready(team.known,Plans.GATE),"power bypass");
+        team.known|=31;
+        h.assertTrue(Plans.usable(team.known,Plans.MACHINING),"failed to unlock after obtaining power");
+        var other=UUID.randomUUID();
+        data.get(other,0).known=31;
+        h.assertTrue(data.start(other,0,Plans.MACHINING,()->true),"missing research");
+        data.recordDrawing(other,1,bag);
+        h.assertTrue(bag.countItem(DRAWING.get())==1,"consumed while researching");
+        var axe=new ItemStack(Items.STONE_AXE);
+        axe.setDamageValue(55);
+        p.setItemInHand(InteractionHand.OFF_HAND,axe);
+        bag.add(new ItemStack(Items.COBBLESTONE,4));
+        bag.add(new ItemStack(Items.OAK_LOG));
+        menu.clickMenuButton(p,TerminalMenu.REPAIR);
+        h.assertTrue(axe.getDamageValue()==11 && bag.countItem(Items.COBBLESTONE)==3,"repair");
+        menu.clickMenuButton(p,TerminalMenu.AXE);
+        h.assertTrue(bag.countItem(Items.STONE_AXE)==2 && axe.getDamageValue()==11 && bag.countItem(Items.COBBLESTONE)==0,"stone axe");
+        p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        h.assertTrue(!menu.stillValid(p),"stale terminal");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void rotor(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=p.getInventory();
+        var host=p.getUUID();
+        var guest=UUID.randomUUID();
+        var data=new Research();
+        data.parties.offer(host,host,guest,0);
+        data.parties.accept(guest,host,"A",guest,"B",0);
+        var reg=h.getLevel().registryAccess();
+        var rotor=new ItemStack(RELIC.get());
+        rotor.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("R-01"));
+        bag.add(rotor);
+        data.deposit(guest,0,bag);
+        data.withdraw(guest,0,bag);
+        h.assertTrue(data.get(host,0).relicCount()==1 && bag.countItem(RELIC.get())==0,"unauthorized retrieval");
+        var copy=Research.load(data.save(new CompoundTag(),reg),reg);
+        for(int i=0;i<36;i++)bag.setItem(i,new ItemStack(Items.DIRT,64));
+        copy.withdraw(host,1,bag);
+        h.assertTrue(copy.get(guest,1).relicCount()==1,"full bag lost rotor");
+        bag.clearContent();
+        copy.withdraw(host,2,bag);
+        copy.withdraw(host,2,bag);
+        h.assertTrue(bag.countItem(RELIC.get())==1 && copy.get(host,2).relicCount()==0,"duplicate rotor");
+        var pos=new BlockPos(2,2,2);
+        h.setBlock(pos,MILL.get());
+        Workshop mill=h.getBlockEntity(pos);
+        mill.toggleRotor(bag,true);
+        var saved=mill.saveWithoutMetadata(reg);
+        mill.loadWithComponents(saved,reg);
+        mill.items.setStackInSlot(0,new ItemStack(SHAFT.get()));
+        mill.items.setStackInSlot(1,new ItemStack(FITTING.get()));
+        mill.impulse=40;
+        for(int i=0;i<39;i++)mill.tick(h.getLevel(),mill.getBlockState());
+        h.assertTrue(mill.progress==78 && mill.items.getStackInSlot(2).isEmpty(),"early completion");
+        mill.tick(h.getLevel(),mill.getBlockState());
+        h.assertTrue(mill.items.getStackInSlot(2).is(GEAR.get()),"rotor speed");
+        mill.toggleRotor(bag,false);
+        mill.toggleRotor(bag,false);
+        h.assertTrue(bag.countItem(RELIC.get())==1 && bag.getItem(0).getHoverName().getString().equals("R-01"),"lost original");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void treasure(GameTestHelper h){
+        var level=h.getLevel();
+        var params=new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN,net.minecraft.world.phys.Vec3.ZERO)
+            .create(LootContextParamSets.CHEST);
+        for(var key:java.util.List.of(BuiltInLootTables.VILLAGE_PLAINS_HOUSE,BuiltInLootTables.ABANDONED_MINESHAFT,
+                BuiltInLootTables.SIMPLE_DUNGEON,BuiltInLootTables.DESERT_PYRAMID)){
+            var table=level.getServer().reloadableRegistries().getLootTable(key);
+            boolean notes=false,rotor=false;
+            for(long seed=1;seed<=160;seed++){
+                for(var item:table.getRandomItems(params,seed)){
+                    notes|=item.is(DRAWING.get());
+                    rotor|=item.is(RELIC.get());
+                }
+            }
+            h.assertTrue(notes==(key==BuiltInLootTables.VILLAGE_PLAINS_HOUSE),"notes pool "+key);
+            h.assertTrue(rotor==(key==BuiltInLootTables.ABANDONED_MINESHAFT||key==BuiltInLootTables.SIMPLE_DUNGEON),"rotor pool "+key);
+        }
         h.succeed();
     }
 }

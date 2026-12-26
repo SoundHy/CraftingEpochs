@@ -8,5 +8,8 @@
   "item.craftingepochs.gear": "传动齿轮",
   "item.craftingepochs.blank": "精密坯件",
   "item.craftingepochs.precision": "精密件",
-  "item.craftingepochs.steam_core": "蒸汽工业核心模块"
+  "item.craftingepochs.steam_core": "蒸汽工业核心模块",
+  "item.craftingepochs.terminal": "便携研发终端",
+  "item.craftingepochs.machining_notes": "机械加工图纸",
+  "item.craftingepochs.tide_rotor": "回澜轮"
 }

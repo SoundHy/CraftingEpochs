@@ -8,5 +8,8 @@
   "item.craftingepochs.gear": "Drive Gear",
   "item.craftingepochs.blank": "Machining Blank",
   "item.craftingepochs.precision": "Precision Part",
-  "item.craftingepochs.steam_core": "Steam Industrial Core"
+  "item.craftingepochs.steam_core": "Steam Industrial Core",
+  "item.craftingepochs.terminal": "Research Terminal",
+  "item.craftingepochs.machining_notes": "Machining Notes",
+  "item.craftingepochs.tide_rotor": "Tide Rotor"
 }

@@ -1,8 +1,10 @@
 # 工艺纪元 · Crafting Epochs
 
+> **开发分支 0.4.0-dev**　[双人研发、图纸与回澜轮试玩指引](mod/README.md) · [开发版构建](https://github.com/SoundHy/CraftingEpochs/actions/workflows/mod.yml?query=branch%3Adev%2Ft0-gate)。请新建实例与测试世界。下方下载链接保留给 v0.2.0 试玩组。
+
 **T0 手工业时代 · 河谷工坊　|　原生 Mod v0.2.0**
 
-[下载 JAR](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.2.0/CraftingEpochs-1.21.1-0.2.0.jar) · [含说明的试玩包](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.2.0/CraftingEpochs-0.2.0-Playtest.zip) · [安装与配方](mod/README.md) · [源码](mod/) · [问题反馈](https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md)
+[下载 JAR](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.2.0/CraftingEpochs-1.21.1-0.2.0.jar) · [含说明的试玩包](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.2.0/CraftingEpochs-0.2.0-Playtest.zip) · [安装与配方](https://github.com/SoundHy/CraftingEpochs/blob/v0.2.0/mod/README.md) · [源码](mod/) · [问题反馈](https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md)
 
 使用 Minecraft Java 1.21.1、Java 21 和 NeoForge 21.1.217。把 JAR 放进实例的 `mods` 目录，建议新建世界。研发台用工作台 ×1、铁锭 ×1、木板 ×2 无序合成。右键加工机侧面装入木轴和铁件，空手按住正面摇柄约四秒即可制齿。水车紧贴加工机，正下方引入流动水即可接手。
 

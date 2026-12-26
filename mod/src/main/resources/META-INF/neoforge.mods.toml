@@ -3,9 +3,9 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="craftingepochs"
-version="0.3.0-dev"
+version="0.4.0-dev"
 displayName="工艺纪元 · Crafting Epochs"
-description="T0 河谷工坊 · 风水直驱、精密加工与百工之门开发版"
+description="T0 河谷工坊 · 共享研发、探索图纸、回澜轮与百工之门开发版"
 [[dependencies.craftingepochs]]
 modId="neoforge"
 type="required"

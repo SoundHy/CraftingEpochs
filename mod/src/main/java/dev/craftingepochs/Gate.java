@@ -64,6 +64,7 @@ final class Gate {
         if(team.gate!=null)
             return team.gate.equals(result.centre())?"T1 · 百工之门正常，无需再次缴费":"T1 已解锁 · 原门楼 "+team.gate.toShortString();
         if(!ignite) return "门楼结构完整 · 研究蒸汽核心并携带模块点火";
+        if(!data.parties.owns(player.getUUID()))return "请由队长装入核心点火";
         if(!team.learned(Plans.MODULE))return "请先研究蒸汽核心";
         if(!Plans.pay(player.getInventory(),new Plans.Cost[]{Plans.c(Epochs.CORE,1,"蒸汽核心")}))
             return "背包中需要 1 个蒸汽工业核心模块";

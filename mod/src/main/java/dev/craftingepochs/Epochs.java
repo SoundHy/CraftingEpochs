@@ -24,6 +24,11 @@ public final class Epochs {
     static final DeferredBlock<Machine> MILL = machine("mill");
     static final DeferredBlock<Machine> WHEEL = machine("wheel");
     static final DeferredBlock<Machine> WIND = machine("windmill");
+    static final DeferredItem<Item> DRAWING = ITEMS.registerSimpleItem("machining_notes");
+    static final DeferredItem<Item> RELIC = ITEMS.registerSimpleItem("tide_rotor",new Item.Properties().stacksTo(1));
+    static final DeferredItem<TerminalItem> TERMINAL = ITEMS.registerItem("terminal",TerminalItem::new,new Item.Properties().stacksTo(1));
+    static final Supplier<MenuType<TerminalMenu>> PORTABLE = MENUS.register("terminal",
+        () -> IMenuTypeExtension.create(TerminalMenu::new));
     static final DeferredItem<Item> BLANK = ITEMS.registerSimpleItem("blank");
     static final DeferredItem<Item> PRECISION = ITEMS.registerSimpleItem("precision");
     static final DeferredItem<Item> CORE = ITEMS.registerSimpleItem("steam_core");
@@ -44,6 +49,7 @@ public final class Epochs {
     public Epochs(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        ArchiveLoot.SERIALIZERS.register(bus);
         TYPES.register(bus);
         MENUS.register(bus);
         bus.addListener(Epochs::ports);
