@@ -21,6 +21,8 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     @Override public void render(GuiGraphics g,int x,int y,float f){
         super.render(g,x,y,f);
         renderTooltip(g,x,y);
+        if(menu.desk && make && x>=leftPos+94 && x<leftPos+110 && y>=topPos+27 && y<topPos+43)
+            g.renderTooltip(font,new ItemStack(MAKE[pick].result()),x,y);
     }
     @Override protected void renderBg(GuiGraphics g,float f,int x,int y){
         g.pose().pushPose();
@@ -45,6 +47,7 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private String problem(){
         int id=make?MAKE[pick].tech():pick;
         if(id==MACHINING && known(id) && !Plans.usable(menu.data.get(0),id))return "已学，需水力或风力";
+        if(make && known(id) && !MAKE[pick].available(menu.data.get(0)))return "先研究陶瓷工艺";
         if(!make && known(pick))return "已掌握";
         int need=make?1<<MAKE[pick].tech():REQUIRES[pick];
         for(int i=0;i<COUNT;i++)if((need&(1<<i))!=0 && !known(i))return "先研究"+TECH[i];
@@ -58,20 +61,20 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         int x=mx-leftPos, y=my-topPos;
         if(!menu.desk){
             txt(g,"河谷加工机     "+(menu.data.get(2)==2?"风力直驱":menu.data.get(2)==1?"水力直驱":"手摇驱动"),13,11,GOLD);
-            txt(g,"轴/矿/坯",23,31,PAPER);
+            txt(g,"原料",43,31,PAPER);
             txt(g,"铁件",79,31,PAPER);
             txt(g,"成品",162,31,MINT);
             txt(g,"+",68,50,PAPER);
             txt(g,">",148,50,GOLD);
             bar(g,104,52,40,menu.data.get(0),Workshop.CYCLE);
             txt(g,switch(menu.data.get(1)){
-                case 1 -> "待放料 · 木轴 + 铁件，或只放粗铁";
+                case 1 -> "木轴 + 铁件制齿，粗铁或小麦单独放";
                 case 2 -> "出料受阻 · 请先取走成品";
                 case 3 -> "精密坯件 + 铁件需风力或水力驱动";
                 default -> "加工进度 "+menu.data.get(0)*100/Workshop.CYCLE+"%";
             },16,73,MINT);
             txt(g,"空手按住正面摇柄，右键侧面放料。",16,90,PAPER);
-            txt(g,"坯件配铁件，需直驱",16,107,PAPER);
+            txt(g,menu.slots.get(0).getItem().is(net.minecraft.world.item.Items.WHEAT)?"磨面不耗铁件":"坯件配铁件需直驱",14,107,PAPER);
             g.fill(117,101,216,122,0xff425754);
             txt(g,menu.data.get(3)==0?"装入回澜轮":"卸回澜轮 ×2速",123,107,GOLD);
             return;

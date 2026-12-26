@@ -12,7 +12,7 @@ import net.minecraft.world.item.*;
 
 /** Only the server resolves targets. Row indices always refer to the roster shown at open. */
 final class TerminalMenu extends AbstractContainerMenu {
-    static final int NOTES=0, AXE=1, REPAIR=2, PREV=3, NEXT=4, REFRESH=5, LEAVE=6, ROWS=10, PAGE=4;
+    static final int NOTES=0, AXE=1, REPAIR=2, PREV=3, NEXT=4, REFRESH=5, LEAVE=6, PACK=7, ROWS=10, PAGE=4;
     enum Action {
         NONE(""), INVITE("邀请"), APPLY("申请"), JOIN("入队"), APPROVE("同意"), REMOVE("移除");
         final String label;
@@ -155,6 +155,10 @@ final class TerminalMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player p,int button){
         if(p.level().isClientSide||!stillValid(p)||button<0)return false;
+        if(button==PACK){
+            TravelPack.open(p);
+            return true;
+        }
         if(button==PREV||button==NEXT||button==REFRESH){
             open(p,hand,view.page+(button==PREV?-1:button==NEXT?1:0));
             return true;

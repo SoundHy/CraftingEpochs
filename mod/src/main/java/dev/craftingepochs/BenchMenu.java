@@ -112,7 +112,8 @@ final class BenchMenu extends AbstractContainerMenu {
         int i=button-Plans.COUNT;
         if(i>=Plans.MAKE.length)return false;
         var plan=Plans.MAKE[i];
-        if(!Plans.usable(research.get(p.getUUID(),now).known,plan.tech()) || !Plans.pay(source(),plan.costs()))return false;
+        var team=research.get(p.getUUID(),now);
+        if(!plan.available(team.known) || !Plans.pay(source(),plan.costs()))return false;
         bag.placeItemBackInInventory(new ItemStack(plan.result(),plan.count()));
         return true;
     }

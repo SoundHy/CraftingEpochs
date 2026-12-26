@@ -342,4 +342,140 @@ public final class WorkshopTests {
         }
         h.succeed();
     }
+
+    @GameTest(template="test_room")
+    public static void harvest(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var pos=new BlockPos(3,2,3);
+        h.setBlock(pos.below(),Blocks.FARMLAND);
+        var glove=new ItemStack(GLOVE.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND,glove);
+        var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(pos)),Direction.UP,h.absolutePos(pos),false);
+        var ctx=new net.minecraft.world.item.context.UseOnContext(p,InteractionHand.MAIN_HAND,hit);
+        h.setBlock(pos,Blocks.WHEAT);
+        GLOVE.get().useOn(ctx);
+        h.assertTrue(glove.getDamageValue()==0 && p.getInventory().countItem(Items.WHEAT)==0,"immature crop");
+        var wheat=(net.minecraft.world.level.block.CropBlock)Blocks.WHEAT;
+        h.setBlock(pos,wheat.getStateForAge(wheat.getMaxAge()));
+        h.assertTrue(GLOVE.get().useOn(ctx).consumesAction(),"wheat harvest");
+        h.assertTrue(h.getBlockState(pos).equals(wheat.getStateForAge(0)) && p.getInventory().countItem(Items.WHEAT)==1,"replant");
+        GLOVE.get().useOn(ctx);
+        h.assertTrue(glove.getDamageValue()==1 && p.getInventory().countItem(Items.WHEAT)==1,"double harvest");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void flour(GameTestHelper h){
+        var pos=new BlockPos(3,2,3);
+        h.setBlock(pos,MILL.get());
+        Workshop mill=h.getBlockEntity(pos);
+        var io=mill.port(Direction.UP);
+        h.assertTrue(io.insertItem(0,new ItemStack(Items.WHEAT,2),false).isEmpty(),"wheat intake");
+        io.insertItem(1,new ItemStack(FITTING.get()),false);
+        mill.impulse=81;
+        mill.items.setStackInSlot(2,new ItemStack(GEAR.get()));
+        mill.tick(h.getLevel(),mill.getBlockState());
+        h.assertTrue(mill.progress==0 && io.getStackInSlot(0).getCount()==2,"mixed output");
+        io.extractItem(2,1,false);
+        for(int i=0;i<80;i++)mill.tick(h.getLevel(),mill.getBlockState());
+        h.assertTrue(io.extractItem(2,1,false).is(FLOUR.get()) && io.getStackInSlot(0).getCount()==1,"wheat yield");
+        h.assertTrue(io.getStackInSlot(1).is(FITTING.get()),"wasted fitting");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void pottery(GameTestHelper h){
+        var pos=new BlockPos(2,2,2);
+        h.setBlock(pos,DESK.get());
+        Workshop desk=h.getBlockEntity(pos);
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var a=h.absolutePos(pos);
+        p.setPos(a.getX()+0.5,a.getY()+1,a.getZ()+0.5);
+        var menu=desk.createMenu(1,p.getInventory(),p);
+        var level=h.getLevel();
+        long now=level.getServer().overworld().getGameTime();
+        var data=Research.of(level);
+        var team=data.get(p.getUUID(),now);
+        team.known=1|(1<<Plans.PROVISIONS);
+        menu.tray.setItem(0,new ItemStack(POT.get()));
+        menu.tray.setItem(1,new ItemStack(FLOUR.get()));
+        menu.tray.setItem(2,new ItemStack(Items.COOKED_BEEF));
+        int stew=Plans.COUNT+15;
+        h.assertTrue(!menu.clickMenuButton(p,stew) && menu.tray.getItem(0).is(POT.get()),"pottery bypass");
+        var bag=p.getInventory();
+        bag.add(new ItemStack(Items.CLAY_BALL,7));
+        bag.add(new ItemStack(Items.COAL));
+        h.assertTrue(data.start(p.getUUID(),now,Plans.POTTERY,()->Plans.pay(bag,Plans.STUDY[Plans.POTTERY])),"research");
+        h.assertTrue(data.get(p.getUUID(),now+1200).learned(Plans.POTTERY),"timer");
+        h.assertTrue(menu.clickMenuButton(p,stew) && menu.tray.isEmpty() && bag.countItem(STEW.get())==1,"stew assembly");
+        h.assertTrue(menu.clickMenuButton(p,Plans.COUNT+12) && bag.countItem(CLAY_POT.get())==1,"pot shaping");
+        var input=new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(CLAY_POT.get()));
+        var fired=level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,input,level);
+        h.assertTrue(fired.isPresent() && fired.get().value().assemble(input,level.registryAccess()).is(POT.get()),"firing recipe");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void meals(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        p.getFoodData().setFoodLevel(1);
+        var ration=new ItemStack(RATION.get(),2);
+        RATION.get().finishUsingItem(ration,h.getLevel(),p);
+        h.assertTrue(ration.getCount()==1 && p.hasEffect(TrailMeal.TRAIL) && p.getFoodData().getFoodLevel()==7,"ration");
+        p.getFoodData().setExhaustion(1f);
+        TrailMeal.refund(p,100);
+        h.assertTrue(Math.abs(p.getFoodData().getExhaustionLevel()-0.95f)<0.001f,"sprint discount");
+        var pot=STEW.get().finishUsingItem(new ItemStack(STEW.get()),h.getLevel(),p);
+        h.assertTrue(pot.is(POT.get()) && !p.hasEffect(TrailMeal.TRAIL) && p.hasEffect(TrailMeal.MINER),"stew swap");
+        var speed=new net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed(p,Blocks.STONE.defaultBlockState(),4f,null);
+        var logs=new net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed(p,Blocks.OAK_LOG.defaultBlockState(),4f,null);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(speed);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(logs);
+        h.assertTrue(speed.getNewSpeed()==5f && logs.getNewSpeed()==4f,"mining bonus");
+        RATION.get().finishUsingItem(ration,h.getLevel(),p);
+        h.assertTrue(!p.hasEffect(TrailMeal.MINER) && p.hasEffect(TrailMeal.TRAIL),"second meal swap");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void travel(GameTestHelper h){
+        var a=h.makeMockPlayer(GameType.SURVIVAL);
+        var b=h.makeMockPlayer(GameType.SURVIVAL);
+        var kit=new ItemStack(PACK.get());
+        TravelPack.install(a,kit);
+        var pack=TravelPack.storage(a);
+        h.assertTrue(kit.isEmpty() && pack.getContainerSize()==27,"first kit");
+        var item=new ItemStack(Items.IRON_PICKAXE);
+        item.setDamageValue(42);
+        item.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("Ridge"));
+        pack.setItem(26,item);
+        for(int i=0;i<26;i++)pack.setItem(i,new ItemStack(Items.WHEAT,64));
+        kit=new ItemStack(PACK.get());
+        TravelPack.install(a,kit);
+        h.assertTrue(!kit.isEmpty() && a.getData(TravelPack.SIZE)==27,"early upgrade");
+        var data=Research.of(h.getLevel());
+        data.parties.offer(b.getUUID(),b.getUUID(),a.getUUID(),0);
+        data.parties.accept(a.getUUID(),b.getUUID(),"B",a.getUUID(),"A",0);
+        data.get(b.getUUID(),1).gate=BlockPos.ZERO;
+        TravelPack.install(a,kit);
+        h.assertTrue(kit.isEmpty() && !pack.stillValid(a) && TravelPack.storage(b).isEmpty(),"inventory shared");
+        data.parties.remove(a.getUUID(),a.getUUID());
+        var after=h.makeMockPlayer(GameType.SURVIVAL);
+        after.load(a.saveWithoutId(new CompoundTag()));
+        var restored=TravelPack.storage(after);
+        h.assertTrue(restored.getContainerSize()==54 && restored.countItem(Items.WHEAT)==26*64
+            && ItemStack.matches(restored.getItem(26),item),"metadata or inventory lost");
+        var spare=new ItemStack(PACK.get());
+        TravelPack.install(after,spare);
+        h.assertTrue(!spare.isEmpty(),"extra upgrade charged");
+        restored.removeItem(0,1);
+        h.assertTrue(TravelPack.storage(after).countItem(Items.WHEAT)==26*64-1,"withdrawal lost");
+        var drops=new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+        var event=new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(after,after.damageSources().generic(),drops,false);
+        TravelPack.onDrops(event);
+        TravelPack.onDrops(event);
+        boolean keep=h.getLevel().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY);
+        h.assertTrue(drops.size()==(keep?0:27) && TravelPack.storage(after).isEmpty()!=keep && after.getData(TravelPack.SIZE)==54,"death policy");
+        h.succeed();
+    }
 }

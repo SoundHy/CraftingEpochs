@@ -118,3 +118,61 @@ room+=seq('blocks',10,0)+seq('entities',10,0)+b'\0'
 p=root/'data'/mod/'structure/test_room.nbt'
 p.parent.mkdir(exist_ok=True,parents=True)
 p.write_bytes(gzip.compress(room,mtime=0))
+# Field equipment and food use small indexed sprites for reproducible builds.
+palette=dict(k='302329',s='603438',r='994939',c='c8633e',o='e78d4f',y='ffc165',w='ffedb6',
+             b='74442b',l='aa6b3e',t='d99d61',d='174543',g='367366',m='7fb492',a='71919b',i='bcd4cf')
+goods={
+ 'flour':('面粉','Flour',[
+ '...kk...kk...','..kttkkktlk..','..kwttttlsk..','...kgggggk...','..ktwwwwtlk..',
+ '.ktwwwwwttlk.','ktwwwwytttlbk','kwwttybytttlk','kwttyybyyttlk','ktttttbytttlk',
+ 'ktttttbtttllk','kltltttttllbk','.kbblllllbbk.','..kkkkkkkkk..']),
+ 'travel_pack':('旅行背包','Travel Pack',[
+ '....kkkkkk....','...klkkkkbk...','..kkkkkkkkkk..','.ktttttttttlk.','.klllggggllbk.',
+ 'kkbblgggglbbkk','kakbkkddkkbktk','kikbykyykybklk','kakbykkkkybkbk','kgkkttttttkkdk',
+ 'kmklllyyllbkdk','kgkbbbyybbbkgk','kkkkllllllkkkk','...kkkkkkkk...']),
+ 'harvest_glove':('农夫手套','Harvest Glove',[
+ '....kk.kk.....','..kkyykookk...','..kytykotoyk..','..kotocttoyk..','..ktotctcccokk',
+ 'kkkcoocccccork','kookoccccccrrk','ktooccccccrrsk','.kooccccrrrsk.','..koccccrrsk..',
+ '...krrrrssk...','..kggmmmmggk..','..kddggggddk..','...kkkkkkkk...']),
+ 'ration':('远行干粮','Trail Ration',[
+ '.......kkkk...','.....kkyyyyk..','...kkyywwoyyk.','..kyywowwogoyk','.kywwogygggook',
+ 'kyooyggdoyycrk','kyyggdooyycrsk','kggdoywwycrrsk','kddoywwycrrsk.',
+ 'koyywwycrrsk..','.kowyccrrsk...','..kocrrssk....','...krrsk......','....kkk.......']),
+ 'trail_lunch':('轻装远行','Trail Lunch',[
+ '........kkkk..','...kk..kmmmgk.','..kggkkmmggdk.','..kmgkmgdgdk..','...kgggdgdk...',
+ 'kkkkmgddkk....','kmmgggdk......','.kgggddkkk....','..kkdkkgyyk...','...kdkgyyyk...',
+ '..kdkkgyyk....','.kdk..kkk.....','..k...........']),
+ 'miners_lunch':('矿工饱餐','Miner’s Lunch',[
+ '...kkkkk......','..kiiiiakk....','...kaaaiaakk..','....kkkayyyk..','.....kltkyyak.',
+ '....kltk.kaak.','...kltk...kak.','..kltk....kak.','.kltk......k..','kltk..........',
+ 'kbk...........','.k............'])}
+pot=['....w...w.....','...w...w..w...','....w....w....','..kkkkkkkkkk..','.koyyccroyyrk.',
+     'kkrrrrrrrrrrkk','kckoooooccrkrk','kkcyoccccrrkkk','.kcooccccrrsk.','.kcmggggggdsk.',
+     '.kccrrrrrrssk.','..kcrrrrrssk..','...kssssssk...','....kkkkkk....']
+goods['miner_stew']=('矿工炖肉','Miner’s Stew',pot)
+goods['pot']=('陶锅','Fired Pot',['.'*14]*3+pot[3:4]+['.kcssssssssrk.']+pot[5:])
+goods['clay_pot']=('陶锅坯','Unfired Pot',[row.translate(str.maketrans('coyrgmd','aiiaaaa')) for row in goods['pot'][2]])
+extra={}
+for key,(zh,en,rows) in goods.items():
+    assert max(map(len,rows))<=16 and len(rows)<=16
+    effect=key.endswith('_lunch')
+    lines=['']*((16-len(rows))//2)+rows
+    sprite(('mob_effect/' if effect else 'item/')+key,
+           [[palette.get(c,'') for c in row.center(16,'.')] for row in lines+['']*(16-len(lines))])
+    if not effect:
+        write('models/item/'+key,{'parent':'minecraft:item/generated','textures':{'layer0':mod+':item/'+key}})
+    extra[('effect.' if effect else 'item.')+mod+'.'+key]=(zh,en)
+extra['block.'+mod+'.roof_tiles']=('赤陶瓦','Clay Roof Tiles')
+for idx,lang in enumerate(['zh_cn','en_us']):
+    strings=json.loads((assets/'lang'/(lang+'.json')).read_text('utf8'))
+    strings.update({k:v[idx] for k,v in extra.items()})
+    write('lang/'+lang,strings)
+sprite('block/roof_tiles',[[['71312b','b24d36','cf6342','e88a59','d36a4a','b8533b','a74432','8b392e'][(x+4*(y//8))%8]
+                            if y%8!=7 else '592e2a' for x in range(16)] for y in range(16)])
+write('blockstates/roof_tiles',{'variants':{'':{'model':mod+':block/roof_tiles'}}})
+write('models/block/roof_tiles',{'parent':'minecraft:block/cube_all','textures':{'all':mod+':block/roof_tiles'}})
+write('models/item/roof_tiles',{'parent':mod+':block/roof_tiles'})
+write('loot_table/blocks/roof_tiles',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':mod+':roof_tiles'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]},root/'data'/mod)
+write('tags/block/mineable/pickaxe',{'replace':False,'values':[mod+':roof_tiles']},root/'data/minecraft')
+write('recipe/fire_pot',{'type':'minecraft:smelting','category':'misc','ingredient':{'item':mod+':clay_pot'},
+                         'result':{'id':mod+':pot'},'experience':0.3,'cookingtime':200},root/'data'/mod)

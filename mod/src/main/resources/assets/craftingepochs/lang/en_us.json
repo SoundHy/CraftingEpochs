@@ -11,5 +11,15 @@
   "item.craftingepochs.steam_core": "Steam Industrial Core",
   "item.craftingepochs.terminal": "Research Terminal",
   "item.craftingepochs.machining_notes": "Machining Notes",
-  "item.craftingepochs.tide_rotor": "Tide Rotor"
+  "item.craftingepochs.tide_rotor": "Tide Rotor",
+  "item.craftingepochs.flour": "Flour",
+  "item.craftingepochs.travel_pack": "Travel Pack",
+  "item.craftingepochs.harvest_glove": "Harvest Glove",
+  "item.craftingepochs.ration": "Trail Ration",
+  "effect.craftingepochs.trail_lunch": "Trail Lunch",
+  "effect.craftingepochs.miners_lunch": "Miner’s Lunch",
+  "item.craftingepochs.miner_stew": "Miner’s Stew",
+  "item.craftingepochs.pot": "Fired Pot",
+  "item.craftingepochs.clay_pot": "Unfired Pot",
+  "block.craftingepochs.roof_tiles": "Clay Roof Tiles"
 }

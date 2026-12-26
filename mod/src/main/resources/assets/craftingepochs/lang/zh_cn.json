@@ -11,5 +11,15 @@
   "item.craftingepochs.steam_core": "蒸汽工业核心模块",
   "item.craftingepochs.terminal": "便携研发终端",
   "item.craftingepochs.machining_notes": "机械加工图纸",
-  "item.craftingepochs.tide_rotor": "回澜轮"
+  "item.craftingepochs.tide_rotor": "回澜轮",
+  "item.craftingepochs.flour": "面粉",
+  "item.craftingepochs.travel_pack": "旅行背包",
+  "item.craftingepochs.harvest_glove": "农夫手套",
+  "item.craftingepochs.ration": "远行干粮",
+  "effect.craftingepochs.trail_lunch": "轻装远行",
+  "effect.craftingepochs.miners_lunch": "矿工饱餐",
+  "item.craftingepochs.miner_stew": "矿工炖肉",
+  "item.craftingepochs.pot": "陶锅",
+  "item.craftingepochs.clay_pot": "陶锅坯",
+  "block.craftingepochs.roof_tiles": "赤陶瓦"
 }

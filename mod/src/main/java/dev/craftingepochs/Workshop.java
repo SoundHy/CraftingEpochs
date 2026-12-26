@@ -54,7 +54,7 @@ final class Workshop extends BlockEntity implements MenuProvider {
         @Override protected void onContentsChanged(int slot) { setChanged(); }
         @Override public boolean isItemValid(int slot,ItemStack stack) {
             return switch (slot) {
-                case 0 -> stack.is(SHAFT.get()) || stack.is(BLANK.get()) || stack.is(Items.RAW_IRON);
+                case 0 -> stack.is(SHAFT.get()) || stack.is(BLANK.get()) || stack.is(Items.RAW_IRON) || stack.is(Items.WHEAT);
                 case 1 -> stack.is(FITTING.get());
                 default -> false;
             };
@@ -136,16 +136,18 @@ final class Workshop extends BlockEntity implements MenuProvider {
     }
     boolean fine(){return items.getStackInSlot(0).is(BLANK.get());}
     boolean grinding(){return items.getStackInSlot(0).is(Items.RAW_IRON);}
-    ItemStack product(){return fine()?new ItemStack(PRECISION.get()):grinding()?new ItemStack(Items.IRON_NUGGET,10):new ItemStack(GEAR.get());}
+    boolean milling(){return items.getStackInSlot(0).is(Items.WHEAT);}
+    boolean singleInput(){return grinding() || milling();}
+    ItemStack product(){return milling()?new ItemStack(FLOUR.get()):fine()?new ItemStack(PRECISION.get()):grinding()?new ItemStack(Items.IRON_NUGGET,10):new ItemStack(GEAR.get());}
     int issue(){
-        if(items.getStackInSlot(0).isEmpty() || (!grinding() && items.getStackInSlot(1).isEmpty())) return 1;
+        if(items.getStackInSlot(0).isEmpty() || (!singleInput() && items.getStackInSlot(1).isEmpty())) return 1;
         ItemStack out=items.getStackInSlot(2), r=product();
         if(!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out,r)||out.getCount()+r.getCount()>out.getMaxStackSize())) return 2;
         return fine() && !powered()?3:0;
     }
     void crank(Player p){
         String hint=switch(issue()){
-            case 1 -> "右键侧面放料 · 木轴 + 铁件制齿，或单放粗铁研磨";
+            case 1 -> "右键侧面放料 · 木轴 + 铁件制齿，或单放粗铁、小麦研磨";
             case 2 -> "请先取出成品";
             case 3 -> "精密加工需要水车或风车直驱";
             default -> {
@@ -176,7 +178,7 @@ final class Workshop extends BlockEntity implements MenuProvider {
         if(impulse>0) impulse--;
         moving(s,active);
         if(!active)return;
-        String next=fine()?"precision":grinding()?"grind":"gear";
+        String next=fine()?"precision":milling()?"flour":grinding()?"grind":"gear";
         if(!recipe.equals(next)){recipe=next;progress=0;}
         setChanged();
         progress+=rotor.isEmpty()?1:2;
@@ -191,7 +193,7 @@ final class Workshop extends BlockEntity implements MenuProvider {
                 data.setDirty();
             }
         }
-        if(!grinding()) items.extractItem(1,1,false);
+        if(!singleInput()) items.extractItem(1,1,false);
         items.extractItem(0,1,false);
         r.grow(items.getStackInSlot(2).getCount());
         items.setStackInSlot(2,r);

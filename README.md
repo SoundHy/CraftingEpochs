@@ -1,6 +1,6 @@
 # 工艺纪元 · Crafting Epochs
 
-> **开发分支 0.4.0-dev**　[双人研发、图纸与回澜轮试玩指引](mod/README.md) · [开发版构建](https://github.com/SoundHy/CraftingEpochs/actions/workflows/mod.yml?query=branch%3Adev%2Ft0-gate)。请新建实例与测试世界。下方下载链接保留给 v0.2.0 试玩组。
+> **开发分支 0.5.0-dev**　[农夫手套、陶瓷、远行餐食与个人行囊试玩指引](mod/README.md) · [开发版构建](https://github.com/SoundHy/CraftingEpochs/actions/workflows/mod.yml?query=branch%3Adev%2Ft0-gate)。请新建实例与测试世界。下方下载链接保留给 v0.2.0 试玩组。
 
 **T0 手工业时代 · 河谷工坊　|　原生 Mod v0.2.0**
 
