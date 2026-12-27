@@ -1,5 +1,32 @@
 # 工艺纪元 · Crafting Epochs
 
+**T0 手工业时代｜v0.17.0-dev 公开试玩版**
+
+## [📖 在线打开完整 HTML 游玩手册](https://soundhy.github.io/CraftingEpochs/PLAYTEST.html)
+
+19 个系统章节、43 个可勾选的试玩任务，附研究与制造配方搜索。进度保存在当前浏览器，和游戏存档相互独立。
+
+**[下载完整试玩包（JAR + 离线手册）](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.17.0-dev/CraftingEpochs-T0-0.17.0-dev-Playtest.zip)** · [只下载 JAR](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.17.0-dev/CraftingEpochs-1.21.1-0.17.0-dev.jar) · [在 GitHub 阅读手册](PLAYTEST.md) · [发布页](https://github.com/SoundHy/CraftingEpochs/releases/tag/v0.17.0-dev) · [反馈问题](https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md)
+
+### 第一次玩
+
+1. 确认下载的 ZIP 文件名含 **T0-0.17.0-dev-Playtest**。解压后直接用浏览器打开根目录里的 **PLAYTEST.html**。也可单独[下载 HTML](https://github.com/SoundHy/CraftingEpochs/raw/refs/heads/main/PLAYTEST.html)（如浏览器直接打开，请另存为）。若只看见旧版 TXT，请改用上方完整试玩包。
+2. 准备 Minecraft Java 1.21.1、NeoForge 21.1.217、Java 21。移走旧版模组，只把 **CraftingEpochs-1.21.1-0.17.0-dev.jar** 放入实例的 `mods`。联机双方和服务端版本需一致。
+3. 新建普通生存世界，开启结构生成，建议普通难度。第一次按手册第 01 章备料，联机先看 03 组队。想试越级图纸，研究机械加工前先看 12。
+
+| 想体验什么 | 手册章节 |
+| --- | --- |
+| 制齿、水车与风车、陶瓷冶金、试压、百工之门与返程 | 02、04–09 |
+| 组队、仓库与投送、行囊、地图、工坊村与旧泵站 | 03、10–13 |
+| 农业、餐饮、装备、钩索、下界与末地 | 14–19 |
+
+本次版本标记为预发布。请使用上方指定版本的链接。主分支 `mod/` 仍是早期版本，[本次试玩源码归档](https://github.com/SoundHy/CraftingEpochs/blob/v0.17.0-dev/CraftingEpochs-0.17.0-dev-ModSource.zip)单独提供。
+
+---
+
+<details>
+<summary>历史版本与开发资料（v0.2.0 / v0.1.0，仅供回顾）</summary>
+
 **T0 手工业时代 · 河谷工坊　|　原生 Mod v0.2.0**
 
 [下载 JAR](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.2.0/CraftingEpochs-1.21.1-0.2.0.jar) · [含说明的试玩包](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.2.0/CraftingEpochs-0.2.0-Playtest.zip) · [安装与配方](mod/README.md) · [源码](mod/) · [问题反馈](https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md)
@@ -50,3 +77,5 @@
 - [全局系统与 T0 设计文档](publish/工艺纪元_全局与T0设计文档_v1.0.html)包含五时代规划、下界与末地、团队、科研、装备和工业机制。
 - [构建与回归测试](DEVELOPMENT.md)包含生成脚本说明。使用 Python 3.11 或 3.12 运行 `python -X utf8 build.py` 可重新生成发布文件并执行数据包逻辑模拟。
 - 当前为独立开发的非官方试玩项目，与 Mojang 或 Microsoft 没有隶属关系，不含游戏程序。
+
+</details>
