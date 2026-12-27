@@ -1,0 +1,5 @@
+ab8254d2fe897d5f4dbae2edb3ac82beb2c3bff79cb97c2f51183fe95b398308  CraftingEpochs-1.21.1-0.17.0-dev.jar
+dc0828ef44d599f2b01ba09f275b2cd29b9187b669a9081fb493d4c23fdc27d6  CraftingEpochs-0.17.0-dev-ModSource.zip
+d74be7ba6adbe4aec5e2b1f6cd8036d2f45ff1a7c367b8376151e057a65dabdd  CraftingEpochs-T0-0.17.0-dev-Playtest.zip
+7fe01988edbc6688a1e7ed3bb4021c9c25a6f4f0d620f4b27f25dc7e2d06bf1b  PLAYTEST.html
+73f255f32c43df51ea474c2099c1274a1e4249345d38736331c42070de4a74ec  PLAYTEST.md
