@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "craftingepochs:raw_mold"
+  },
+  "result": {
+    "id": "craftingepochs:mold"
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

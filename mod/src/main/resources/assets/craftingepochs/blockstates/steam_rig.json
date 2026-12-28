@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "step=0": {
+      "model": "craftingepochs:block/steam_rig_empty"
+    },
+    "step=1": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=2": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=3": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=4": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=5": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=6": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=7": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=8": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=9": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=10": {
+      "model": "craftingepochs:block/steam_rig_active"
+    },
+    "step=11": {
+      "model": "craftingepochs:block/steam_rig_done"
+    }
+  }
+}

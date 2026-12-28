@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "tray=0": {
+      "model": "craftingepochs:block/meal_table"
+    },
+    "tray=1": {
+      "model": "craftingepochs:block/meal_table_1"
+    },
+    "tray=2": {
+      "model": "craftingepochs:block/meal_table_2"
+    },
+    "tray=3": {
+      "model": "craftingepochs:block/meal_table_3"
+    },
+    "tray=4": {
+      "model": "craftingepochs:block/meal_table_4"
+    },
+    "tray=5": {
+      "model": "craftingepochs:block/meal_table_5"
+    },
+    "tray=6": {
+      "model": "craftingepochs:block/meal_table_6"
+    },
+    "tray=7": {
+      "model": "craftingepochs:block/meal_table_7"
+    },
+    "tray=8": {
+      "model": "craftingepochs:block/meal_table_8"
+    },
+    "tray=9": {
+      "model": "craftingepochs:block/meal_table_9"
+    },
+    "tray=10": {
+      "model": "craftingepochs:block/meal_table_10"
+    },
+    "tray=11": {
+      "model": "craftingepochs:block/meal_table_11"
+    },
+    "tray=12": {
+      "model": "craftingepochs:block/meal_table_12"
+    },
+    "tray=13": {
+      "model": "craftingepochs:block/meal_table_13"
+    },
+    "tray=14": {
+      "model": "craftingepochs:block/meal_table_14"
+    },
+    "tray=15": {
+      "model": "craftingepochs:block/meal_table_15"
+    },
+    "tray=16": {
+      "model": "craftingepochs:block/meal_table_16"
+    }
+  }
+}
