@@ -77,7 +77,9 @@ final class GuideBook extends Item {
     }
     GuideBook(Properties p){super(p);}
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
-        if(player instanceof ServerPlayer p)open(p);
+        // Open once on the initiating click. A late progress reply must not reopen a closed book.
+        if(level.isClientSide)GuideScreen.openFromGame();
+        else if(player instanceof ServerPlayer p)sync(p,State.UPDATE);
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand),level.isClientSide);
     }
     static void grant(Player p){

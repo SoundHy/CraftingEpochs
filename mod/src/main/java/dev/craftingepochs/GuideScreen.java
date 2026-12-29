@@ -112,22 +112,29 @@ final class GuideScreen extends Screen {
         };
     }
     private GuideScreen(int page){super(Component.translatable("item.craftingepochs.field_guide"));this.page=page;}
+    // Only an existing menu has already released mouse capture and the use key.
     static void open(int page){
         var mc=Minecraft.getInstance();
-        if(!(mc.screen instanceof GuideScreen))mc.pushGuiLayer(new GuideScreen(page));
+        if(mc.screen!=null && !(mc.screen instanceof GuideScreen))mc.pushGuiLayer(new GuideScreen(page));
+    }
+    static void openFromGame(){
+        var mc=Minecraft.getInstance();
+        if(mc.screen!=null || mc.player==null || !mc.player.isAlive())return;
+        int first=0;
+        while(first<MAIN-1 && chapters[first].next()==null)first++;
+        mc.setScreen(new GuideScreen(tracked<0?first:tracked));
     }
     static void receive(GuideBook.State state){
         progress=state.mask();
         if(state.mode()==GuideBook.State.LOGIN)tracked=-1;
-        if(state.mode()==GuideBook.State.OPEN){
-            int first=0;
-            while(first<MAIN-1 && chapters[first].next()==null)first++;
-            open(tracked<0?first:tracked);
-        }
+        if(state.mode()==GuideBook.State.OPEN)openFromGame();
     }
     private static final String[][] extras=java.util.stream.IntStream.range(0,chapters.length)
         .mapToObj(GuideScreen::details).toArray(String[][]::new);
-    @Override public void onClose(){minecraft.popGuiLayer();}
+    // NeoForge restores the parent menu, or calls setScreen(null) for a standalone guide.
+    @Override public void onClose(){
+        if(minecraft.screen==this)minecraft.popGuiLayer();
+    }
     @Override public boolean isPauseScreen(){return false;}
     static void hud(GuiGraphics g){
         var mc=Minecraft.getInstance();
