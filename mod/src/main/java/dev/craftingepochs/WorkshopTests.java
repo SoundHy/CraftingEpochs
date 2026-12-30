@@ -18,6 +18,36 @@ import static dev.craftingepochs.Epochs.*;
 @PrefixGameTestTemplate(false)
 public final class WorkshopTests {
     @GameTest(template="test_room")
+    public static void creativeCategories(GameTestHelper h){
+        var level=h.getLevel();
+        CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(),false,level.registryAccess());
+        var registry=net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB;
+        var items=new java.util.HashSet<Item>();
+        int tabs=0, tested=0;
+        for(var tab:registry){
+            if(!ID.equals(registry.getKey(tab).getNamespace()))continue;
+            tabs++;
+            h.assertTrue(!tab.getIconItem().isEmpty() && !tab.getDisplayItems().isEmpty(),"empty creative tab");
+            for(var stack:tab.getDisplayItems()){
+                h.assertTrue(CreativeModeTabs.searchTab().contains(stack),"not searchable: "+stack);
+                h.assertTrue(!registry.get(CreativeModeTabs.FUNCTIONAL_BLOCKS).contains(stack),"duplicate vanilla tab entry");
+                var state=stack.getOrDefault(net.minecraft.core.component.DataComponents.BLOCK_STATE,
+                    net.minecraft.world.item.component.BlockItemStateProperties.EMPTY);
+                if(stack.is(RIG.asItem()) && Boolean.TRUE.equals(state.get(SteamRig.TESTED))){
+                    tested++;
+                    continue;
+                }
+                h.assertTrue(items.add(stack.getItem()),"duplicate creative item: "+stack);
+            }
+        }
+        h.assertTrue(tabs==4 && tested==1,"missing creative category or tested boiler");
+        for(var entry:ITEMS.getEntries())
+            h.assertTrue(items.contains(entry.get()),"missing creative item: "+entry.getId());
+        h.assertTrue(items.size()==ITEMS.getEntries().size(),"unexpected creative item");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
     public static void boilerPanel(GameTestHelper h){
         var p=net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),"PanelTest"));
         var level=h.getLevel();

@@ -72,5 +72,9 @@
   "block.craftingepochs.gate_frame": "Sealed Gate Frame",
   "key.craftingepochs.pack": "Open pack",
   "key.craftingepochs.map": "Open map",
-  "key.categories.craftingepochs": "Crafting Epochs"
+  "key.categories.craftingepochs": "Crafting Epochs",
+  "itemGroup.craftingepochs.workshop": "Crafting Epochs · Workshop",
+  "itemGroup.craftingepochs.parts": "Crafting Epochs · Parts",
+  "itemGroup.craftingepochs.expedition": "Crafting Epochs · Expedition",
+  "itemGroup.craftingepochs.living": "Crafting Epochs · Farm & Food"
 }

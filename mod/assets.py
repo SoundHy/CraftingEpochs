@@ -363,4 +363,12 @@ write('recipe/field_guide',{'type':'minecraft:crafting_shapeless','ingredients':
 for lang,title in [('zh_cn','工艺纪元·工匠手册'),('en_us',"Crafting Epochs · Artisan's Guide")]:
     strings=json.loads((assets/'lang'/(lang+'.json')).read_text('utf8'))
     strings['item.'+mod+'.field_guide']=title
+    tabs = {
+        'workshop': ('工坊机械', 'Workshop'),
+        'parts': ('材料零件', 'Parts'),
+        'expedition': ('装备远征', 'Expedition'),
+        'living': ('农业生活', 'Farm & Food'),
+    }
+    for key, (zh, en) in tabs.items():
+        strings['itemGroup.'+mod+'.'+key] = '工艺纪元 · '+zh if lang=='zh_cn' else 'Crafting Epochs · '+en
     write('lang/'+lang,strings)

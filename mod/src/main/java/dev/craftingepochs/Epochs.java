@@ -8,7 +8,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.capabilities.*;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.*;
 import java.util.function.Supplier;
 
@@ -159,15 +158,10 @@ public final class Epochs {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GuideBook::login);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GuideBook::tick);
         bus.addListener(Epochs::ports);
-        bus.addListener(Epochs::creative);
+        WorkshopTabs.register(bus);
     }
 
     static void ports(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TYPE.get(), Workshop::port);
-    }
-
-    static void creative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS)
-            ITEMS.getEntries().forEach(entry -> event.accept(entry.get()));
     }
 }

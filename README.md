@@ -1,21 +1,21 @@
 # 工艺纪元 · Crafting Epochs
 
-**T0 手工业时代｜v0.19.0-dev 公开试玩版**
+**T0 手工业时代｜v0.19.1-dev 公开试玩版**
 
-**第二轮试玩优化**　基于 0.18.1 手册修复。新增可缩放的科技树、个性化旗帜、个人传送门、扳手拆机和锅炉试压标记。请备份旧档，联机双方一起升级。
+**创造模式快捷取物**　创造模式按 E，点物品栏上方的「>」翻到下一页。单装本模组时，四个工艺纪元标签在第 2 页。装有其他模组时页码可能变化，也可用原版搜索找物品。 按图标依次找研发台（工坊机械）、齿轮（材料零件）、钩索（装备远征）和炖肉（农业生活）。
 
 把终端放在普通背包，按 **B** 开行囊，按 **M** 看地图。走进自己的百工之门即可往返蒸汽河谷。进游戏先右键《工匠手册》或输入 `/ce guide`，可追踪 10 章共 34 项目标。
 
-## [📖 在线打开完整 HTML 游玩手册](https://soundhy.github.io/CraftingEpochs/PLAYTEST.html)
+## [📖 下载 0.19.1 版 HTML 游玩手册](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.19.1-dev/PLAYTEST.html)
 
 19 个系统章节、47 个可勾选的试玩任务，附研究与制造配方搜索。进度保存在当前浏览器，和游戏存档相互独立。
 
-**[下载完整试玩包（JAR + 离线手册）](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.19.0-dev/CraftingEpochs-T0-0.19.0-dev-Playtest.zip)** · [只下载 JAR](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.19.0-dev/CraftingEpochs-1.21.1-0.19.0-dev.jar) · [在 GitHub 阅读手册](PLAYTEST.md) · [发布页](https://github.com/SoundHy/CraftingEpochs/releases/tag/v0.19.0-dev) · [反馈问题](https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md)
+**[下载完整试玩包（JAR + 离线手册）](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.19.1-dev/CraftingEpochs-T0-0.19.1-dev-Playtest.zip)** · [只下载 JAR](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.19.1-dev/CraftingEpochs-1.21.1-0.19.1-dev.jar) · [在 GitHub 阅读手册](PLAYTEST.md) · [发布页](https://github.com/SoundHy/CraftingEpochs/releases/tag/v0.19.1-dev) · [反馈问题](https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md)
 
 ### 第一次玩
 
-1. 确认下载的 ZIP 文件名含 **T0-0.19.0-dev-Playtest**。解压后直接用浏览器打开根目录里的 **PLAYTEST.html**。也可单独[下载 HTML](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.19.0-dev/PLAYTEST.html)（如浏览器直接打开，请另存为）。若只看见旧版 TXT，请改用上方完整试玩包。
-2. 准备 Minecraft Java 1.21.1、NeoForge 21.1.217、Java 21。移走旧版模组，只把 **CraftingEpochs-1.21.1-0.19.0-dev.jar** 放入实例的 `mods`。联机双方和服务端版本需一致。
+1. 确认下载的 ZIP 文件名含 **T0-0.19.1-dev-Playtest**。解压后直接用浏览器打开根目录里的 **PLAYTEST.html**。也可单独[下载 HTML](https://github.com/SoundHy/CraftingEpochs/releases/download/v0.19.1-dev/PLAYTEST.html)（如浏览器直接打开，请另存为）。若只看见旧版 TXT，请改用上方完整试玩包。
+2. 准备 Minecraft Java 1.21.1、NeoForge 21.1.217、Java 21。移走旧版模组，只把 **CraftingEpochs-1.21.1-0.19.1-dev.jar** 放入实例的 `mods`。联机双方和服务端版本需一致。
 3. 新建普通生存世界，开启结构生成，建议普通难度。第一次按手册第 01 章备料，联机先看 03 组队。想试越级图纸，研究机械加工前先看 12。
 
 | 想体验什么 | 手册章节 |
@@ -24,9 +24,9 @@
 | 组队、仓库与投送、行囊、地图、工坊村与旧泵站 | 03、10–13 |
 | 农业、餐饮、装备、钩索、下界与末地 | 14–19 |
 
-**旧存档升级**　请先备份并用副本测试。旧锅炉需要重新试压并取空。原先已开门的队长再次点火免交核心，队友各自建门。误存的终端可按 B 取回。
+**旧存档升级**　请先备份并用副本测试。从 0.18.x 升级时，无标记的旧锅炉需要重新试压并取空。原先已开门的队长再次点火免交核心，队友各自建门。误存的终端可按 B 取回。
 
-[本轮试玩检查表](mod/T0-PROGRESS.md) · [本版源码](https://github.com/SoundHy/CraftingEpochs/tree/v0.19.0-dev/mod) · [上版 0.18.1](https://github.com/SoundHy/CraftingEpochs/releases/tag/v0.18.1-dev)
+[本轮试玩检查表](mod/T0-PROGRESS.md) · [本版源码](https://github.com/SoundHy/CraftingEpochs/tree/v0.19.1-dev/mod) · [上版 0.19.0](https://github.com/SoundHy/CraftingEpochs/releases/tag/v0.19.0-dev)
 
 ---
 
