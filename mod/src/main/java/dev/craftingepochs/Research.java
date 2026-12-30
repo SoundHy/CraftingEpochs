@@ -14,12 +14,13 @@ import net.minecraft.world.level.saveddata.SavedData;
 final class Research extends SavedData {
     static final Factory<Research> FACTORY = new Factory<>(Research::new, Research::load);
     private final Map<UUID, Team> teams = new HashMap<>();
+    final PortalLinks portals=new PortalLinks(this::setDirty);
     final Parties parties=new Parties(this::setDirty);
     static final class Team {
         private final List<ItemStack> relics=new ArrayList<>();
         int relicCount(){return relics.size();}
         int known,guideMarks;
-        boolean machined, tested, legacyGate, fromDrawing;
+        boolean machined, tested, fromDrawing;
         BlockPos gate; // The first successful overworld ignition also unlocks T1.
 
         int job = -1, waiting = -1;
@@ -147,6 +148,7 @@ final class Research extends SavedData {
 
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("schemaVersion", 3);
+        portals.save(tag);
         tag.put("members",parties.save());
         ListTag list = new ListTag();
         teams.forEach((uuid,t) -> {
@@ -157,7 +159,6 @@ final class Research extends SavedData {
             n.putInt("known", t.known);
             n.putBoolean("machined",t.machined);
             n.putBoolean("tested",t.tested);
-            n.putBoolean("legacyGate",t.legacyGate);
             if (t.gate != null) n.putLong("gate",t.gate.asLong());
             n.putInt("job", t.job);
             n.putLong("due", t.due);
@@ -178,6 +179,7 @@ final class Research extends SavedData {
         Research data = new Research();
         int schema=tag.getInt("schemaVersion");
         if (schema<1 || schema>3) throw new IllegalArgumentException("Unsupported T0 research schema");
+        data.portals.load(tag,registries);
         data.parties.load(tag.getList("members",Tag.TAG_COMPOUND));
         for (Tag raw : tag.getList("teams", Tag.TAG_COMPOUND)) {
             CompoundTag n = (CompoundTag) raw;
@@ -187,7 +189,6 @@ final class Research extends SavedData {
             t.known = n.getInt("known");
             t.machined = n.getBoolean("machined");
             t.tested = n.getBoolean("tested");
-            t.legacyGate = n.contains("legacyGate")?n.getBoolean("legacyGate"):n.contains("gate");
             if (n.contains("gate",Tag.TAG_LONG)) t.gate=BlockPos.of(n.getLong("gate"));
             t.job = n.getInt("job");
             t.due = n.getLong("due");
@@ -200,6 +201,7 @@ final class Research extends SavedData {
                 if(!stack.is(Epochs.RELIC.get()) || stack.getCount()!=1)throw new IllegalArgumentException("Invalid relic");
                 t.relics.add(stack);
             }
+            if(!tag.contains("doors") && t.gate!=null)data.portals.inherit(n.getUUID("owner"));
             data.teams.put(n.getUUID("owner"), t);
         }
         return data;

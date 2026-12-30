@@ -26,6 +26,8 @@ public final class Epochs {
     static final DeferredBlock<PumpRoom.Console> PUMP_CORE=BLOCKS.register("pump_core",PumpRoom.Console::new);
     static final DeferredBlock<PumpRoom.Console> CACHE=BLOCKS.register("pump_cache",PumpRoom.Console::new);
     static final DeferredBlock<PumpRoom.Console> RETURN=BLOCKS.register("pump_return",PumpRoom.Console::new);
+    static final DeferredBlock<PortalBlock> PORTAL=BLOCKS.register("valley_portal",PortalBlock::new);
+    static final DeferredBlock<PortalBlock.Frame> FRAME_BLOCK=BLOCKS.register("gate_frame",PortalBlock.Frame::new);
     static final DeferredBlock<Machine> DESK = machine("desk");
     static final DeferredBlock<Machine> MILL = machine("mill");
     static final DeferredBlock<Machine> WHEEL = machine("wheel");
@@ -53,7 +55,10 @@ public final class Epochs {
     static final DeferredItem<Item> WRENCH = ITEMS.registerItem("wrench",p->new Item(p){
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,
                 java.util.List<net.minecraft.network.chat.Component> lines,TooltipFlag flag){
-            lines.add(net.minecraft.network.chat.Component.literal("右键工坊设备顺时针旋转 · 保留原料和进度"));
+            lines.add(net.minecraft.network.chat.Component.literal("右键转向 · 潜行右键两次拆下设备"));
+        }
+        @Override public net.minecraft.world.InteractionResult onItemUseFirst(ItemStack stack,net.minecraft.world.item.context.UseOnContext ctx){
+            return Dismantle.use(ctx);
         }
     },new Item.Properties().durability(250));
     static final DeferredItem<FieldTools.Weapon> DAGGER = ITEMS.registerItem("dagger",p->new FieldTools.Weapon(p,true));
@@ -90,6 +95,7 @@ public final class Epochs {
     static final DeferredItem<Item> RELIC = ITEMS.registerSimpleItem("tide_rotor",new Item.Properties().stacksTo(1));
     static final DeferredItem<GuideBook> GUIDE=ITEMS.registerItem("field_guide",GuideBook::new,new Item.Properties().stacksTo(1));
     static final DeferredItem<TerminalItem> TERMINAL = ITEMS.registerItem("terminal",TerminalItem::new,new Item.Properties().stacksTo(1));
+    static final Supplier<MenuType<net.minecraft.world.inventory.ChestMenu>> PACK_MENU=MENUS.register("pack",()->IMenuTypeExtension.create(PackMenu::new));
     static final Supplier<MenuType<PlantMenu>> PLANT=MENUS.register("plant",
         () -> IMenuTypeExtension.create(PlantMenu::new));
     static final Supplier<MenuType<TerminalMenu>> PORTABLE = MENUS.register("terminal",
@@ -148,6 +154,8 @@ public final class Epochs {
         TYPES.register(bus);
         MENUS.register(bus);
         bus.addListener(GuideBook::network);
+        bus.addListener(FieldNetwork::register);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(PortalLinks::broken);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GuideBook::login);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GuideBook::tick);
         bus.addListener(Epochs::ports);

@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ChestMenu;
+
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.*;
@@ -50,6 +50,7 @@ final class TravelPack extends Item {
     }
     static SimpleContainer storage(Player p){
         var pack=new SimpleContainer(p.getData(SIZE)){
+            @Override public boolean canPlaceItem(int index,ItemStack stack){return !stack.is(Epochs.TERMINAL.get());}
             @Override public boolean stillValid(Player viewer){
                 return viewer==p && p.isAlive() && !p.isSpectator() && p.getData(SIZE)==getContainerSize();
             }
@@ -67,9 +68,12 @@ final class TravelPack extends Item {
             p.displayClientMessage(Component.literal("先研究皮革缝制，在研发台制作旅行背包，潜行右键安装"),false);
             return;
         }
-        p.openMenu(new SimpleMenuProvider((id,inv,player)->size==27
-            ?ChestMenu.threeRows(id,inv,storage(player)):ChestMenu.sixRows(id,inv,storage(player)),
-            Component.literal("个人行囊 · "+size+" 格")));
+        p.openMenu(new SimpleMenuProvider((id,inv,player)->new PackMenu(id,inv,storage(player)),
+            Component.literal("个人行囊 · "+size+" 格")),buf->buf.writeBoolean(size==54));
+    }
+    // Pre-0.19 saves can have their only terminal trapped in the pack.
+    static boolean stranded(Player p){
+        return p.hasData(CONTENTS) && p.getData(CONTENTS).stream().anyMatch(stack->stack.is(Epochs.TERMINAL.get()));
     }
     static void onDrops(LivingDropsEvent event){
         if(!(event.getEntity() instanceof Player p) || p.isSpectator() || p.level().isClientSide

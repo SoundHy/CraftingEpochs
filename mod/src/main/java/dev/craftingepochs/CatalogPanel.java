@@ -20,6 +20,13 @@ final class CatalogPanel {
     private static final Path FILE=Minecraft.getInstance().gameDirectory.toPath().resolve("craftingepochs-favorites.txt");
     private static final Set<String> stars=readStars();
     private final Inventory bag;
+    private final String prefix;
+    void save(){
+        PageMemory.put(prefix+"category",java.util.Arrays.asList(tabs).indexOf(category));
+        PageMemory.put(prefix+"selected",selected);
+        PageMemory.put(prefix+"stars",favorites?1:0);
+        PageMemory.put(prefix+"ready",onlyReady?1:0);
+    }
     private final List<Product> products;
     private final Category[] tabs;
     private final EditBox search;
@@ -42,6 +49,11 @@ final class CatalogPanel {
         search.setHint(Component.literal("物品/材料/用途"));
         search.setMaxLength(24);
         search.setResponder(s->reset());
+        prefix=portable?"kit.":"craft.";
+        category=tabs[PageMemory.get(prefix+"category",0,0,tabs.length-1)];
+        selected=PageMemory.get(prefix+"selected",-1,-1,products.size()-1);
+        favorites=PageMemory.get(prefix+"stars",0,0,1)==1;
+        onlyReady=PageMemory.get(prefix+"ready",0,0,1)==1;
     }
     void show(Product p){reset();search.setValue("");favorites=onlyReady=false;category=p.category();selected=products.indexOf(p);}
     void reset(){offset=0;selected=-1;lastTick=-1;}
@@ -95,9 +107,7 @@ final class CatalogPanel {
         }else if(selected>=0 && x>=161 && x<291 && y>=127 && y<146 && button==0){
             int max=products.get(selected).batches(bag,known);
             if(max==0)return;
-            if(max==1 || x<200)send.accept(selected);
-            else if(x<237){if(max>=8)send.accept(selected+BATCH_EIGHT);}
-            else send.accept(selected+BATCH_MAX);
+            send.accept(selected+(net.minecraft.client.gui.screens.Screen.hasShiftDown()?BATCH_STACK:0));
         }
     }
     private void label(GuiGraphics g,String s,int x,int y,int color){
@@ -109,7 +119,7 @@ final class CatalogPanel {
         for(int i=0;i<tabs.length;i++){
             int left=9+i*40;
             g.fill(left,26,left+39,42,tabs[i]==category?0xff99623b:0xff172d30);
-            g.drawCenteredString(font,tabs[i].title,left+19,30,tabs[i]==category?GOLD:PAPER);
+            center(g,font,tabs[i].title,left+19,30,tabs[i]==category?GOLD:PAPER);
         }
         search.render(g,x,y,0);
         g.fill(112,44,132,60,onlyReady?0xff99623b:0xff172d30);
@@ -136,7 +146,7 @@ final class CatalogPanel {
         }
         label(g,"<",11,137,GOLD);
         label(g,">",144,137,GOLD);
-        g.drawCenteredString(font,(offset/PAGE+1)+"/"+((rows.size()+PAGE-1)/PAGE)+" · "+rows.size()+" 项",81,137,PAPER);
+        center(g,font,(offset/PAGE+1)+"/"+((rows.size()+PAGE-1)/PAGE)+" · "+rows.size()+" 项",81,137,PAPER);
         var p=products.get(selected);
         g.renderItem(new ItemStack(p.result()),162,44);
         label(g,p.name()+" ×"+p.count(),183,48,GOLD);
@@ -158,22 +168,15 @@ final class CatalogPanel {
                 tooltip=(optimized?"原版用料 ":"优化后 ")+costs;
             }
         }
-        int max=p.batches(bag,known);
-        if(max<2){
-            action(g,161,130,max==1?"制作":ambiguous?"请先移出多余工具":"材料不足",max==1);
-        }else{
-            action(g,161,38,"做1批",true);
-            action(g,200,36,"8批",max>=8);
-            action(g,237,54,"最多"+max,true);
-            if(x>=161 && x<291 && y>=127 && y<146){
-                int runs=x<200?1:x<237?8:max;
-                tooltip=runs>max?"材料或背包空间不足":runs+" 批 · 共 "+runs*p.count()+" 个"+p.name();
-            }
-        }
+        int max=p.stackBatches(bag,known);
+        action(g,161,130,"制作",max>0);
+        if(x>=161 && x<291 && y>=127 && y<146)
+            tooltip=max==0?(ambiguous?"请只留一把待升级工具":"缺少原料"):
+                "点击制作 "+p.count()+" 个 · Shift + 点击制作 "+max*p.count()+" 个（最多一组）";
     }
     private void action(GuiGraphics g,int left,int width,String text,boolean enabled){
         g.fill(left,127,left+width,146,enabled?GOLD:0xff425754);
-        g.drawCenteredString(font,text,left+width/2,132,enabled?INK:PAPER);
+        center(g,font,text,left+width/2,132,enabled?INK:PAPER);
     }
     void tip(GuiGraphics g,int x,int y){
         if(tooltip!=null)g.renderTooltip(font,Component.literal(tooltip),x,y);

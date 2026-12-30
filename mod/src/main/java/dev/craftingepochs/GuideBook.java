@@ -118,7 +118,7 @@ final class GuideBook extends Item {
         @Override public Type<State> type(){return TYPE;}
     }
     static void network(RegisterPayloadHandlersEvent event){
-        event.registrar("2").playToClient(State.TYPE,StreamCodec.composite(
+        event.registrar("3").playToClient(State.TYPE,StreamCodec.composite(
             ByteBufCodecs.VAR_LONG,State::mask,ByteBufCodecs.VAR_INT,State::mode,State::new),
             (state,ctx)->GuideScreen.receive(state));
     }

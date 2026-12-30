@@ -8,7 +8,9 @@ import static dev.craftingepochs.Epochs.*;
 /** Inventory actions remain server-authoritative. Neither screen treats a relic as a recipe. */
 final class ArchivePanel {
     private final BenchMenu menu;
-    private boolean relic;
+    private boolean relic=PageMemory.get("archive.relic",0,0,1)==1;
+    private int page=PageMemory.get("archive.page",0,0,2);
+    void save(){PageMemory.put("archive.relic",relic?1:0);PageMemory.put("archive.page",page);}
     ArchivePanel(BenchMenu menu){this.menu=menu;}
 
     static String drawingStatus(ItemStack stack,int known,int job,int waiting){
@@ -20,11 +22,11 @@ final class ArchivePanel {
     static void drawing(GuiGraphics g,Font f,int known,String status){
         boolean ready=Plans.ready(known,Plans.MACHINING);
         g.renderItem(new ItemStack(DRAWING.get()),51,51);
-        g.drawString(f,"机械加工图纸 · 村庄宝箱",73,55,GOLD,false);
-        g.drawString(f,"录入 1 张，团队直接掌握机械加工。",13,76,PAPER,false);
+        g.drawString(f,"机械加工图纸",73,55,GOLD,false);
+        g.drawString(f,"用掉一张图纸，直接学会机械加工。",13,76,PAPER,false);
         g.renderItem(new ItemStack(BLANK.get()),12,87);
-        g.drawString(f,ready?"已具备制造精密坯件的动力技术":"精密坯件还需水力或风力，任选其一",34,91,ready?MINT:GOLD,false);
-        g.drawString(f,status.isEmpty()?"确认后消耗 1 张，不收研究材料。":status,13,106,MINT,false);
+        g.drawString(f,ready?"学会后就能做精密坯件。":"想做精密坯件，还要学水力或风力。",34,91,ready?MINT:GOLD,false);
+        g.drawString(f,status.isEmpty()?"图纸已放好。":status,13,106,MINT,false);
     }
     private String status(){
         return drawingStatus(menu.tray.getItem(0),menu.known(),menu.data.get(1),menu.data.get(6));
@@ -34,7 +36,7 @@ final class ArchivePanel {
     private boolean canTake(){return (menu.data.get(3)&4)!=0 && stock()>0 && menu.bag.getFreeSlot()>=0;}
     private void button(GuiGraphics g,Font f,int x,int y,int w,String text,boolean enabled){
         g.fill(x,y,x+w,y+17,enabled?GOLD:0xff405957);
-        g.drawCenteredString(f,text,x+w/2,y+4,enabled?INK:PAPER);
+        center(g,f,text,x+w/2,y+4,enabled?INK:PAPER);
     }
     void draw(GuiGraphics g,Font f){
         button(g,f,11,28,137,"技术图纸",!relic);
@@ -42,15 +44,23 @@ final class ArchivePanel {
         if(!relic){
             String reason=status();
             drawing(g,f,menu.known(),reason);
-            button(g,f,11,122,278,"确认录入团队图纸",reason.isEmpty());
+            button(g,f,11,122,278,"录入图纸",reason.isEmpty());
+            return;
+        }
+        button(g,f,198,50,22,"<",page>0);
+        center(g,f,(page+1)+" / 3",244,54,PAPER);
+        button(g,f,267,50,22,">",page<2);
+        if(page!=0){
+            g.drawString(f,"未知遗物",73,55,GOLD,false);
+            g.drawString(f,"这一页还没有记录。",13,83,PAPER,false);
             return;
         }
         g.renderItem(new ItemStack(RELIC.get()),51,51);
-        g.drawString(f,"回澜轮 · 团队库存 "+stock()+" / 64",73,55,GOLD,false);
-        g.drawString(f,"矿井、地牢或旧泵站可找到。装入加工机提速一倍。",13,76,PAPER,false);
-        g.drawString(f,"不可制造。左槽放入实物，每次存取一件。",13,91,PAPER,false);
+        g.drawString(f,"回澜轮 × "+stock(),73,55,GOLD,false);
+        g.drawString(f,"装上回澜轮，加工机的速度翻倍。",13,76,PAPER,false);
+        g.drawString(f,"把它放到左边的格子里就能保存。",13,91,PAPER,false);
         boolean owner=(menu.data.get(3)&4)!=0;
-        String reason=!owner?"仅队长可以取回":menu.bag.getFreeSlot()<0?"请留出一个背包空位":stock()==0?"尚未存入遗物":"可从团队库存取回";
+        String reason=!owner?"仅队长可以取回":menu.bag.getFreeSlot()<0?"请留出一个背包空位":stock()==0?"尚未存入遗物":"可以取回了";
         g.drawString(f,stock()>=64?"库存已满 · "+reason:reason,13,106,MINT,false);
         button(g,f,11,122,137,"存入一件",canStore());
         button(g,f,152,122,137,"取回一件",canTake());
@@ -61,7 +71,11 @@ final class ArchivePanel {
             if(x<148||x>=152)relic=x>=152;
             return true;
         }
-        if(y<122||y>=139)return false;
+        if(relic && y>=50 && y<67 && x>=198){
+            if(x<220&&page>0)page--;else if(x>=267&&page<2)page++;
+            return true;
+        }
+        if(y<122||y>=139||relic&&page!=0)return false;
         if(!relic){if(status().isEmpty())send.accept(BenchMenu.DRAWING_IN);}
         else if(x<148 && canStore())send.accept(BenchMenu.STORE);
         else if(x>=152 && canTake())send.accept(BenchMenu.TAKE);

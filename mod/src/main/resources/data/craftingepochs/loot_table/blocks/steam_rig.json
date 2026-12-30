@@ -6,7 +6,25 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "craftingepochs:steam_rig"
+          "name": "craftingepochs:steam_rig",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "craftingepochs:steam_rig",
+              "properties": [
+                "tested"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "craftingepochs:steam_rig",
+                  "properties": {
+                    "tested": "true"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

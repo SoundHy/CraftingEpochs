@@ -17,13 +17,17 @@ final class PlantScreen extends AbstractContainerScreen<PlantMenu> {
     PlantScreen(PlantMenu menu,Inventory inv,Component title){
         super(menu,inv,title);
         imageWidth=226; imageHeight=213;
+        help=PageMemory.get("help."+menu.kind,0,0,1)==1;
         instructions=switch(menu.kind){
             case WATER -> new String[]{"挖三格长水沟","在一端倒水","水车放中段","下方必须流水","静水不能驱动","加工机同高度","紧贴水车侧面","只带一台机器"};
             case WIND -> new String[]{"风帆朝向自己","前方留出空气","宽三格深两格","红字标出障碍","加工机同高度","贴侧面或背面","只带一台机器","风水不能叠速"};
-            case BOILER -> new String[]{"炉下普通熔炉","保持正在烧炼","侧面紧贴水源","左槽放入铜管","一次用一根管","十秒后点取件","断火断水暂停","空锅炉装门顶"};
+            case BOILER -> new String[]{"炉下普通熔炉","保持正在烧炼","侧面紧贴水源","左槽放入铜管","一次用一根管","十秒后点取件","断火断水暂停","已试压装门顶"};
             case DEPOT -> new String[]{"每队一座仓库","仅队长可放置","队员现场存取","接收外地投送","拆除暂停收货","库存跟随团队","重建恢复库存","不跨维度取物"};
             case DISPATCH -> new String[]{"主世界先建仓","左槽放入材料","可收食品原料","拒收工具机器","不收改名物品","整组单向投送","满仓不扣物品","关窗退回余料"};
         };
+    }
+    @Override public void removed(){
+        PageMemory.put("help."+menu.kind,help?1:0);PageMemory.flush();super.removed();
     }
     @Override protected void init(){super.init();align();}
     private void align(){leftPos=Math.min((width-imageWidth)/2,width-imageWidth-(help?MillPanel.WIDTH:0));}

@@ -49,7 +49,7 @@ final class TrailMarker extends Block {
         Component name=stack.get(DataComponents.CUSTOM_NAME);
         TrailAtlas.of(level).add(pos,player.getUUID(),name==null?"":name.getString(),
             torch?level.getGameTime()+TrailAtlas.LIFETIME:0);
-        player.displayClientMessage(Component.literal((torch?"信号持续 10 分钟":"路标已登记")+" · 仅自己可见 · 空手右键切换共享"),true);
+        player.displayClientMessage(Component.literal((torch?"信号持续 10 分钟":"路标已登记")+(torch?" · 空手右键共享":" · 右键设置旗帜")),true);
     }
     @Override protected void onPlace(BlockState s,Level l,BlockPos p,BlockState old,boolean moved){
         if(torch && !l.isClientSide && !old.is(this))l.scheduleTick(p,this,20);
@@ -62,7 +62,18 @@ final class TrailMarker extends Block {
         else level.scheduleTick(pos,this,(int)Math.min(left,20));
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos pos,Player p,BlockHitResult hit){
-        if(!p.getMainHandItem().isEmpty() || p.isSpectator())return InteractionResult.PASS;
+        if(p.isSpectator())return InteractionResult.PASS;
+        if(!torch){
+            if(p instanceof net.minecraft.server.level.ServerPlayer sp){
+                var server=sp.serverLevel();
+                var pin=TrailAtlas.of(server).visible(p.getUUID(),pos,Research.of(server).parties,server.getGameTime())
+                    .pins().stream().filter(v->v.mine()&&v.pos().equals(pos)).findFirst();
+                if(pin.isPresent())FieldNetwork.Edit.open(sp,pin.get());
+                else p.displayClientMessage(Component.literal("只能设置自己的旗帜"),true);
+            }
+            return InteractionResult.sidedSuccess(l.isClientSide);
+        }
+        if(!p.getMainHandItem().isEmpty())return InteractionResult.PASS;
         if(l instanceof ServerLevel level)
             p.displayClientMessage(Component.literal(TrailAtlas.of(level).toggle(pos,p.getUUID(),Research.of(level).parties,level.getGameTime())),true);
         return InteractionResult.sidedSuccess(l.isClientSide);

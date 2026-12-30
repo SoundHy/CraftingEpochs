@@ -31,9 +31,9 @@ final class BenchMenu extends AbstractContainerMenu {
     int errors(){return data.get(9)==0?-1:(data.get(7)&0xffff)|(data.get(8)<<16);}
     boolean canIgnite(){
         int state=data.get(3);
-        return (state&(1|2|4|1024|2048))==(1|4|1024|2048) && errors()==0
+        return (state&(2|2048))==2048 && errors()==0 && ((state&8192)!=0 || (state&(1|1024))==(1|1024)
             && Plans.usable(known(),Plans.STEAM) && Plans.usable(known(),Plans.GATE)
-            && Plans.usable(known(),Plans.MODULE) && bag.countItem(CORE.get())>0;
+            && Plans.usable(known(),Plans.MODULE) && bag.countItem(CORE.get())>0);
     }
 
     BenchMenu(int id,Inventory inv,RegistryFriendlyByteBuf buf){
@@ -77,13 +77,14 @@ final class BenchMenu extends AbstractContainerMenu {
             Research.Team t=Research.of(level).get(bag.player.getUUID(),now);
             if(now>=scanAt){
                 scanAt=now+10;
-                var scan=Gate.check(level,station,null,t.legacyGate && t.gate!=null);
+                var scan=Gate.check(level,station);
                 data.set(7,scan.mismatch()&0xffff);
                 data.set(8,scan.mismatch()>>>16);
                 data.set(9,scan.errors()<0?0:station.getBlockState().getValue(Machine.FACE).getOpposite().get2DDataValue()+1);
             }
             data.set(0,t.known & 0xffff); data.set(4,t.known >>> 16);
-            data.set(3,(t.machined?1:0)|(t.gate!=null?2:0)|(t.relicCount()<<3)|(t.tested?1024:0)|(t.fromDrawing?4096:0)
+            var links=Research.of(level).portals;
+            data.set(3,(t.machined?1:0)|(links.door(bag.player.getUUID(),false)!=null?2:0)|(links.paid(bag.player.getUUID())?8192:0)|(t.relicCount()<<3)|(t.tested?1024:0)|(t.fromDrawing?4096:0)
                 |(level.dimension()==net.minecraft.world.level.Level.OVERWORLD && level.getServer().getLevel(Expedition.VALLEY)!=null?2048:0)
                 |(Research.of(level).parties.owns(bag.player.getUUID())?4:0));
             data.set(1,t.job+1);

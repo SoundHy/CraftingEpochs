@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "sideways=false": {
+      "model": "craftingepochs:block/valley_portal"
+    },
+    "sideways=true": {
+      "model": "craftingepochs:block/valley_portal",
+      "y": 90
+    }
+  }
+}

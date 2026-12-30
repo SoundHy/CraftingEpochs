@@ -34,7 +34,7 @@ final class PumpProtection {
         }
     }
     static void explode(ExplosionEvent.Detonate e){
-        e.getAffectedBlocks().removeIf(pos->center(e.getLevel(),pos)!=null);
+        e.getAffectedBlocks().removeIf(pos->center(e.getLevel(),pos)!=null || e.getLevel() instanceof ServerLevel l && Research.of(l).portals.ownerAt(l,pos)!=null);
     }
     static void piston(PistonEvent.Pre e){
         var level=e.getLevel();

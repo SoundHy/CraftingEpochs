@@ -43,12 +43,12 @@ final class GuideScreen extends Screen {
             "持续 10 秒，灯亮后右键亲自取管。","做两次，给门楼研究和核心各留一根。"},FRAME,BOILER,PRESSURE),
         new Chapter("百工之门",Epochs.CORE,new String[]{
             "试压后依次研究门楼与蒸汽核心。","主世界研发台背后第 2 格为底中心。",
-            "底铺 5 石砖，两侧各立 3 原木。","顶排 4 木板夹空锅炉，中央留空。",
-            "在「时代晋升」投影检查后，由队长","携蒸汽核心点火。门楼完整提供急迫。"},DOOR,CORE,IGNITION),
+            "底铺 5 石砖，两侧各立 3 原木。","顶排木板夹已试压的空锅炉。",
+            "带核心在「时代晋升」点火。","走进自己的门，前往蒸汽河谷。"},DOOR,CORE,IGNITION),
         new Chapter("远行准备",Epochs.PACK,new String[]{
             "皮革缝制解锁旅行背包。右键终端，","点个人行囊存取，点团队管理组队。",
             "单磨小麦得面粉，配胡萝卜做干粮。","出行前先在实体台做好补给。",
-            "野外测绘解锁路标旗帜与信号火把。","放下标记，从终端地图查看位置。"},PACK,MEAL,MAP),
+            "野外测绘解锁路标旗帜与信号火把。","右键旗帜改名，在终端地图上查看。"},PACK,MEAL,MAP),
         new Chapter("村庄遗物",Epochs.RELIC,new String[]{
             "村庄宝箱可能有图纸，交终端录入，","或自行研究。矿井和地牢可找回澜轮。",
             "旧泵站入口读铭牌，按提示开阀，","击败精英后在机芯领首次奖励。",
@@ -62,7 +62,7 @@ final class GuideScreen extends Screen {
     private static int tracked=-1;
     private static long progress;
     private int page;
-    private boolean more;
+    private boolean more,standalone;
     private void select(int index){
         if(index!=page)more=false;
         page=index;
@@ -95,10 +95,10 @@ final class GuideScreen extends Screen {
                 "用耐火砖、轴承和活塞做蒸汽调节件。","取空锅炉，拆下留给门楼顶部。"};
             case 6 -> new String[]{
                 "中央 3×3 留空。完整门楼每隔 3 秒","给附近 32 格的队员刷新急迫。",
-                "站在门洞底层正中央，持终端右键","空气，两次确认出发后原地等候。",
-                "河谷任意位置用终端确认返程。","终端丢失可输入 /ce_return。"};
+                "每人一座。用扳手潜行右键两次","拆下门顶锅炉，换位置免费点火。",
+                "走进河谷的门回家，地图上有标记。","遇险可输入 /ce_return。"};
             case 7 -> new String[]{
-                "拿旅行背包潜行右键，开启 27 格。","用钩索对准实心面，落地仍需防摔。",
+                "背包里有终端时，B 开行囊，M 看地图。","用钩索对准实心面，落地仍需防摔。",
                 "兵器锻造解锁猎刃背刺和战锤破甲。","护具制作后，猎人吸引牲畜，游侠",
                 "强化弓弩，骑士抗击退，轻装跑得快。","吃干粮利于疾跑，炖肉加速挖矿。"};
             case 8 -> new String[]{
@@ -122,7 +122,9 @@ final class GuideScreen extends Screen {
         if(mc.screen!=null || mc.player==null || !mc.player.isAlive())return;
         int first=0;
         while(first<MAIN-1 && chapters[first].next()==null)first++;
-        mc.setScreen(new GuideScreen(tracked<0?first:tracked));
+        var book=new GuideScreen(PageMemory.get("book.page",tracked<0?first:tracked,0,chapters.length-1));
+        book.standalone=true;book.more=PageMemory.get("book.details",0,0,1)==1;
+        mc.setScreen(book);
     }
     static void receive(GuideBook.State state){
         progress=state.mask();
@@ -133,6 +135,7 @@ final class GuideScreen extends Screen {
         .mapToObj(GuideScreen::details).toArray(String[][]::new);
     // NeoForge restores the parent menu, or calls setScreen(null) for a standalone guide.
     @Override public void onClose(){
+        if(standalone){PageMemory.put("book.page",page);PageMemory.put("book.details",more?1:0);PageMemory.flush();}
         if(minecraft.screen==this)minecraft.popGuiLayer();
     }
     @Override public boolean isPauseScreen(){return false;}

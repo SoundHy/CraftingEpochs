@@ -23,7 +23,8 @@ public final class Client implements BlockEntityRenderer<Workshop> {
     @SubscribeEvent public static void guide(RegisterGuiLayersEvent event){
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ID,"guide"),(g,delta)->GuideScreen.hud(g));
     }
-    @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){ e.register(MENU.get(), BenchScreen::new);e.register(PORTABLE.get(),TerminalScreen::new);e.register(PLANT.get(),PlantScreen::new); }
+    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(WorkshopInput.PACK);e.register(WorkshopInput.MAP);}
+    @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){ e.register(PACK_MENU.get(),net.minecraft.client.gui.screens.inventory.ContainerScreen::new);e.register(MENU.get(), BenchScreen::new);e.register(PORTABLE.get(),TerminalScreen::new);e.register(PLANT.get(),PlantScreen::new); }
     @SubscribeEvent public static void models(ModelEvent.RegisterAdditional e){e.register(ROTOR);e.register(CRANK);e.register(SAILS);}
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){
         e.registerBlockEntityRenderer(TYPE.get(), context -> new Client());

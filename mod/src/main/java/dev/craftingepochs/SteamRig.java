@@ -1,6 +1,9 @@
 package dev.craftingepochs;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -21,18 +24,21 @@ import static dev.craftingepochs.Epochs.*;
 
 /** One physical pipe per test. The empty rig becomes the lintel of the gate. */
 final class SteamRig extends Block {
+    static final BooleanProperty TESTED=BooleanProperty.create("tested");
     static final int DONE=11;
     static final IntegerProperty STEP=IntegerProperty.create("step",0,DONE);
 
     SteamRig(){
         super(Properties.of().strength(2.5f).sound(SoundType.METAL).noOcclusion()
             .pushReaction(PushReaction.BLOCK).lightLevel(s->s.getValue(STEP)==DONE?10:0));
-        registerDefaultState(stateDefinition.any().setValue(STEP,0));
+        registerDefaultState(stateDefinition.any().setValue(STEP,0).setValue(TESTED,false));
     }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(STEP);}
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(STEP,TESTED);}
 
     @Override public void appendHoverText(ItemStack stack,net.minecraft.world.item.Item.TooltipContext ctx,
             java.util.List<Component> lines,net.minecraft.world.item.TooltipFlag flag){
+        boolean rated=Boolean.TRUE.equals(stack.getOrDefault(DataComponents.BLOCK_STATE,BlockItemStateProperties.EMPTY).get(TESTED));
+        lines.add(Component.literal(rated?"§a已试压 · 可安装在百工之门":"§6未试压 · 不能用来点火"));
         lines.add(Component.literal("下方点燃普通熔炉 · 侧面紧贴水源"));
         lines.add(Component.literal("铜管右键试压 10 秒 · 亮灯取件"));
         lines.add(Component.literal("完成后拆下空锅炉，装在门楼顶中央"));
@@ -61,6 +67,7 @@ final class SteamRig extends Block {
     static String use(ServerLevel level,BlockPos pos,Player player,ItemStack stack){
         var state=level.getBlockState(pos);
         if(!state.is(RIG.get()) || player.isSpectator())return "无法操作";
+        if(Research.of(level).portals.ownerAt(level,pos)!=null)return "传送门正在运行，先用扳手拆下锅炉";
         int stage=state.getValue(STEP);
         var data=Research.of(level);
         var team=data.get(player.getUUID(),level.getGameTime());
@@ -93,7 +100,9 @@ final class SteamRig extends Block {
         int stage=state.getValue(STEP);
         if(stage==0 || stage==DONE)return;
         if(missing(level,pos).isEmpty()){
-            level.setBlockAndUpdate(pos,state.setValue(STEP,++stage));
+            stage++;
+            if(stage==DONE)state=state.setValue(TESTED,true);
+            level.setBlockAndUpdate(pos,state.setValue(STEP,stage));
             level.sendParticles(ParticleTypes.CLOUD,pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,3,.1,.08,.1,.025);
             if(stage==DONE)level.playSound(null,pos,SoundEvents.ANVIL_USE,SoundSource.BLOCKS,.55f,1.7f);
         }

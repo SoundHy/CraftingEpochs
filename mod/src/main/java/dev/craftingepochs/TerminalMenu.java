@@ -12,7 +12,7 @@ import net.minecraft.world.item.*;
 
 /** Only the server resolves targets. Row indices always refer to the roster shown at open. */
 final class TerminalMenu extends AbstractContainerMenu {
-    static final int NOTES=0, AXE=1, REPAIR=2, PREV=3, NEXT=4, REFRESH=5, LEAVE=6, PACK=7, MAP=8, TRAVEL=9, TOOLS=32, ROWS=10, PAGE=4;
+    static final int NOTES=0, AXE=1, REPAIR=2, PREV=3, NEXT=4, REFRESH=5, LEAVE=6, PACK=7, MAP=8, TOOLS=32, ROWS=10, PAGE=4;
     enum Action {
         NONE(""), INVITE("邀请"), APPLY("申请"), JOIN("入队"), APPROVE("同意"), REMOVE("移除");
         final String label;
@@ -45,7 +45,7 @@ final class TerminalMenu extends AbstractContainerMenu {
     private final int revision;
     final View view;
     final TrailAtlas.Chart chart;
-    private long atlasRevision,partyRevision,nextExpiry=Long.MAX_VALUE;
+    private long portalRevision,atlasRevision,partyRevision,nextExpiry=Long.MAX_VALUE;
     private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
     final ContainerData data=new SimpleContainerData(8);
     private static String name(Player p){return p.getGameProfile().getName();}
@@ -89,19 +89,26 @@ final class TerminalMenu extends AbstractContainerMenu {
     }
 
     static void open(Player p, InteractionHand hand,int page){
-        open(p,hand,page,null);
+        open(p,hand,page==0?p.getPersistentData().getInt("craftingepochs_roster_page"):page,null);
+    }
+    static boolean hasTerminal(Player p){
+        return p.getInventory().countItem(Epochs.TERMINAL.get())>0;
+    }
+    static void openMap(Player p,InteractionHand hand,int page){
+        open(p,hand,page,TrailAtlas.map(p));
     }
     private static void open(Player p,InteractionHand hand,int page,TrailAtlas.Chart chart){
         boolean teamPage=chart==null && p.containerMenu instanceof TerminalMenu previous && previous.chart==null;
         View view=roster(p,page);
+        if(chart==null)p.getPersistentData().putInt("craftingepochs_roster_page",view.page());
         p.openMenu(new SimpleMenuProvider((id,bag,pl)->new TerminalMenu(id,bag,hand,view,chart),
-            Component.literal("便携研发终端")),buf->{buf.writeEnum(hand);view.write(buf);
+            Component.literal("便携研发终端")),buf->{buf.writeBoolean(hand!=null);if(hand!=null)buf.writeEnum(hand);view.write(buf);
                 buf.writeBoolean(chart!=null);
                 if(chart!=null)chart.write(buf);
                 buf.writeBoolean(teamPage);});
     }
     TerminalMenu(int id,Inventory bag,RegistryFriendlyByteBuf buf){
-        this(id,bag,buf.readEnum(InteractionHand.class),View.read(buf),buf.readBoolean()?TrailAtlas.Chart.read(buf):null);
+        this(id,bag,buf.readBoolean()?buf.readEnum(InteractionHand.class):null,View.read(buf),buf.readBoolean()?TrailAtlas.Chart.read(buf):null);
         teamPage=buf.readBoolean();
     }
     TerminalMenu(int id,Inventory bag,InteractionHand hand,View view){
@@ -112,7 +119,7 @@ final class TerminalMenu extends AbstractContainerMenu {
         this.chart=chart;
         dimension=bag.player.level().dimension();
         if(chart!=null && bag.player.level() instanceof ServerLevel level){
-            atlasRevision=TrailAtlas.of(level).revision;
+            atlasRevision=TrailAtlas.of(level).revision;portalRevision=archive(bag.player).portals.revision;
             partyRevision=Research.of(level).parties.changes();
             for(var pin:chart.pins())if(pin.torch())nextExpiry=Math.min(pin.end(),nextExpiry);
         }
@@ -140,8 +147,9 @@ final class TerminalMenu extends AbstractContainerMenu {
             ServerLevel level=(ServerLevel)viewer.level();
             TrailAtlas atlas=TrailAtlas.of(level);
             Parties parties=archive(viewer).parties;
-            if(atlasRevision!=atlas.revision || partyRevision!=parties.changes() || level.getGameTime()>=nextExpiry){
-                var latest=atlas.visible(viewer.getUUID(),viewer.blockPosition(),parties,level.getGameTime());
+            if(portalRevision!=archive(viewer).portals.revision || atlasRevision!=atlas.revision || partyRevision!=parties.changes() || level.getGameTime()>=nextExpiry){
+                var latest=TrailAtlas.map(viewer);
+                portalRevision=archive(viewer).portals.revision;
                 if(!chart.equals(latest))data.set(4,1);
                 atlasRevision=atlas.revision;
                 partyRevision=parties.changes();
@@ -163,7 +171,7 @@ final class TerminalMenu extends AbstractContainerMenu {
     }
     @Override public ItemStack quickMoveStack(Player p,int i){return ItemStack.EMPTY;}
     @Override public boolean stillValid(Player p){
-        return dimension==p.level().dimension() && viewer==p && !p.isSpectator() && p.getItemInHand(hand).is(Epochs.TERMINAL.get())
+        return dimension==p.level().dimension() && viewer==p && !p.isSpectator() && (hand==null?hasTerminal(p):p.getItemInHand(hand).is(Epochs.TERMINAL.get()))
             && (p.level().isClientSide || revision==archive(p).parties.revision(p.getUUID()));
     }
     private String contact(Player p,Row row,Action action){
@@ -198,20 +206,16 @@ final class TerminalMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player p,int button){
         if(p.level().isClientSide||!stillValid(p)||button<0)return false;
-        if(button==TRAVEL && p instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
-            return Expedition.travel(serverPlayer);
         if(button==MAP){
-            ServerLevel level=(ServerLevel)p.level();
-            open(p,hand,view.page,TrailAtlas.of(level).visible(p.getUUID(),p.blockPosition(),
-                archive(p).parties,level.getGameTime()));
-            return true;
+            openMap(p,hand,view.page);return true;
         }
+        if(chart!=null && button!=REFRESH)return false;
         if(button==PACK){
             TravelPack.open(p);
             return true;
         }
         if(button==PREV||button==NEXT||button==REFRESH){
-            open(p,hand,view.page+(button==PREV?-1:button==NEXT?1:0));
+            open(p,hand,view.page+(button==PREV?-1:button==NEXT?1:0),null);
             return true;
         }
         var data=archive(p);
@@ -220,7 +224,7 @@ final class TerminalMenu extends AbstractContainerMenu {
             if(!data.parties.remove(p.getUUID(),p.getUUID()))return false;
             msg="已离队，恢复个人档案";
         }else if(button==NOTES) msg=data.recordDrawing(p.getUUID(),now(p),tray);
-        else if(button==AXE||button==REPAIR||(button<768 && (button&255)>=TOOLS && (button&255)<TOOLS+FieldTools.LIST.size()))msg=tool(p,button);
+        else if(button==AXE||button==REPAIR||(button<1024 && (button&255)>=TOOLS && (button&255)<TOOLS+FieldTools.LIST.size()))msg=tool(p,button);
         else{
             int index=button-ROWS;
             if(index<0||index>=2*view.rows.size())return false;

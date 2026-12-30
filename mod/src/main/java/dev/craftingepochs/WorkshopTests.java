@@ -365,11 +365,13 @@ public final class WorkshopTests {
             h.setBlock(centre.south(x).above(4),x==0?RIG.get():Blocks.BIRCH_PLANKS);
             if(Math.abs(x)==2)for(int y=1;y<=3;y++)h.setBlock(centre.south(x).above(y),Blocks.OAK_LOG);
         }
+        h.assertTrue(Gate.check(level,desk).errors()==1,"untested boiler accepted");
+        h.setBlock(centre.above(4),RIG.get().defaultBlockState().setValue(SteamRig.TESTED,true));
         Gate.inspect(level,desk,player,true,()->true);
         h.assertTrue(team.gate==null,"no core");
         bag.add(new ItemStack(CORE.get(),2));
         h.setBlock(centre.above(),Blocks.GLASS);
-        var fail=Gate.check(level,desk,null);
+        var fail=Gate.check(level,desk);
         h.assertTrue(fail.mismatch()==(1<<7),"wrong opening marker");
         h.setBlock(centre.above(4).south(2),Blocks.AIR);
         var view=new BenchMenu(1,bag,desk);
@@ -386,22 +388,70 @@ public final class WorkshopTests {
         h.assertTrue(team.gate==null && bag.countItem(CORE.get())==2,"missing dimension consumed core");
         Gate.inspect(level,desk,player,true,()->true);
         h.assertTrue(h.absolutePos(centre).equals(team.gate) && bag.countItem(CORE.get())==1,"sideways gate failed");
-        h.assertTrue(Expedition.canDepart(level,team.gate.above(),team)
-            && !Expedition.canDepart(level,team.gate.above().north(),team),"depart outside gate");
+        h.assertTrue(Expedition.canDepart(level,team.gate.above(),player.getUUID())
+            && !Expedition.canDepart(level,team.gate.above().east(),player.getUUID()),"depart outside gate");
         player.setPos(team.gate.getCenter());
         h.assertTrue(Gate.grant(level,player) && player.hasEffect(net.minecraft.world.effect.MobEffects.DIG_SPEED),"missing wonder bonus");
         player.removeEffect(net.minecraft.world.effect.MobEffects.DIG_SPEED);
         h.setBlock(centre.above(4),Blocks.AIR);
         h.assertTrue(!Gate.grant(level,player),"broken gate bonus");
-        h.assertTrue(!Expedition.canDepart(level,team.gate.above(),team),"damaged gate travel");
-        h.assertTrue(Gate.check(level,desk,null).errors()==1 && team.gate!=null,"lost T1 on damage");
-        h.setBlock(centre.above(4),RIG.get());
-        h.assertTrue(Gate.active(level,team),"repaired gate");
+        h.assertTrue(!Expedition.canDepart(level,team.gate.above(),player.getUUID()),"damaged gate travel");
+        h.assertTrue(Gate.check(level,desk).errors()==1 && team.gate!=null,"lost T1 on damage");
+        h.setBlock(centre.above(4),RIG.get().defaultBlockState().setValue(SteamRig.TESTED,true));
+        h.assertTrue(Gate.active(level,data.portals.door(player.getUUID(),false)),"repaired gate");
         Gate.inspect(level,desk,player,true,()->true);
         h.assertTrue(bag.countItem(CORE.get())==1,"repeat ignition charged player");
         var reg=level.registryAccess();
         var t=Research.load(data.save(new CompoundTag(),reg),reg).get(player.getUUID(),level.getGameTime());
         h.assertTrue(t.machined && team.gate.equals(t.gate),"T1 not saved");
+        var id=player.getUUID();
+        var links=data.portals;
+        var restored=Research.load(data.save(new CompoundTag(),reg),reg).portals;
+        var door=restored.door(id,false);
+        h.assertTrue(door!=null && door.sideways() && door.base().equals(team.gate) && Gate.active(level,door),"personal gate reload");
+        h.assertTrue(TrailAtlas.map(player).pins().getFirst().portal(),"missing portal marker");
+        var guest=h.makeMockPlayer(GameType.SURVIVAL);
+        var other=guest.getUUID();
+        data.parties.offer(id,id,other,0);data.parties.accept(other,id,"A",other,"B",0);
+        h.assertTrue(data.get(other,0)==team && links.door(other,false)==null && !links.paid(other),"team inherited portal");
+        h.assertTrue(!Expedition.canDepart(level,door.base().above(),other),"team walked through another player’s gate");
+        var top=door.base().above(4);
+        for(var actor:java.util.List.of(guest,player)){
+            actor.setPos(top.getCenter());actor.setShiftKeyDown(true);
+            actor.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(WRENCH.get()));
+            h.assertTrue(!Dismantle.attempt(level,top,actor),"first click removed boiler");
+            h.assertTrue(Dismantle.attempt(level,top,actor)==(actor==player),"owner gate detach");
+        }
+        h.assertTrue(level.isEmptyBlock(door.base().above())&&level.getBlockState(door.at(2,4)).is(Blocks.BIRCH_PLANKS)
+            && links.paid(id)&&links.door(id,false)==null,"recovery after removal");
+        h.setBlock(centre.above(4),RIG.get().defaultBlockState().setValue(SteamRig.TESTED,true));
+        Gate.inspect(level,desk,player,true,()->true);
+        h.assertTrue(Gate.active(level,links.door(id,false)) && bag.countItem(CORE.get())==0,"relight without core");
+        var old=data.save(new CompoundTag(),reg);
+        old.remove("doors");
+        h.assertTrue(Research.load(old,reg).portals.paid(id),"lost legacy entitlement");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void valleySpacing(GameTestHelper h){
+        var reg=h.getLevel().registryAccess();
+        var id=java.util.UUID.randomUUID();
+        var mock=new CompoundTag();
+        var list=new net.minecraft.nbt.ListTag();
+        var old=new CompoundTag();
+        old.putUUID("owner",id);
+        var centre=new BlockPos(-8,71,8);
+        old.putLong("valley",centre.asLong());
+        list.add(old);mock.put("doors",list);
+        var links=new PortalLinks(()->{});
+        links.load(mock,reg);
+        h.assertTrue(!links.spaced(new net.minecraft.world.level.ChunkPos(0,1))
+            && !links.spaced(new net.minecraft.world.level.ChunkPos(-1,0))
+            && links.spaced(new net.minecraft.world.level.ChunkPos(1,0)),"valley spacing");
+        var saved=new CompoundTag();links.save(saved);
+        var copy=new PortalLinks(()->{});copy.load(saved,reg);
+        h.assertTrue(copy.paid(id)&&copy.door(id,false)==null&&centre.equals(copy.door(id,true).base()),"detached valley lost on reload");
         h.succeed();
     }
 
@@ -1628,7 +1678,7 @@ public final class WorkshopTests {
         long completed=GuideBook.flags(team);
         for(var goal:java.util.EnumSet.range(GuideBook.Goal.DESK,GuideBook.Goal.IGNITION))
             h.assertTrue(goal.done(completed),"main guide incomplete: "+goal);
-        h.assertTrue(team.gate!=null && bag.countItem(TERMINAL.get())==1 && bag.countItem(CORE.get())==0 && Gate.active(level,team),result);
+        h.assertTrue(team.gate!=null && bag.countItem(TERMINAL.get())==1 && bag.countItem(CORE.get())==0 && Gate.active(level,Research.of(level).portals.door(p.getUUID(),false)),result);
         h.succeed();
     }
     @GameTest(template="test_room")
@@ -1750,6 +1800,69 @@ public final class WorkshopTests {
         h.assertTrue(!menu.clickMenuButton(p,Plans.BATCH_EIGHT+id) && bag.countItem(Items.STICK)==4,"partial eight");
         h.assertTrue(menu.clickMenuButton(p,Plans.BATCH_MAX+id) && bag.countItem(Items.STONE_PICKAXE)==10
             && bag.countItem(Items.COBBLESTONE)==0,"maximum");
+        h.succeed();
+    }
+    @GameTest(template="test_room")
+    public static void stackCrafting(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);var bag=p.getInventory();
+        var shaft=java.util.Arrays.stream(Plans.MAKE).filter(plan->plan.result()==SHAFT).findFirst().orElseThrow();
+        bag.add(new ItemStack(Items.OAK_LOG,22));
+        h.assertTrue(shaft.craft(bag,2,Plans.BATCH_STACK)&&bag.countItem(SHAFT.get())==64&&bag.countItem(Items.OAK_LOG)==6,"one stack");
+        h.assertTrue(shaft.craft(bag,2,Plans.BATCH_STACK)&&bag.countItem(SHAFT.get())==88,"partial stack");
+        bag.clearContent();bag.add(new ItemStack(Items.STICK,10));bag.add(new ItemStack(Items.COBBLESTONE,15));
+        h.assertTrue(Plans.MAKE[30].craft(bag,0,Plans.BATCH_STACK)&&bag.countItem(Items.STONE_PICKAXE)==1,"unstackable");
+        h.succeed();
+    }
+    @GameTest(template="test_room")
+    public static void packTerminal(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);var bag=p.getInventory();
+        p.setData(TravelPack.SIZE,27);
+        var storage=TravelPack.storage(p);
+        var terminal=new ItemStack(TERMINAL.get());
+        storage.setItem(0,terminal.copy());
+        h.assertTrue(TravelPack.stranded(p),"legacy retrieval");
+        var m=new PackMenu(4,bag,storage);
+        h.assertTrue(!m.getSlot(0).mayPlace(terminal)&&!storage.canPlaceItem(0,terminal),"direct insertion");
+        m.quickMoveStack(p,0);
+        h.assertTrue(!TravelPack.stranded(p)&&TerminalMenu.hasTerminal(p),"failed rescue");
+        for(int i=27;i<m.slots.size();i++)if(m.getSlot(i).getItem().is(TERMINAL.get()))
+            h.assertTrue(m.quickMoveStack(p,i).isEmpty(),"terminal quick moved");
+        h.assertTrue(storage.isEmpty() && m.getSlot(0).mayPlace(new ItemStack(Items.PAPER)),"pack filter");
+        var term=new TerminalMenu(2,bag,null,TerminalMenu.roster(p,0));
+        h.assertTrue(term.stillValid(p)&&!term.clickMenuButton(p,9),"retired travel action");
+        bag.clearContent();h.assertTrue(!term.stillValid(p),"missing terminal");
+        h.succeed();
+    }
+    @GameTest(template="test_room")
+    public static void flagStyles(GameTestHelper h){
+        var a=new TrailAtlas();var level=h.getLevel();
+        var owner=UUID.randomUUID();var other=UUID.randomUUID();var group=Research.of(level).parties;
+        a.add(BlockPos.ZERO,owner,"old",0);
+        a.configure(BlockPos.ZERO,other,"forged",1,1,false,group);
+        a.configure(BlockPos.ZERO,owner,"bad",99,0,false,group);
+        h.assertTrue(a.visible(owner,BlockPos.ZERO,group,0).pins().getFirst().name().equals("old"),"unauthorized flag edit");
+        a.configure(BlockPos.ZERO,owner,"北门",4,3,false,group);
+        var reg=level.registryAccess();
+        var pin=TrailAtlas.load(a.save(new CompoundTag(),reg),reg).visible(owner,BlockPos.ZERO,group,0).pins().getFirst();
+        h.assertTrue(pin.name().equals("北门")&&pin.color()==4&&pin.shape()==3,"lost style");
+        h.succeed();
+    }
+    @GameTest(template="test_room")
+    public static void wrenchBoiler(GameTestHelper h){
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        var level=h.getLevel();var pos=h.absolutePos(new BlockPos(2,2,2));
+        player.setPos(pos.getCenter());player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(WRENCH.get()));
+        level.setBlockAndUpdate(pos,RIG.get().defaultBlockState().setValue(SteamRig.TESTED,true));
+        level.setBlockAndUpdate(pos.east(),MILL.get().defaultBlockState());
+        h.assertTrue(!Dismantle.attempt(level,pos,player)&&!Dismantle.attempt(level,pos.east(),player),"target changed");
+        h.assertTrue(!Dismantle.attempt(level,pos,player)&&Dismantle.attempt(level,pos,player)&&level.isEmptyBlock(pos),"double use");
+        var drops=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(pos).inflate(1));
+        h.assertTrue(drops.size()==1,"boiler drop");
+        var stack=drops.getFirst().getItem();
+        h.assertTrue(stack.is(RIG.get().asItem()) && !ItemStack.isSameItemSameComponents(stack,new ItemStack(RIG.get())),"untested merged");
+        var props=stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        h.assertTrue(props!=null&&Boolean.TRUE.equals(props.get(SteamRig.TESTED)),"lost qualification");
         h.succeed();
     }
 }

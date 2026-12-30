@@ -9,6 +9,15 @@ import static dev.craftingepochs.Plans.*;
 
 final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private int tab;
+    static void center(GuiGraphics g,net.minecraft.client.gui.Font f,String text,int x,int y,int color){
+        g.drawString(f,text,x-f.width(text)/2,y,color,false);
+    }
+    @Override public void removed(){
+        if(menu.desk){
+            PageMemory.put("desk.tab",tab);catalog.save();tree.save();archive.save();gate.save();
+        }else PageMemory.put("mill.help",mill.help?1:0);
+        PageMemory.flush();super.removed();
+    }
     private final MillPanel mill;
     @Override protected void init(){
         super.init();
@@ -31,6 +40,8 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         gate=m.desk?new GatePanel(m):null;
         mill=m.desk?null:new MillPanel(m);
         catalog=m.desk?new CatalogPanel(inv,false):null;
+        if(m.desk){tab=PageMemory.get("desk.tab",0,0,4);m.servicing=tab>=3;}
+        else mill.help=PageMemory.get("mill.help",0,0,1)==1;
     }
     @Override public void render(GuiGraphics g,int x,int y,float f){
         super.render(g,x,y,f);
@@ -64,7 +75,7 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         String[] titles={"科技树","制造","时代晋升","图纸遗物","维修"};
         for(int i=0;i<titles.length;i++){
             int x0=8+46*i;
-            g.drawCenteredString(font,titles[i],x0+22,11,tab==i?GOLD:PAPER);
+            center(g,font,titles[i],x0+22,11,tab==i?GOLD:PAPER);
             if(tab==i)g.fill(x0,21,x0+44,23,GOLD);
         }
         int job=menu.data.get(1)-1;
@@ -90,7 +101,7 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     }
     private void button(GuiGraphics g,int x,int y,int width,String label,boolean active){
         g.fill(x,y,x+width,y+19,active?GOLD:0xff425754);
-        g.drawCenteredString(font,label,x+width/2,y+5,active?INK:PAPER);
+        center(g,font,label,x+width/2,y+5,active?INK:PAPER);
     }
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){
         return menu.desk&&tab==0&&tree.drag((int)x-leftPos,(int)y-topPos)||super.mouseDragged(x,y,b,dx,dy);
@@ -108,7 +119,7 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
         if(menu.desk && y<topPos+148 && dy!=0){
             if(tab==1)catalog.page(dy<0?1:-1);
-            else if(tab==0)tree.step(dy<0?1:-1);
+            else if(tab==0)tree.zoom((int)x-leftPos,(int)y-topPos,dy);
             return true;
         }
         return super.mouseScrolled(x,y,dx,dy);

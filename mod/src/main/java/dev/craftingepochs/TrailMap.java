@@ -19,7 +19,22 @@ final class TrailMap {
     private long nextUpdate;
     int selected,zoom;
     private final TrailAtlas.Chart chart;
-    TrailMap(TrailAtlas.Chart chart){this.chart=chart;}
+    TrailMap(TrailAtlas.Chart chart){
+        this.chart=chart;
+        selected=PageMemory.get("map.pin",0,0,Math.max(0,chart.pins().size()-1));
+        zoom=PageMemory.get("map.zoom",0,0,5);
+    }
+    void save(){PageMemory.put("map.pin",selected);PageMemory.put("map.zoom",zoom);}
+    int hover(int x,int y){
+        if(sampled==null||chart.pins().isEmpty())return -1;
+        for(int n=-1;n<chart.pins().size();n++){
+            int i=n<0?selected:n;
+            var p=chart.pins().get(i).pos();
+            int dx=p.getX()-sampled.getX(),dz=p.getZ()-sampled.getZ();
+            if(Math.abs(dx)<=scale&&Math.abs(dz)<=scale && Math.abs(x-CX-shift(dx,scale))<=5 && Math.abs(y-CY-shift(dz,scale))<=5)return i;
+        }
+        return -1;
+    }
 
     private void update(ClientLevel level,BlockPos origin,int radius){
         if(radius==scale && origin.equals(sampled) && level.getGameTime()<nextUpdate)return;
@@ -51,17 +66,22 @@ final class TrailMap {
         if(level.dimension()==Level.END)return "末地";
         return level.dimension().location().getPath();
     }
+    private static final int[][] MASKS={
+        {28,62,127,127,127,62,28},{8,8,28,28,62,62,127},
+        {127,127,127,127,127,127,127},{8,28,127,62,28,54,34}
+    };
+    static void glyph(GuiGraphics g,int x,int y,int shape,int color){
+        for(int r=0;r<7;r++)for(int c=0;c<7;c++)if((MASKS[shape][r]&(1<<c))!=0)
+            g.fill(x+c-3,y+r-3,x+c-2,y+r-2,color);
+    }
     private static void symbol(GuiGraphics g,int x,int y,TrailAtlas.Pin pin,boolean chosen){
         if(chosen)g.renderOutline(x-5,y-5,11,11,0xfffff7df);
-        int color=pin.torch()?0xffff9d42:pin.mine()?MINT:0xff8acfff;
-        g.fill(x-3,y-4,x+4,y+5,0xff142829);
-        if(pin.torch()){
-            g.fill(x-1,y-3,x+2,y+1,color);
-            g.fill(x,y+1,x+1,y+4,PAPER);
-        }else{
-            g.fill(x-2,y-3,x-1,y+4,PAPER);
-            g.fill(x-1,y-3,x+3,y,color);
-        }
+        g.fill(x-4,y-4,x+5,y+5,0xff142829);
+        if(pin.portal()){
+            g.renderOutline(x-3,y-3,7,7,GOLD);g.fill(x-1,y-2,x+2,y+3,MINT);
+        }else if(pin.torch()){
+            g.fill(x-1,y-3,x+2,y+1,0xffff9d42);g.fill(x,y+1,x+1,y+4,PAPER);
+        }else glyph(g,x,y,pin.shape(),TrailAtlas.COLORS[pin.color()]);
     }
     void draw(GuiGraphics g,Font font,ClientLevel level,BlockPos origin,float yaw){
         var pins=chart.pins();
@@ -101,7 +121,7 @@ final class TrailMap {
             g.drawString(font,"木材加工后",150,78,PAPER,false);
             g.drawString(font,"研究野外测绘",150,92,PAPER,false);
             g.drawString(font,"放置路标旗帜或信号火把，在这里定位。",10,164,PAPER,false);
-            g.drawString(font,"可用铁砧命名 · 空手右键切换共享",10,180,MINT,false);
+            g.drawString(font,"右键旗帜能改名、换颜色和设置共享",10,180,MINT,false);
             return;
         }
         BlockPos p=focus.pos();

@@ -40,7 +40,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         buttons.add(hit);
         boolean over=hit.contains(mx,my);
         g.fill(x,y,x+width,y+16,confirm==id?0xffac5433:over?0xff4b6860:0xff142829);
-        g.drawCenteredString(font,confirm==id?"确认":label,x+width/2,y+4,over?GOLD:PAPER);
+        center(g,font,confirm==id?"确认":label,x+width/2,y+4,over?GOLD:PAPER);
     }
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         int x=mx-leftPos,y=my-topPos;
@@ -62,11 +62,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         int[] actions={TREE,CATALOG,REPAIR,NOTES,TEAM,PACK,MAP};
         String[] labels={"科技树","随身制作","装备维修","录入图纸","团队管理","个人行囊","远征地图"};
         for(int i=0;i<actions.length;i++)button(g,10+i%4*71,52+i/4*21,67,actions[i],labels[i],x,y);
-        boolean valley=minecraft.level.dimension()==Expedition.VALLEY;
-        if(valley || menu.data.get(3)==1&&minecraft.level.dimension()==net.minecraft.world.level.Level.OVERWORLD)
-            button(g,223,73,67,TRAVEL,valley?"返回主世界":"前往河谷",x,y);
-        g.drawString(font,confirm==TRAVEL?(valley?"再按一次确认返程":"站在门洞底层中央，再按一次确认出发"):
-            "研究科技和制造机器请到实体研发台",11,100,MINT,false);
+        g.drawString(font,"快捷键可在控制设置中修改",11,100,MINT,false);
         g.drawString(font,"随身背包",11,130,PAPER,false);
     }
     private void team(GuiGraphics g,int x,int y){
@@ -102,7 +98,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     }
     private void drawTools(GuiGraphics g,int mx,int my){
         button(g,9,7,72,BACK,"返回终端",mx,my);
-        String title=switch(page){case TREE->"科技树 · 仅查看";case TEAM->"团队管理";case CATALOG->"随身制作";case REPAIR->"装备维修";default->"录入团队图纸";};
+        String title=switch(page){case TREE->"科技树 · 仅查看";case TEAM->"团队管理";case CATALOG->"随身制作";case REPAIR->"装备维修";default->"录入图纸";};
         g.drawString(font,title,94,11,GOLD,false);
         if(page==TREE){tip=tree.draw(g,font,mx,my);return;}
         if(page==TEAM){team(g,mx,my);return;}
@@ -130,7 +126,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         return page==CATALOG && catalog.character(c,mods) || super.charTyped(c,mods);
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
-        if(page==TREE&&y<topPos+148&&dy!=0){tree.step(dy<0?1:-1);return true;}
+        if(page==TREE&&y<topPos+148&&dy!=0){tree.zoom((int)x-leftPos,(int)y-topPos,dy);return true;}
         if(page==CATALOG && y<topPos+148 && dy!=0){catalog.page(dy<0?1:-1);return true;}
         return super.mouseScrolled(x,y,dx,dy);
     }
@@ -144,22 +140,34 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private void drawMap(GuiGraphics g,int x,int y){
         var pins=menu.chart.pins();
         map.draw(g,font,minecraft.level,minecraft.player.blockPosition(),minecraft.player.getYRot());
+        int hit=map.hover(x,y);
+        if(hit>=0)tip=pinTip(hit);
         int start=map.selected/PER_PAGE*PER_PAGE;
         for(int i=start;i<Math.min(start+PER_PAGE,pins.size());i++){
             var pin=pins.get(i);
             int top=28+(i-start)*19;
-            button(g,145,top,91,PIN+i,font.plainSubstrByWidth((pin.torch()?"火 · ":"旗 · ")+pin.label(),86),x,y);
+            button(g,145,top,91,PIN+i,font.plainSubstrByWidth((pin.portal()?"门 · ":pin.torch()?"火 · ":"旗 · ")+pin.label(),86),x,y);
+            if(x>=145&&x<236&&y>=top&&y<top+16)tip=pinTip(i);
             if(i==map.selected)g.renderOutline(145,top,91,16,GOLD);
         }
         if(!pins.isEmpty()){
             if(start>0)button(g,145,126,19,LEFT,"<",x,y);
             if(start+PER_PAGE<pins.size())button(g,217,126,19,RIGHT,">",x,y);
-            g.drawCenteredString(font,(map.selected+1)+"/"+pins.size()+(menu.chart.truncated()?"+":""),190,130,MINT);
+            center(g,font,(map.selected+1)+"/"+pins.size()+(menu.chart.truncated()?"+":""),190,130,MINT);
             g.drawString(font,"白点为你 · 金点朝向",145,147,GOLD,false);
         }
         button(g,10,197,70,REFRESH,"返回终端",x,y);
         button(g,84,197,72,ZOOM,"切换比例",x,y);
         button(g,160,197,76,MAP,"刷新地图",x,y);
+    }
+    private String pinTip(int i){
+        var p=menu.chart.pins().get(i);
+        return p.label()+(p.mine()&&!p.torch()&&!p.portal()?" · 右键设置":"");
+    }
+    @Override public void removed(){
+        if(map!=null)map.save();
+        tree.save();catalog.save();PageMemory.flush();
+        super.removed();
     }
     @Override public boolean mouseClicked(double x,double y,int key){
         if(map==null && key==0 && x>=leftPos+273 && x<leftPos+294 && y>=topPos+5 && y<topPos+24){
@@ -176,6 +184,16 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         }
         int hover=-1;
         for(Hit hit:buttons)if(hit.contains(x-leftPos,y-topPos)){hover=hit.action;break;}
+        if(map!=null && (key==0||key==1)){
+            int hit=hover>=PIN?hover-PIN:map.hover((int)x-leftPos,(int)y-topPos);
+            if(hit>=0){
+                map.selected=hit;
+                var p=menu.chart.pins().get(hit);
+                if(key==1 && p.mine() && !p.torch() && !p.portal())
+                    minecraft.pushGuiLayer(new FlagScreen(new FieldNetwork.Edit(p.pos(),p.name(),p.color(),p.shape(),p.shared(),menu.containerId)));
+                return true;
+            }
+        }
         if(key!=0||hover<0){confirm=-1;return super.mouseClicked(x,y,key);}
         if(hover==BACK || hover==TREE || hover==TEAM || hover==CATALOG || !menu.panel && (hover==REPAIR||hover==NOTES)){
             if(menu.service && !menu.tray.isEmpty()){
@@ -191,7 +209,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             else map.selected=hover-PIN;
             return true;
         }
-        if((hover>=TRAVEL||hover==LEAVE)&&confirm!=hover){confirm=hover;return true;}
+        if((hover>=ROWS||hover==LEAVE)&&confirm!=hover){confirm=hover;return true;}
         confirm=-1;
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId,hover);
         return true;

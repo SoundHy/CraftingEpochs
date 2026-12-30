@@ -7,7 +7,7 @@ import net.minecraft.world.level.ItemLike;
 import static dev.craftingepochs.Epochs.*;
 
 final class Plans {
-    static final int BATCH_EIGHT=256, BATCH_MAX=512;
+    static final int BATCH_EIGHT=256, BATCH_MAX=512, BATCH_STACK=768;
     static final int MACHINING = 6, GATE = 7, MODULE = 8;
     static final int POTTERY=9, LEATHER=10, PROVISIONS=11, SURVEY=12;
     // Stable indices are persisted in team archives. Never renumber earlier projects.
@@ -187,12 +187,15 @@ final class Plans {
             }
             return Math.min(limit,Math.max(1,space/count));
         }
+        int stackBatches(net.minecraft.world.entity.player.Inventory bag,int known){
+            return Math.min(batches(bag,known),new ItemStack(result).getMaxStackSize()/count);
+        }
         boolean craft(net.minecraft.world.entity.player.Inventory bag,int known){
             return craft(bag,known,0);
         }
         boolean craft(net.minecraft.world.entity.player.Inventory bag,int known,int mode){
             int limit=batches(bag,known);
-            int runs=switch(mode){case 0 -> 1; case BATCH_EIGHT -> 8; case BATCH_MAX -> limit; default -> 0;};
+            int runs=switch(mode){case 0 -> 1; case BATCH_EIGHT -> 8; case BATCH_MAX -> limit; case BATCH_STACK -> stackBatches(bag,known); default -> 0;};
             if(runs<1 || runs>limit)return false;
             ItemStack output=new ItemStack(result,count);
             if(smithing()){

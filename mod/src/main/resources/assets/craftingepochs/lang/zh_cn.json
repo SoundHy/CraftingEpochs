@@ -67,5 +67,10 @@
   "item.craftingepochs.recall": "回程锚",
   "block.craftingepochs.terrace": "丰收台",
   "effect.craftingepochs.harvest": "谷物丰收",
-  "item.craftingepochs.field_guide": "工艺纪元·工匠手册"
+  "item.craftingepochs.field_guide": "工艺纪元·工匠手册",
+  "block.craftingepochs.valley_portal": "河谷传送门",
+  "block.craftingepochs.gate_frame": "门楼框架",
+  "key.craftingepochs.pack": "打开个人行囊",
+  "key.craftingepochs.map": "打开远征地图",
+  "key.categories.craftingepochs": "工艺纪元"
 }

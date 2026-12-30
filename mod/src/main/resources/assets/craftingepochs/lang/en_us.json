@@ -67,5 +67,10 @@
   "item.craftingepochs.recall": "Chorus Anchor",
   "block.craftingepochs.terrace": "Harvest Altar",
   "effect.craftingepochs.harvest": "Bountiful Fields",
-  "item.craftingepochs.field_guide": "Crafting Epochs · Artisan's Guide"
+  "item.craftingepochs.field_guide": "Crafting Epochs · Artisan's Guide",
+  "block.craftingepochs.valley_portal": "Valley Portal",
+  "block.craftingepochs.gate_frame": "Sealed Gate Frame",
+  "key.craftingepochs.pack": "Open pack",
+  "key.craftingepochs.map": "Open map",
+  "key.categories.craftingepochs": "Crafting Epochs"
 }
