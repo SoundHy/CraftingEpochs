@@ -27,6 +27,8 @@ def package():
             if name.endswith('.json'):
                 json.loads(mod.read(name))
         for name in ['dev/craftingepochs/Epochs.class', 'dev/craftingepochs/Terrace.class',
+                     'dev/craftingepochs/CraftScreen.class',
+                     'data/craftingepochs/recipe/assembly_bench.json',
                      'data/craftingepochs/structure/old_pump.nbt',
                      'data/craftingepochs/structure/river_hamlet.nbt',
                      'data/craftingepochs/dimension/steam_valley.json']:
@@ -53,7 +55,8 @@ def package():
                     '移走同名旧版模组。联机时服务端和所有玩家必须使用同一版。\n'
                     '新建普通世界，开启结构生成。打旧泵站需要非和平难度。\n'
                     '右键工匠手册查看流程。完整命令和改动请看全部指令说明.txt、版本更新日志.txt。\n'
-                    '第一步：工作台 1、铁锭 1、木板 2 无序合成研发台。\n'
+                    '工作台 1、铁锭 1、木板 2 无序合成研发台。另用工作台 1 和原木 2 合成手工装配台。\n'
+                    '基础工艺后在装配台用 3 铁锭和 2 圆石制工匠锻造台。厨具与食谱看第 15 章。\n'
                     '浏览器打开 PLAYTEST.html，按系统打勾并查询配方。文本版见 PLAYTEST.md，README.md 按版本记录。\n').encode('utf-8-sig'),
         'README.md': guide.encode('utf-8'),
         'dispatchable.json': whitelist,

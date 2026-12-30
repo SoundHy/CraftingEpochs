@@ -156,7 +156,7 @@ final class TerminalMenu extends AbstractContainerMenu {
             }
         }
         Research.Team t=archive(viewer).get(viewer.getUUID(),tick);
-        data.set(0,t.known & 0xffff); data.set(5,t.known >>> 16);
+        data.set(0,t.known & 0xffff); data.set(5,t.catalogue() >>> 16);
         data.set(1,t.job+1);
         data.set(6,t.upgrades()|(t.fromDrawing?4:0)|(t.machined?8:0)|(t.tested?16:0)|(t.instant?32:0));
         data.set(7,t.waiting+1);

@@ -27,6 +27,18 @@ public final class Epochs {
     static final DeferredBlock<PumpRoom.Console> RETURN=BLOCKS.register("pump_return",PumpRoom.Console::new);
     static final DeferredBlock<PortalBlock> PORTAL=BLOCKS.register("valley_portal",PortalBlock::new);
     static final DeferredBlock<PortalBlock.Frame> FRAME_BLOCK=BLOCKS.register("gate_frame",PortalBlock.Frame::new);
+    private static DeferredBlock<CraftStation> station(String id,WorkSite site){
+        var b=BLOCKS.register(id,()->new CraftStation(site));
+        ITEMS.registerSimpleBlockItem(b);
+        return b;
+    }
+    static final DeferredBlock<CraftStation> ASSEMBLY_BLOCK=station("assembly_bench",WorkSite.ASSEMBLY),
+        FORGE_BLOCK=station("artisan_forge",WorkSite.FORGE), KETTLE_BLOCK=station("camp_kettle",WorkSite.KETTLE),
+        OVEN_BLOCK=station("clay_oven",WorkSite.OVEN);
+    static final DeferredItem<RecipeNote> RECIPE_NOTE=ITEMS.registerItem("honey_recipe",RecipeNote::new);
+    static final DeferredItem<Item> HONEY_LOAF=ITEMS.registerSimpleItem("honey_flatbread",new Item.Properties().food(
+        new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationModifier(.7f)
+            .effect(()->new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION,100),1f).build()));
     static final DeferredBlock<Machine> DESK = machine("desk");
     static final DeferredBlock<Machine> MILL = machine("mill");
     static final DeferredBlock<Machine> WHEEL = machine("wheel");
@@ -76,7 +88,7 @@ public final class Epochs {
     static { ITEMS.registerSimpleBlockItem(RIG); }
     static final DeferredItem<Item> FLOUR = material("flour","单放小麦研磨 · 用于远行炊事、干粮和炖肉");
     static final DeferredItem<Item> CLAY_POT = material("clay_pot","用原版熔炉烧制为陶锅");
-    static final DeferredItem<Item> POT = material("pot","与面粉、牛排在研发台做炖肉 · 吃完返还");
+    static final DeferredItem<Item> POT = material("pot","与面粉、牛排在篝火铁锅做炖肉 · 吃完返还");
     static final DeferredBlock<net.minecraft.world.level.block.Block> TILES = BLOCKS.registerSimpleBlock("roof_tiles",
         net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.TERRACOTTA));
     static { ITEMS.registerSimpleBlockItem(TILES); }
@@ -94,6 +106,7 @@ public final class Epochs {
     static final DeferredItem<Item> RELIC = ITEMS.registerSimpleItem("tide_rotor",new Item.Properties().stacksTo(1));
     static final DeferredItem<GuideBook> GUIDE=ITEMS.registerItem("field_guide",GuideBook::new,new Item.Properties().stacksTo(1));
     static final DeferredItem<TerminalItem> TERMINAL = ITEMS.registerItem("terminal",TerminalItem::new,new Item.Properties().stacksTo(1));
+    static final Supplier<MenuType<CraftMenu>> CRAFT_MENU=MENUS.register("craft_station",()->IMenuTypeExtension.create(CraftMenu::new));
     static final Supplier<MenuType<net.minecraft.world.inventory.ChestMenu>> PACK_MENU=MENUS.register("pack",()->IMenuTypeExtension.create(PackMenu::new));
     static final Supplier<MenuType<PlantMenu>> PLANT=MENUS.register("plant",
         () -> IMenuTypeExtension.create(PlantMenu::new));

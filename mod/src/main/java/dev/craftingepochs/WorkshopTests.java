@@ -319,7 +319,7 @@ public final class WorkshopTests {
         var other=second.createMenu(2,inv,player);
         inv.add(new ItemStack(Items.STICK,2));
         inv.add(new ItemStack(Items.COBBLESTONE,3));
-        h.assertTrue(other.clickMenuButton(player,Plans.COUNT) && inv.countItem(Items.STONE_AXE)==1,"assembly");
+        h.assertTrue(produce(h,other,player,Plans.COUNT) && inv.countItem(Items.STONE_AXE)==1,"assembly");
         h.succeed();
     }
     @GameTest(template="test_room")
@@ -689,14 +689,14 @@ public final class WorkshopTests {
         menu.bag.setItem(1,new ItemStack(FLOUR.get()));
         menu.bag.setItem(2,new ItemStack(Items.COOKED_BEEF));
         int stew=Plans.COUNT+15;
-        h.assertTrue(!menu.clickMenuButton(p,stew) && menu.bag.getItem(0).is(POT.get()),"pottery bypass");
+        h.assertTrue(!produce(h,menu,p,stew) && menu.bag.getItem(0).is(POT.get()),"pottery bypass");
         var bag=p.getInventory();
         bag.add(new ItemStack(Items.CLAY_BALL,7));
         bag.add(new ItemStack(Items.COAL));
         h.assertTrue(data.start(p.getUUID(),now,Plans.POTTERY,()->Plans.pay(bag,Plans.STUDY[Plans.POTTERY])),"research");
         h.assertTrue(data.get(p.getUUID(),now+1200).learned(Plans.POTTERY),"timer");
-        h.assertTrue(menu.clickMenuButton(p,stew) && bag.countItem(POT.get())==0 && bag.countItem(STEW.get())==1,"stew assembly");
-        h.assertTrue(menu.clickMenuButton(p,Plans.COUNT+12) && bag.countItem(CLAY_POT.get())==1,"pot shaping");
+        h.assertTrue(produce(h,menu,p,stew) && bag.countItem(POT.get())==0 && bag.countItem(STEW.get())==1,"stew assembly");
+        h.assertTrue(produce(h,menu,p,Plans.COUNT+12) && bag.countItem(CLAY_POT.get())==1,"pot shaping");
         var input=new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(CLAY_POT.get()));
         var fired=level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,input,level);
         h.assertTrue(fired.isPresent() && fired.get().value().assemble(input,level.registryAccess()).is(POT.get()),"firing recipe");
@@ -784,13 +784,13 @@ public final class WorkshopTests {
         bag.add(new ItemStack(Items.PAPER,2));
         bag.add(new ItemStack(Items.TORCH,4));
         int flag=Plans.COUNT+16;
-        h.assertTrue(!menu.clickMenuButton(p,flag)&&!team.ready(Plans.SURVEY),"early surveying");
+        h.assertTrue(!produce(h,menu,p,flag)&&!team.ready(Plans.SURVEY),"early surveying");
         team.known=3;
         long now=h.getLevel().getGameTime();
         h.assertTrue(data.start(p.getUUID(),now,Plans.SURVEY,()->Plans.pay(bag,Plans.STUDY[Plans.SURVEY])),"study cost");
         h.assertTrue(!data.get(p.getUUID(),now+1199).learned(Plans.SURVEY),"early finish");
         data.get(p.getUUID(),now+1200);
-        h.assertTrue(menu.clickMenuButton(p,flag)&&menu.clickMenuButton(p,flag+1),"marker plans");
+        h.assertTrue(produce(h,menu,p,flag)&&produce(h,menu,p,flag+1),"marker plans");
         h.assertTrue(bag.countItem(FLAG.get().asItem())==1 && bag.countItem(SIGNAL.get().asItem())==4
             && bag.countItem(SHAFT.get())==0 && bag.countItem(Items.TORCH)==0,"yield or payment");
         h.succeed();
@@ -903,20 +903,20 @@ public final class WorkshopTests {
         team.known=7;
         bag.setItem(0,sand);
         bag.setItem(1,new ItemStack(Items.CHARCOAL));
-        h.assertTrue(!menu.clickMenuButton(p,Plans.COUNT+21) && sand.getCount()==4,"unresearched smelting");
+        h.assertTrue(!produce(h,menu,p,Plans.COUNT+21) && sand.getCount()==4,"unresearched smelting");
         team.known|=1<<Plans.ORES;
-        h.assertTrue(menu.clickMenuButton(p,Plans.COUNT+21) && bag.countItem(GRIT.get())==0 && bag.countItem(Items.COPPER_INGOT)==3,"concentrate");
+        h.assertTrue(produce(h,menu,p,Plans.COUNT+21) && bag.countItem(GRIT.get())==0 && bag.countItem(Items.COPPER_INGOT)==3,"concentrate");
         h.assertTrue(!team.ready(Plans.CASTING) && !team.ready(Plans.METALS),"missing pottery");
         team.known|=1<<Plans.POTTERY;
         bag.add(new ItemStack(Items.CLAY_BALL,4));
         bag.add(new ItemStack(Items.SAND));
-        h.assertTrue(team.ready(Plans.CASTING) && menu.clickMenuButton(p,Plans.COUNT+18),"mould unlocked");
+        h.assertTrue(team.ready(Plans.CASTING) && produce(h,menu,p,Plans.COUNT+18),"mould unlocked");
         var input=new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(RAW_MOLD.get()));
         var fired=level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,input,level);
         h.assertTrue(fired.isPresent() && bag.countItem(RAW_MOLD.get())==2,"mould firing");
         bag.add(fired.get().value().assemble(input,level.registryAccess()));
         team.known|=1<<Plans.CASTING;
-        h.assertTrue(team.ready(Plans.METALS)&&menu.clickMenuButton(p,Plans.COUNT+20)
+        h.assertTrue(team.ready(Plans.METALS)&&produce(h,menu,p,Plans.COUNT+20)
             && bag.countItem(PIPE.get())==2 && bag.countItem(MOLD.get())==0 && bag.countItem(Items.COPPER_INGOT)==1,"casting");
         h.succeed();
     }
@@ -1261,11 +1261,11 @@ public final class WorkshopTests {
         for(var v:visitors){
             var job=v.getVillagerData().getProfession();
             var offers=v.getOffers();
-            h.assertTrue(offers.size()==3,"unexpected offers "+offers.size());
+            h.assertTrue(offers.size()==(job==net.minecraft.world.entity.npc.VillagerProfession.FARMER?4:3),"unexpected offers "+offers.size());
             if(job==net.minecraft.world.entity.npc.VillagerProfession.FARMER){
                 var wheat=new ItemStack(Items.WHEAT,8);
                 farmer=offers.get(0).take(wheat,ItemStack.EMPTY) && wheat.isEmpty() && offers.get(0).getResult().is(FLOUR.get())
-                    && offers.get(1).getResult().is(RATION.get());
+                    && offers.get(1).getResult().is(RATION.get()) && offers.get(3).getResult().is(RECIPE_NOTE.get());
             }
             if(job==net.minecraft.world.entity.npc.VillagerProfession.TOOLSMITH){
                 var gears=new ItemStack(GEAR.get(),2);
@@ -1606,7 +1606,15 @@ public final class WorkshopTests {
             }
             void make(net.minecraft.world.level.ItemLike item,int count){
                 for(int i=0;i<Plans.MAKE.length;i++)if(Plans.MAKE[i].result().asItem()==item.asItem()){
-                    for(int k=0;k<count;k++)h.assertTrue(menu.clickMenuButton(p,Plans.COUNT+i),"cannot make "+item+" batch "+k);
+                    var site=Plans.MAKE[i].site();
+                    var station=switch(site){
+                        case ASSEMBLY -> origin.north();
+                        case FORGE -> origin.north().east();
+                        case OVEN -> origin.north().west();
+                        default -> origin;
+                    };
+                    for(int k=0;k<count;k++)h.assertTrue(site==WorkSite.RESEARCH?menu.clickMenuButton(p,Plans.COUNT+i):
+                        runJob(h,p,h.absolutePos(station),site,i),"cannot make "+item+" batch "+k);
                     return;
                 }
                 h.fail("missing recipe "+item);
@@ -1625,19 +1633,19 @@ public final class WorkshopTests {
             }
         }
         var r=new Route();
-        r.supply(Items.OAK_LOG,32);
+        r.supply(Items.OAK_LOG,34);
         r.supply(Items.OAK_PLANKS,6);
-        r.supply(Items.COBBLESTONE,7);
+        r.supply(Items.COBBLESTONE,11);
         r.supply(Items.STONE_BRICKS,9);
-        r.supply(Items.CRAFTING_TABLE,1);
-        r.supply(Items.IRON_INGOT,24);
+        r.supply(Items.CRAFTING_TABLE,2);
+        r.supply(Items.IRON_INGOT,27);
         r.supply(Items.COPPER_INGOT,24);
         r.supply(Items.RAW_IRON,1);
         r.supply(Items.RAW_COPPER,5);
         r.supply(Items.CLAY_BALL,16);
-        r.supply(Items.BRICK,6);
+        r.supply(Items.BRICK,10);
         r.supply(Items.SAND,6);
-        r.supply(Items.COAL,3);
+        r.supply(Items.COAL,6);
         r.supply(Items.PAPER,1);
         r.supply(Items.WATER_BUCKET,1);
         r.supply(Items.FURNACE,1);
@@ -1646,11 +1654,17 @@ public final class WorkshopTests {
             r.take(Items.IRON_INGOT,1),r.take(Items.OAK_PLANKS,1),r.take(Items.OAK_PLANKS,1)));
         var recipe=level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,input,level).orElseThrow();
         bag.add(recipe.value().assemble(input,level.registryAccess()));
+        var assembly=net.minecraft.world.item.crafting.CraftingInput.of(2,2,java.util.List.of(
+            r.take(Items.CRAFTING_TABLE,1),r.take(Items.OAK_LOG,1),r.take(Items.OAK_LOG,1),ItemStack.EMPTY));
+        var bench=level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,assembly,level).orElseThrow();
+        bag.add(bench.value().assemble(assembly,level.registryAccess()));
+        r.place(origin.north(),ASSEMBLY_BLOCK.get());
         r.place(origin,DESK.get());
         Workshop desk=h.getBlockEntity(origin);
         p.setPos(h.absolutePos(origin).above().getBottomCenter());
         r.menu=desk.createMenu(1,bag,p);
         r.study(0); r.make(TERMINAL,1); r.study(1); r.study(2);
+        r.make(FORGE_BLOCK,1); r.place(origin.north().east(),FORGE_BLOCK.get());
         r.make(SHAFT,6); r.make(FITTING,10);
         r.study(3); r.make(MILL,1); r.place(machine,MILL.get());
         Workshop firstMill=h.getBlockEntity(machine);
@@ -1664,6 +1678,7 @@ public final class WorkshopTests {
         r.make(BLANK,5);r.batch(BLANK,PRECISION,5);
         h.assertTrue(team.machined,"production proof");
         r.study(Plans.POTTERY);r.study(Plans.ORES);
+        r.make(OVEN_BLOCK,1); r.place(origin.north().west(),OVEN_BLOCK.get());
         r.make(RAW_MOLD,3);r.make(LINING,3);
         r.place(boiler.below(),Blocks.FURNACE);
         net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity kiln=h.getBlockEntity(boiler.below());
@@ -1826,10 +1841,9 @@ public final class WorkshopTests {
         bag.add(new ItemStack(Items.COBBLESTONE,30));
         h.assertTrue(!menu.clickMenuButton(p,Plans.BATCH_MAX+3) && bag.countItem(Items.STICK)==20,"forged bulk research");
         int id=Plans.COUNT+30;
-        h.assertTrue(menu.clickMenuButton(p,Plans.BATCH_EIGHT+id) && bag.countItem(Items.STONE_PICKAXE)==8,"eight");
-        h.assertTrue(!menu.clickMenuButton(p,Plans.BATCH_EIGHT+id) && bag.countItem(Items.STICK)==4,"partial eight");
-        h.assertTrue(menu.clickMenuButton(p,Plans.BATCH_MAX+id) && bag.countItem(Items.STONE_PICKAXE)==10
-            && bag.countItem(Items.COBBLESTONE)==0,"maximum");
+        h.assertTrue(!produce(h,menu,p,Plans.BATCH_EIGHT+id) && !produce(h,menu,p,Plans.BATCH_MAX+id),"obsolete batch");
+        h.assertTrue(produce(h,menu,p,Plans.BATCH_STACK+id) && bag.countItem(Items.STONE_PICKAXE)==1
+            && bag.countItem(Items.COBBLESTONE)==27,"unstackable");
         h.succeed();
     }
     @GameTest(template="test_room")
@@ -1893,6 +1907,107 @@ public final class WorkshopTests {
         h.assertTrue(stack.is(RIG.get().asItem()) && !ItemStack.isSameItemSameComponents(stack,new ItemStack(RIG.get())),"untested merged");
         var props=stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
         h.assertTrue(props!=null&&Boolean.TRUE.equals(props.get(SteamRig.TESTED)),"lost qualification");
+        h.succeed();
+    }
+    private static boolean produce(GameTestHelper h,BenchMenu desk,net.minecraft.world.entity.player.Player p,int button){
+        int id=(button&255)-Plans.COUNT;
+        var site=Plans.MAKE[id].site();
+        if(site==WorkSite.RESEARCH)return desk.clickMenuButton(p,button);
+        h.assertTrue(!desk.clickMenuButton(p,button),"desk bypassed "+site);
+        var pos=h.absolutePos(new BlockPos(3,3,3));
+        var block=switch(site){
+            case FORGE -> FORGE_BLOCK.get();
+            case ASSEMBLY -> ASSEMBLY_BLOCK.get();
+            case KETTLE -> KETTLE_BLOCK.get();
+            case OVEN -> OVEN_BLOCK.get();
+            default -> throw new IllegalStateException();
+        };
+        var level=h.getLevel();
+        if(site==WorkSite.KETTLE)level.setBlockAndUpdate(pos.below(),Blocks.CAMPFIRE.defaultBlockState());
+        level.setBlockAndUpdate(pos,block.defaultBlockState());
+        return runJob(h,p,pos,site,id+(button&~255));
+    }
+    private static boolean runJob(GameTestHelper h,net.minecraft.world.entity.player.Player p,BlockPos pos,WorkSite site,int id){
+        var station=new CraftMenu(8,p.getInventory(),pos,site);
+        if(!station.clickMenuButton(p,id))return false;
+        int ticks=station.duration();
+        for(int i=1;i<=ticks;i++)station.tick(h.getLevel().getGameTime()+i);
+        h.assertTrue(station.job()==-1,"unfinished "+site);
+        station.removed(p);
+        return true;
+    }
+
+    @GameTest(template="test_room")
+    public static void kitchen(GameTestHelper h){
+        var l=h.getLevel();
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=p.getInventory();
+        var pos=h.absolutePos(new BlockPos(2,2,2));
+        p.setPos(pos.east().getCenter());
+        var team=Research.of(l).get(p.getUUID(),l.getGameTime());
+        team.known=1<<Plans.PROVISIONS|1<<Plans.POTTERY;
+        l.setBlockAndUpdate(pos,KETTLE_BLOCK.get().defaultBlockState());
+        bag.add(new ItemStack(POT.get()));bag.add(new ItemStack(FLOUR.get()));bag.add(new ItemStack(Items.COOKED_BEEF));
+        var menu=new CraftMenu(2,bag,pos,WorkSite.KETTLE);
+        h.assertTrue(!menu.clickMenuButton(p,15),"cold pot");
+        l.setBlockAndUpdate(pos.below(),Blocks.CAMPFIRE.defaultBlockState());
+        h.assertTrue(menu.clickMenuButton(p,15) && !menu.clickMenuButton(p,15),"queue re-entry");
+        long now=l.getGameTime();
+        menu.tick(++now);
+        l.setBlockAndUpdate(pos.below(),Blocks.AIR.defaultBlockState());
+        for(int i=0;i<100;i++)menu.tick(++now);
+        h.assertTrue(menu.progress()==1 && bag.countItem(POT.get())==1,"cold pot charged");
+        menu.removed(p);
+        l.setBlockAndUpdate(pos.below(),Blocks.CAMPFIRE.defaultBlockState());
+        h.assertTrue(!menu.clickMenuButton(p,15) && bag.countItem(POT.get())==1,"closed pot");
+        h.assertTrue(runJob(h,p,pos,WorkSite.KETTLE,15) && bag.countItem(STEW.get())==1,"no stew");
+        l.setBlockAndUpdate(pos,OVEN_BLOCK.get().defaultBlockState());
+        int loaf=0;
+        for(int i=0;i<Plans.MAKE.length;i++)if(Plans.MAKE[i].result()==HONEY_LOAF)loaf=i;
+        bag.add(new ItemStack(FLOUR.get(),2));bag.add(new ItemStack(Items.HONEY_BOTTLE));bag.add(new ItemStack(Items.CHARCOAL));
+        h.assertTrue(!runJob(h,p,pos,WorkSite.OVEN,loaf),"unknown recipe");
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(RECIPE_NOTE.get(),2));
+        RECIPE_NOTE.get().use(l,p,InteractionHand.MAIN_HAND);
+        RECIPE_NOTE.get().use(l,p,InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getMainHandItem().getCount()==1 && team.honeyRecipe,"duplicate note");
+        var restored=Research.load(Research.of(l).save(new CompoundTag(),l.registryAccess()),l.registryAccess());
+        h.assertTrue(restored.get(p.getUUID(),now).honeyRecipe,"lost recipe");
+        h.assertTrue(runJob(h,p,pos,WorkSite.OVEN,loaf) && bag.countItem(HONEY_LOAF.get())==2
+            && bag.countItem(Items.GLASS_BOTTLE)==1 && bag.countItem(Items.CHARCOAL)==0,"oven");
+        h.succeed();
+    }
+    @GameTest(template="test_room")
+    public static void workstations(GameTestHelper h){
+        var l=h.getLevel();
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=p.getInventory();
+        var pos=h.absolutePos(new BlockPos(2,2,2));
+        p.setPos(pos.east().getCenter());
+        var team=Research.of(l).get(p.getUUID(),l.getGameTime());
+        team.known=7;
+        for(var plan:Plans.MAKE)h.assertTrue(plan.site()!=null,"unassigned "+plan.name());
+        l.setBlockAndUpdate(pos,ASSEMBLY_BLOCK.get().defaultBlockState());
+        bag.add(new ItemStack(Items.OAK_LOG,20));bag.add(new ItemStack(Items.IRON_INGOT));bag.add(new ItemStack(WRENCH.get()));
+        var menu=new CraftMenu(2,bag,pos,WorkSite.ASSEMBLY);
+        h.assertTrue(!menu.clickMenuButton(p,2) && menu.clickMenuButton(p,1),"wrong site");
+        h.assertTrue(menu.clickMenuButton(p,CraftMenu.ASSIST) && !menu.clickMenuButton(p,CraftMenu.ASSIST) && menu.progress()==8,"assist cooldown");
+        h.assertTrue(menu.clickMenuButton(p,CraftMenu.CANCEL) && bag.countItem(Items.OAK_LOG)==20,"cancel cost");
+        h.assertTrue(runJob(h,p,pos,WorkSite.ASSEMBLY,1+Plans.BATCH_STACK) && bag.countItem(SHAFT.get())==64,"stack order");
+        h.assertTrue(menu.clickMenuButton(p,1),"next job");
+        l.setBlockAndUpdate(pos,MILL.get().defaultBlockState());
+        menu.tick(l.getGameTime()+1);
+        h.assertTrue(!menu.stillValid(p) && bag.countItem(Items.OAK_LOG)==4,"broken station");
+        Workshop mill=(Workshop)l.getBlockEntity(pos);
+        mill.assign(p);
+        mill.items.setStackInSlot(0,new ItemStack(Items.TERRACOTTA));
+        h.assertTrue(mill.issue()==4,"pottery bypass");
+        team.known|=1<<Plans.POTTERY;
+        for(int i=0;i<Workshop.CYCLE;i++){
+            if(i%20==0)mill.crank(p);
+            mill.tick(l,mill.getBlockState());
+        }
+        var out=mill.items.getStackInSlot(2);
+        h.assertTrue(out.is(TILES.asItem()) && out.getCount()==2,"finished tiles");
         h.succeed();
     }
 }

@@ -76,5 +76,11 @@
   "itemGroup.craftingepochs.workshop": "工艺纪元 · 工坊机械",
   "itemGroup.craftingepochs.parts": "工艺纪元 · 材料零件",
   "itemGroup.craftingepochs.expedition": "工艺纪元 · 装备远征",
-  "itemGroup.craftingepochs.living": "工艺纪元 · 农业生活"
+  "itemGroup.craftingepochs.living": "工艺纪元 · 农业生活",
+  "block.craftingepochs.assembly_bench": "手工装配台",
+  "block.craftingepochs.artisan_forge": "工匠锻造台",
+  "block.craftingepochs.camp_kettle": "篝火铁锅",
+  "block.craftingepochs.clay_oven": "陶制烤炉",
+  "item.craftingepochs.honey_recipe": "食谱 · 蜂蜜烤饼",
+  "item.craftingepochs.honey_flatbread": "蜂蜜烤饼"
 }

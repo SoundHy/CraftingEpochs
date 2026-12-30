@@ -1,0 +1,334 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "spruce_planks": "minecraft:block/spruce_planks",
+    "oak_planks": "minecraft:block/oak_planks",
+    "stripped_oak_log": "minecraft:block/stripped_oak_log",
+    "iron_block": "minecraft:block/iron_block",
+    "copper_block": "minecraft:block/copper_block",
+    "dark_oak_planks": "minecraft:block/dark_oak_planks",
+    "particle": "minecraft:block/spruce_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#spruce_planks"
+        },
+        "south": {
+          "texture": "#spruce_planks"
+        },
+        "north": {
+          "texture": "#spruce_planks"
+        },
+        "west": {
+          "texture": "#spruce_planks"
+        },
+        "up": {
+          "texture": "#spruce_planks"
+        },
+        "down": {
+          "texture": "#spruce_planks"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        1
+      ],
+      "to": [
+        15,
+        4,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#oak_planks"
+        },
+        "south": {
+          "texture": "#oak_planks"
+        },
+        "north": {
+          "texture": "#oak_planks"
+        },
+        "west": {
+          "texture": "#oak_planks"
+        },
+        "up": {
+          "texture": "#oak_planks"
+        },
+        "down": {
+          "texture": "#oak_planks"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        13,
+        2
+      ],
+      "to": [
+        15,
+        14,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#stripped_oak_log"
+        },
+        "south": {
+          "texture": "#stripped_oak_log"
+        },
+        "north": {
+          "texture": "#stripped_oak_log"
+        },
+        "west": {
+          "texture": "#stripped_oak_log"
+        },
+        "up": {
+          "texture": "#stripped_oak_log"
+        },
+        "down": {
+          "texture": "#stripped_oak_log"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        13,
+        11
+      ],
+      "to": [
+        14,
+        16,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#iron_block"
+        },
+        "south": {
+          "texture": "#iron_block"
+        },
+        "north": {
+          "texture": "#iron_block"
+        },
+        "west": {
+          "texture": "#iron_block"
+        },
+        "up": {
+          "texture": "#iron_block"
+        },
+        "down": {
+          "texture": "#iron_block"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        13,
+        11
+      ],
+      "to": [
+        7,
+        15,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#copper_block"
+        },
+        "south": {
+          "texture": "#copper_block"
+        },
+        "north": {
+          "texture": "#copper_block"
+        },
+        "west": {
+          "texture": "#copper_block"
+        },
+        "up": {
+          "texture": "#copper_block"
+        },
+        "down": {
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        13,
+        12
+      ],
+      "to": [
+        4,
+        14,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#dark_oak_planks"
+        },
+        "south": {
+          "texture": "#dark_oak_planks"
+        },
+        "north": {
+          "texture": "#dark_oak_planks"
+        },
+        "west": {
+          "texture": "#dark_oak_planks"
+        },
+        "up": {
+          "texture": "#dark_oak_planks"
+        },
+        "down": {
+          "texture": "#dark_oak_planks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        10,
+        3
+      ],
+      "faces": {
+        "east": {
+          "texture": "#dark_oak_planks"
+        },
+        "south": {
+          "texture": "#dark_oak_planks"
+        },
+        "north": {
+          "texture": "#dark_oak_planks"
+        },
+        "west": {
+          "texture": "#dark_oak_planks"
+        },
+        "up": {
+          "texture": "#dark_oak_planks"
+        },
+        "down": {
+          "texture": "#dark_oak_planks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        13
+      ],
+      "to": [
+        3,
+        10,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#dark_oak_planks"
+        },
+        "south": {
+          "texture": "#dark_oak_planks"
+        },
+        "north": {
+          "texture": "#dark_oak_planks"
+        },
+        "west": {
+          "texture": "#dark_oak_planks"
+        },
+        "up": {
+          "texture": "#dark_oak_planks"
+        },
+        "down": {
+          "texture": "#dark_oak_planks"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        3
+      ],
+      "faces": {
+        "east": {
+          "texture": "#dark_oak_planks"
+        },
+        "south": {
+          "texture": "#dark_oak_planks"
+        },
+        "north": {
+          "texture": "#dark_oak_planks"
+        },
+        "west": {
+          "texture": "#dark_oak_planks"
+        },
+        "up": {
+          "texture": "#dark_oak_planks"
+        },
+        "down": {
+          "texture": "#dark_oak_planks"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        13
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#dark_oak_planks"
+        },
+        "south": {
+          "texture": "#dark_oak_planks"
+        },
+        "north": {
+          "texture": "#dark_oak_planks"
+        },
+        "west": {
+          "texture": "#dark_oak_planks"
+        },
+        "up": {
+          "texture": "#dark_oak_planks"
+        },
+        "down": {
+          "texture": "#dark_oak_planks"
+        }
+      }
+    }
+  ]
+}

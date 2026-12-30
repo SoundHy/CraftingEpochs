@@ -20,7 +20,8 @@ final class Research extends SavedData {
         private final List<ItemStack> relics=new ArrayList<>();
         int relicCount(){return relics.size();}
         int known,guideMarks;
-        boolean machined, tested, fromDrawing;
+        boolean machined, tested, fromDrawing, honeyRecipe;
+        int catalogue(){return known|(honeyRecipe?Plans.HONEY_KNOWN:0);}
         BlockPos gate; // The first successful overworld ignition also unlocks T1.
 
         int job = -1, waiting = -1;
@@ -154,6 +155,7 @@ final class Research extends SavedData {
         teams.forEach((uuid,t) -> {
             CompoundTag n = new CompoundTag();
             n.putUUID("owner", uuid);
+            n.putBoolean("honeyRecipe",t.honeyRecipe);
             n.putBoolean("fromDrawing",t.fromDrawing);
             n.putInt("guideMarks",t.guideMarks);
             n.putInt("known", t.known);
@@ -184,6 +186,7 @@ final class Research extends SavedData {
         for (Tag raw : tag.getList("teams", Tag.TAG_COMPOUND)) {
             CompoundTag n = (CompoundTag) raw;
             Team t = new Team();
+            t.honeyRecipe=n.getBoolean("honeyRecipe");
             t.fromDrawing=n.getBoolean("fromDrawing");
             t.guideMarks=n.getInt("guideMarks");
             t.known = n.getInt("known");

@@ -10,7 +10,8 @@ enum MillRecipe {
     FINE("precision",BLANK,true,PRECISION,1),
     IRON("grind",Items.RAW_IRON,false,Items.IRON_NUGGET,10),
     COPPER("copper",Items.RAW_COPPER,false,GRIT,2),
-    WHEAT("flour",Items.WHEAT,false,FLOUR,1);
+    WHEAT("flour",Items.WHEAT,false,FLOUR,1),
+    TILES_RECIPE("tiles",Items.TERRACOTTA,false,TILES,2);
 
     final String key;
     final ItemLike input,output;

@@ -46,6 +46,7 @@ final class MillPanel {
         String status=switch(menu.data.get(1)){
             case 1 -> plan==null?"请放入原料":"中槽还需 1 个铁件";
             case 2 -> "出料受阻 · 先取走成品";
+            case 4 -> "放置者需研究陶瓷工艺";
             case 3 -> "精密加工需水车或风车直驱";
             default -> drive==0 && menu.data.get(4)==0?"关窗后空手按住正面摇柄右键":"正在加工";
         };
@@ -82,7 +83,7 @@ final class MillPanel {
             g.renderItemDecorations(font,output,290,row);
             if(x>=230 && x<314 && y>=row && y<row+17)
                 tip=new ItemStack(r.input).getHoverName().getString()+(r.fitting?" + 铁件":"")+" → "+output.getHoverName().getString()+" × "+r.count+(r==MillRecipe.FINE?" · 仅直驱":"");
-            row+=20;
+            row+=17;
         }
         g.drawString(font,"侧面开窗放料",235,132,PAPER,false);
         g.drawString(font,"正面空手手摇",235,145,PAPER,false);

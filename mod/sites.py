@@ -120,7 +120,7 @@ def hamlet():
     s.fill(2,2,11,3,2,12,'hay_block')
     s.put(16,2,12,'grindstone',face='floor')
     s.local(4,2,5,'farmer','谷场农夫',[('wheat',8,'craftingepochs:flour',5),('emerald',1,'craftingepochs:ration',3),
-        ('carrot',12,'emerald',1)])
+        ('carrot',12,'emerald',1),('emerald',3,'craftingepochs:honey_recipe',1)])
     s.local(16,2,5,'toolsmith','河谷铁匠',[('copper_ingot',3,'craftingepochs:fitting',2),
         ('craftingepochs:gear',2,'emerald',1),('emerald',3,'craftingepochs:mold',2)])
     return s

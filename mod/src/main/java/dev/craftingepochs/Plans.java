@@ -7,6 +7,8 @@ import net.minecraft.world.level.ItemLike;
 import static dev.craftingepochs.Epochs.*;
 
 final class Plans {
+    static final int HONEY_KNOWN=1<<30;
+    static Cost fuel(){return new Cost(Items.COAL,ItemTags.COALS,1,"煤/木炭");}
     static final int BATCH_EIGHT=256, BATCH_MAX=512, BATCH_STACK=768;
     static final int MACHINING = 6, GATE = 7, MODULE = 8;
     static final int POTTERY=9, LEATHER=10, PROVISIONS=11, SURVEY=12;
@@ -117,7 +119,13 @@ final class Plans {
         Product(Category category,int tech,String name,ItemLike result,int count,Cost... base){
             this(tech,name,result,count,category,base,null);
         }
+        WorkSite site(){return WorkSite.forPlan(this);}
         String use(){
+            if(result==FORGE_BLOCK)return "锻打铁件、工具、装备";
+            if(result==OVEN_BLOCK)return "用煤或木炭烤制";
+            if(result==KETTLE_BLOCK)return "放在点燃的营火上";
+            if(result==HONEY_LOAF)return "食用获得生命恢复";
+            if(result==TILES)return "可直接铺设的屋瓦";
             if(result==MILL)return "手摇制齿、磨矿、磨面";
             if(result==WHEEL||result==WIND)return "驱动加工机生产精密件";
             if(result==SHAFT||result==FITTING)return "传动齿轮原料";
@@ -158,6 +166,7 @@ final class Plans {
             };
         }
         boolean available(int known){
+            if(result==HONEY_LOAF && (known&HONEY_KNOWN)==0)return false;
             return tech<0 || usable(known,tech) && (result!=STEW || usable(known,POTTERY));
         }
         boolean optimized(int known){return discount!=null && usable(known,OPTIMIZE);}
@@ -205,10 +214,24 @@ final class Plans {
                 }
             }
             for(int n=0;n<runs;n++)for(var cost:costs(known))if(!retained(cost,known))cost.take(bag);
+            if(result==HONEY_LOAF)bag.placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE,runs));
             bag.setChanged();
             for(int n=0;n<runs;n++)bag.placeItemBackInInventory(output.copy());
             return true;
         }
+    }
+    static java.util.List<Product> workshopRecipes(){
+        return java.util.List.of(
+            new Product(Category.INDUSTRY,0,"工匠锻造台",FORGE_BLOCK,1,iron(3),c(Items.COBBLESTONE,2,"圆石")),
+            new Product(Category.INDUSTRY,PROVISIONS,"篝火铁锅",KETTLE_BLOCK,1,iron(3),fit(1)),
+            new Product(Category.INDUSTRY,POTTERY,"陶制烤炉",OVEN_BLOCK,1,c(Items.BRICK,4,"红砖"),c(Items.COBBLESTONE,2,"圆石")),
+            new Product(Category.FOOD,PROVISIONS,"面包",Items.BREAD,2,flour(2),fuel()),
+            new Product(Category.FOOD,PROVISIONS,"蜂蜜烤饼",HONEY_LOAF,2,flour(2),c(Items.HONEY_BOTTLE,1,"蜂蜜瓶"),fuel()),
+            new Product(Category.MATERIAL,3,"齿轮",GEAR,1,shaft(1),fit(1)),
+            new Product(Category.MATERIAL,3,"面粉",FLOUR,1,c(Items.WHEAT,1,"小麦")),
+            new Product(Category.MATERIAL,3,"铜精砂",GRIT,2,c(Items.RAW_COPPER,1,"粗铜")),
+            new Product(Category.MATERIAL,3,"铁粒",Items.IRON_NUGGET,10,c(Items.RAW_IRON,1,"粗铁")),
+            new Product(Category.MATERIAL,MACHINING,"精密件",PRECISION,1,c(BLANK,1,"精密坯件"),fit(1)));
     }
     static final Product[] MAKE = ToolPlans.expand(new Product[]{
         new Product(Category.MATERIAL,1,"木轴",SHAFT,4,logs(1)),
@@ -223,13 +246,13 @@ final class Plans {
         new Product(Category.EQUIPMENT,LEATHER,"农夫手套",GLOVE,1,leather(2),thread(1)),
         new Product(Category.EQUIPMENT,LEATHER,"旅行背包",PACK,1,leather(4),wool(2),thread(2)),
         new Product(Category.MATERIAL,POTTERY,"陶锅坯",CLAY_POT,1,clay(3)),
-        new Product(Category.BUILD,POTTERY,"赤陶瓦",TILES,4,c(Items.TERRACOTTA,2,"陶瓦")),
-        new Product(Category.FOOD,PROVISIONS,"远行干粮",RATION,1,flour(2),c(Items.CARROT,1,"胡萝卜")),
+        new Product(Category.BUILD,POTTERY,"赤陶瓦",TILES,2,c(Items.TERRACOTTA,1,"陶瓦")),
+        new Product(Category.FOOD,PROVISIONS,"远行干粮",RATION,1,flour(2),c(Items.CARROT,1,"胡萝卜"),fuel()),
         new Product(Category.FOOD,PROVISIONS,"矿工炖肉",STEW,1,c(POT,1,"陶锅"),flour(1),c(Items.COOKED_BEEF,1,"牛排")),
         new Product(Category.EQUIPMENT,SURVEY,"路标旗帜",FLAG,1,shaft(1),wool(1)),
         new Product(Category.EQUIPMENT,SURVEY,"信号火把",SIGNAL,4,shaft(1),c(Items.TORCH,4,"火把")),
         new Product(Category.MATERIAL,POTTERY,"陶模坯",RAW_MOLD,2,clay(4),c(Items.SAND,1,"沙子")),
-        new Product(Category.BUILD,POTTERY,"耐火砖",LINING,2,c(Items.BRICK,2,"红砖"),c(Items.SAND,1,"沙子")),
+        new Product(Category.BUILD,POTTERY,"耐火砖",LINING,2,c(Items.BRICK,2,"红砖"),c(Items.SAND,1,"沙子"),fuel()),
         new Product(Category.MATERIAL,CASTING,"铸造铜管",PIPE,2,mold(1),copper(2)),
         new Product(Category.MATERIAL,ORES,"精矿提铜",Items.COPPER_INGOT,3,grit(4),c(Items.CHARCOAL,1,"木炭")),
         new Product(Category.MATERIAL,METALS,"轴承",BEARING,2,grit(2),fit(2)),

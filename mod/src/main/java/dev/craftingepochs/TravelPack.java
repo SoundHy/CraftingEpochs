@@ -65,7 +65,7 @@ final class TravelPack extends Item {
         int size=p.getData(SIZE);
         if(size!=27 && size!=54){
             p.closeContainer();
-            p.displayClientMessage(Component.literal("先研究皮革缝制，在研发台制作旅行背包，潜行右键安装"),false);
+            p.displayClientMessage(Component.literal("先研究皮革缝制，在手工装配台制作旅行背包，潜行右键安装"),false);
             return;
         }
         p.openMenu(new SimpleMenuProvider((id,inv,player)->new PackMenu(id,inv,storage(player)),

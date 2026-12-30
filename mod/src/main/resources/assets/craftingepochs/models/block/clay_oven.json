@@ -1,0 +1,268 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bricks": "minecraft:block/bricks",
+    "terracotta": "minecraft:block/terracotta",
+    "black_terracotta": "minecraft:block/black_terracotta",
+    "magma": "minecraft:block/magma",
+    "particle": "minecraft:block/bricks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#bricks"
+        },
+        "south": {
+          "texture": "#bricks"
+        },
+        "north": {
+          "texture": "#bricks"
+        },
+        "west": {
+          "texture": "#bricks"
+        },
+        "up": {
+          "texture": "#bricks"
+        },
+        "down": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        10,
+        1
+      ],
+      "to": [
+        15,
+        13,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#terracotta"
+        },
+        "south": {
+          "texture": "#terracotta"
+        },
+        "north": {
+          "texture": "#terracotta"
+        },
+        "west": {
+          "texture": "#terracotta"
+        },
+        "up": {
+          "texture": "#terracotta"
+        },
+        "down": {
+          "texture": "#terracotta"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        13,
+        3
+      ],
+      "to": [
+        13,
+        15,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#terracotta"
+        },
+        "south": {
+          "texture": "#terracotta"
+        },
+        "north": {
+          "texture": "#terracotta"
+        },
+        "west": {
+          "texture": "#terracotta"
+        },
+        "up": {
+          "texture": "#terracotta"
+        },
+        "down": {
+          "texture": "#terracotta"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        15,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#bricks"
+        },
+        "south": {
+          "texture": "#bricks"
+        },
+        "north": {
+          "texture": "#bricks"
+        },
+        "west": {
+          "texture": "#bricks"
+        },
+        "up": {
+          "texture": "#bricks"
+        },
+        "down": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        -0.2
+      ],
+      "to": [
+        12,
+        8,
+        0.0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#black_terracotta"
+        },
+        "south": {
+          "texture": "#black_terracotta"
+        },
+        "north": {
+          "texture": "#black_terracotta"
+        },
+        "west": {
+          "texture": "#black_terracotta"
+        },
+        "up": {
+          "texture": "#black_terracotta"
+        },
+        "down": {
+          "texture": "#black_terracotta"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        16
+      ],
+      "to": [
+        12,
+        8,
+        16.2
+      ],
+      "faces": {
+        "east": {
+          "texture": "#black_terracotta"
+        },
+        "south": {
+          "texture": "#black_terracotta"
+        },
+        "north": {
+          "texture": "#black_terracotta"
+        },
+        "west": {
+          "texture": "#black_terracotta"
+        },
+        "up": {
+          "texture": "#black_terracotta"
+        },
+        "down": {
+          "texture": "#black_terracotta"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        -0.4
+      ],
+      "to": [
+        11,
+        4,
+        -0.2
+      ],
+      "faces": {
+        "east": {
+          "texture": "#magma"
+        },
+        "south": {
+          "texture": "#magma"
+        },
+        "north": {
+          "texture": "#magma"
+        },
+        "west": {
+          "texture": "#magma"
+        },
+        "up": {
+          "texture": "#magma"
+        },
+        "down": {
+          "texture": "#magma"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        16.2
+      ],
+      "to": [
+        11,
+        4,
+        16.4
+      ],
+      "faces": {
+        "east": {
+          "texture": "#magma"
+        },
+        "south": {
+          "texture": "#magma"
+        },
+        "north": {
+          "texture": "#magma"
+        },
+        "west": {
+          "texture": "#magma"
+        },
+        "up": {
+          "texture": "#magma"
+        },
+        "down": {
+          "texture": "#magma"
+        }
+      }
+    }
+  ]
+}

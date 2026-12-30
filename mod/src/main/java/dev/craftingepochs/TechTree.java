@@ -119,7 +119,7 @@ final class TechTree {
     private Product product(int x,int y){
         if(x<157||x>=290||y<43||y>=115)return null;
         int idx=(y-43)/18*7+(x-157)/19;
-        for(var p:MAKE)if(p.tech()==pick&&idx--==0)return p;
+        for(var p:MAKE)if(p.tech()==pick && (p.result()!=Epochs.HONEY_LOAF || (known()&HONEY_KNOWN)!=0)&&idx--==0)return p;
         return null;
     }
     boolean click(int x,int y,java.util.function.IntConsumer send,java.util.function.Consumer<Product> show){
@@ -183,7 +183,7 @@ final class TechTree {
         if(!learned(pick))g.drawString(f,pick==job()?"余"+(((desk!=null?desk.data:terminal.data).get(2)+19)/20)+"s":
             instant()&&pick!=waiting()?"即时":SECONDS[pick]/speed+" 秒",237,29,MINT,false);
         int count=0;
-        for(var p:MAKE)if(p.tech()==pick){
+        for(var p:MAKE)if(p.tech()==pick && (p.result()!=Epochs.HONEY_LOAF || (known()&HONEY_KNOWN)!=0)){
             g.renderItem(new ItemStack(p.result()),157+count%7*19,43+count/7*18);count++;
         }
         if(count==0)g.drawString(f,UNLOCK[pick],157,46,MINT,false);
@@ -215,6 +215,6 @@ final class TechTree {
         }
         if(inside(mx,my))return "滚轮缩放 · 拖动平移 · 金线指向前置，绿线指向后续";
         Product p=product(mx,my);
-        return p==null?null:p.name()+" · "+p.category().title+" · "+p.use()+(p.available(known())?"":" · 未解锁");
+        return p==null?null:p.name()+" · "+p.site().title+" · "+p.use()+(p.available(known())?"":" · 未解锁");
     }
 }

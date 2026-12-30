@@ -22,6 +22,8 @@ final class ArchiveLoot extends LootModifier {
         String path=table.getPath();
         if(path.startsWith("chests/village/") && context.getRandom().nextInt(5)==0)
             loot.add(new ItemStack(Epochs.DRAWING.get()));
+        if(path.startsWith("chests/village/") && context.getRandom().nextInt(4)==0)
+            loot.add(new ItemStack(Epochs.RECIPE_NOTE.get()));
         if((path.equals("chests/abandoned_mineshaft")||path.equals("chests/simple_dungeon"))
             && context.getRandom().nextInt(10)==0)loot.add(new ItemStack(Epochs.RELIC.get()));
         return loot;

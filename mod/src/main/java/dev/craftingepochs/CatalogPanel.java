@@ -41,15 +41,41 @@ final class CatalogPanel {
         catch(IOException ignored){return new HashSet<>();}
     }
     private String key(Product p){return BuiltInRegistries.ITEM.getKey(p.result().asItem()).toString();}
-    CatalogPanel(Inventory inventory,boolean portable){
+    private final CraftMenu work;
+    private final boolean portable;
+    private static Product tracked;
+    private static int trackedKnown;
+    private static java.lang.ref.WeakReference<Inventory> owner=new java.lang.ref.WeakReference<>(null);
+    static void hud(GuiGraphics g){
+        var mc=Minecraft.getInstance();
+        if(tracked==null || mc.player==null || mc.screen!=null || mc.options.hideGui)return;
+        var inv=mc.player.getInventory();
+        if(owner.get()!=inv){tracked=null;return;}
+        int left=g.guiWidth()-153, y=11;
+        var costs=tracked.costs(trackedKnown);
+        g.fill(left,6,left+147,35+costs.length*12,0xd2162929);
+        g.drawString(mc.font,tracked.name()+" ×"+tracked.count(),left+6,y,GOLD,false);
+        g.drawString(mc.font,tracked.site().title,left+6,y+=12,PAPER,false);
+        for(var c:costs){
+            int have=c.have(inv);
+            g.drawString(mc.font,c.label()+" "+have+"/"+c.count(),left+6,y+=12,have<c.count()?0xffffa585:MINT,false);
+        }
+    }
+    private boolean local(Product p){
+        return portable || p.site()==(work==null?WorkSite.RESEARCH:work.site);
+    }
+    CatalogPanel(Inventory inventory,boolean portable){this(inventory,portable,null);}
+    CatalogPanel(Inventory inventory,boolean portable,CraftMenu work){
+        this.work=work;this.portable=portable;
         bag=inventory;
         products=portable?FieldTools.LIST.stream().map(FieldTools.Entry::plan).toList():List.of(MAKE);
-        tabs=portable?new Category[]{Category.ALL,Category.VANILLA,Category.EQUIPMENT}:Category.values();
+        tabs=portable?new Category[]{Category.ALL,Category.VANILLA,Category.EQUIPMENT}:work==null?Category.values():
+            Arrays.stream(Category.values()).filter(c->c==Category.ALL || products.stream().anyMatch(p->p.site()==work.site && p.category()==c)).toArray(Category[]::new);
         search=new EditBox(font,9,45,101,14,Component.literal("物品/材料/用途"));
         search.setHint(Component.literal("物品/材料/用途"));
         search.setMaxLength(24);
         search.setResponder(s->reset());
-        prefix=portable?"kit.":"craft.";
+        prefix=work!=null?"station."+work.site+".":portable?"kit.":"craft.";
         category=tabs[PageMemory.get(prefix+"category",0,0,tabs.length-1)];
         selected=PageMemory.get(prefix+"selected",-1,-1,products.size()-1);
         favorites=PageMemory.get(prefix+"stars",0,0,1)==1;
@@ -71,7 +97,7 @@ final class CatalogPanel {
         if(lastTick==tick && known==lastKnown)return;
         lastTick=tick;
         lastKnown=known;
-        rows=Plans.visible(products,bag,known,category,search.getValue().strip(),p->(!favorites||stars.contains(key(p)))&&(!onlyReady||p.canMake(bag,known)));
+        rows=Plans.visible(products,bag,known,category,search.getValue().strip(),p->(work==null || p.site()==work.site)&&(!favorites||stars.contains(key(p)))&&(!onlyReady||p.canMake(bag,known)));
         if(!rows.contains(selected))selected=rows.isEmpty()?-1:rows.getFirst();
         if(selected>=0)offset=rows.indexOf(selected)/PAGE*PAGE;else offset=0;
     }
@@ -85,6 +111,7 @@ final class CatalogPanel {
         return i<rows.size()?rows.get(i):-1;
     }
     void click(int x,int y,int button,int known,IntConsumer send){
+        if(work!=null && work.job()>=0)return;
         if(button==0 && search.mouseClicked(x,y,button)){search.setFocused(true);return;}
         blur();
         if(y>=26 && y<42 && x>=9 && x<9+40*tabs.length){
@@ -105,7 +132,15 @@ final class CatalogPanel {
                 }
             }
         }else if(selected>=0 && x>=161 && x<291 && y>=127 && y<146 && button==0){
-            int max=products.get(selected).batches(bag,known);
+            var plan=products.get(selected);
+            if(!local(plan)){
+                tracked=tracked==plan && owner.get()==bag?null:plan;
+                owner=new java.lang.ref.WeakReference<>(bag);
+                trackedKnown=known;
+                return;
+            }
+            if(work!=null && !work.hot())return;
+            int max=plan.batches(bag,known);
             if(max==0)return;
             send.accept(selected+(net.minecraft.client.gui.screens.Screen.hasShiftDown()?BATCH_STACK:0));
         }
@@ -137,7 +172,7 @@ final class CatalogPanel {
             g.renderItem(new ItemStack(p.result()),xx+1,yy);
             if(stars.contains(key(p)))g.fill(xx,yy,xx+4,yy+4,GOLD);
             if(index==selected||index==hover)g.renderOutline(xx,yy,18,18,index==selected?GOLD:PAPER);
-            if(index==hover)tooltip=p.name()+" · "+p.use()+(ready?" · 可制作":" · 查看材料")+" · 右键收藏";
+            if(index==hover)tooltip=p.name()+" · "+(portable?"便携终端":p.site().title)+" · "+p.use()+(ready?" · 可制作":" · 查看材料")+" · 右键收藏";
         }
         if(rows.isEmpty()){
             label(g,"没有匹配的已解锁配方",12,75,PAPER);
@@ -169,7 +204,17 @@ final class CatalogPanel {
             }
         }
         int max=p.stackBatches(bag,known);
-        action(g,161,130,"制作",max>0);
+        if(!local(p)){
+            boolean pinned=tracked==p && owner.get()==bag;
+            action(g,161,130,p.site().title+(pinned?" · 取消":" · 追踪"),true);
+            if(x>=161 && x<291 && y>=127 && y<146)
+                tooltip="在"+p.site().title+"制作 · "+p.site().ticks/20.0+" 秒 · 点击切换材料追踪";
+            return;
+        }
+        if(work!=null && !work.hot()){
+            action(g,161,130,"下方需点燃的营火",false);return;
+        }
+        action(g,161,130,work==null?"制作":"制作 · "+work.site.ticks/20.0+" 秒",max>0);
         if(x>=161 && x<291 && y>=127 && y<146)
             tooltip=max==0?(ambiguous?"请只留一把待升级工具":"缺少原料"):
                 "点击制作 "+p.count()+" 个 · Shift + 点击制作 "+max*p.count()+" 个（最多一组）";

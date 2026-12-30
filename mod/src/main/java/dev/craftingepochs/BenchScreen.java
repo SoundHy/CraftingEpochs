@@ -72,7 +72,7 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         int x=mx-leftPos, y=my-topPos;
         if(!menu.desk){tip=mill.draw(g,font,x,y);return;}
         tip=null;
-        String[] titles={"科技树","制造","时代晋升","图纸遗物","维修"};
+        String[] titles={"科技树","配方","时代晋升","图纸遗物","维修"};
         for(int i=0;i<titles.length;i++){
             int x0=8+46*i;
             center(g,font,titles[i],x0+22,11,tab==i?GOLD:PAPER);

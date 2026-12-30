@@ -372,3 +372,6 @@ for lang,title in [('zh_cn','工艺纪元·工匠手册'),('en_us',"Crafting Epo
     for key, (zh, en) in tabs.items():
         strings['itemGroup.'+mod+'.'+key] = '工艺纪元 · '+zh if lang=='zh_cn' else 'Crafting Epochs · '+en
     write('lang/'+lang,strings)
+
+import workstation_assets
+workstation_assets.build(root,write,sprite)

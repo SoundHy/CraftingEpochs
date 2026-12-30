@@ -21,7 +21,7 @@ final class WorkshopTabs {
 
     static void register(IEventBus bus) {
         var workshop = tab("workshop", CreativeModeTabs.SPAWN_EGGS, DESK, (params, out) -> {
-            add(out, GUIDE, TERMINAL, DESK, SPEED_KIT, QUEUE_KIT, DRAWING, RELIC, DEPOT, DISPATCH,
+            add(out, GUIDE, TERMINAL, DESK, ASSEMBLY_BLOCK, FORGE_BLOCK, SPEED_KIT, QUEUE_KIT, DRAWING, RELIC, DEPOT, DISPATCH,
                 WRENCH, MILL, WHEEL, WIND, RIG);
             // Same component as the survival drop, without a custom name or a new item ID.
             var tested = new ItemStack(RIG);
@@ -37,7 +37,7 @@ final class WorkshopTabs {
                 HUNTER_CHESTPLATE, HUNTER_BOOTS, RANGER_CHESTPLATE, RANGER_BOOTS,
                 KNIGHT_CHESTPLATE, KNIGHT_BOOTS, RUNNER_CHESTPLATE, RUNNER_BOOTS, LAMP, BELT, MITT));
         tab("living", expedition, STEW, (params, out) ->
-            add(out, TERRACE, GLOVE, TABLE_BLOCK, FLOUR, CLAY_POT, POT, RATION, STEW, TEA, JUICE, TILES));
+            add(out, TERRACE, GLOVE, TABLE_BLOCK, KETTLE_BLOCK, OVEN_BLOCK, RECIPE_NOTE, HONEY_LOAF, FLOUR, CLAY_POT, POT, RATION, STEW, TEA, JUICE, TILES));
         TABS.register(bus);
     }
 

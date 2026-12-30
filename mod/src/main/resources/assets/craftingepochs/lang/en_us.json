@@ -76,5 +76,11 @@
   "itemGroup.craftingepochs.workshop": "Crafting Epochs · Workshop",
   "itemGroup.craftingepochs.parts": "Crafting Epochs · Parts",
   "itemGroup.craftingepochs.expedition": "Crafting Epochs · Expedition",
-  "itemGroup.craftingepochs.living": "Crafting Epochs · Farm & Food"
+  "itemGroup.craftingepochs.living": "Crafting Epochs · Farm & Food",
+  "block.craftingepochs.assembly_bench": "Assembly Bench",
+  "block.craftingepochs.artisan_forge": "Artisan Forge",
+  "block.craftingepochs.camp_kettle": "Campfire Kettle",
+  "block.craftingepochs.clay_oven": "Clay Oven",
+  "item.craftingepochs.honey_recipe": "Recipe · Honey Flatbread",
+  "item.craftingepochs.honey_flatbread": "Honey Flatbread"
 }

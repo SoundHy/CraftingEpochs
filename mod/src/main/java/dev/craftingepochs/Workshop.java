@@ -138,12 +138,15 @@ final class Workshop extends BlockEntity implements MenuProvider {
     int issue(){
         var plan=current();
         if(plan==null || (plan.fitting && !items.getStackInSlot(1).is(FITTING.get())))return 1;
+        if(plan==MillRecipe.TILES_RECIPE && level instanceof ServerLevel server &&
+            (operator==null || !Research.of(server).get(operator,server.getServer().overworld().getGameTime()).learned(Plans.POTTERY)))return 4;
         ItemStack out=items.getStackInSlot(2), r=plan.product();
         if(!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out,r)||out.getCount()+r.getCount()>out.getMaxStackSize()))return 2;
         return plan==MillRecipe.FINE && !powered()?3:0;
     }
     void crank(Player p){
         String hint=switch(issue()){
+            case 4 -> "放置者需研究陶瓷工艺";
             case 1 -> "右键侧面放料 · 木轴 + 铁件制齿，或单放粗铁、粗铜、小麦研磨";
             case 2 -> "请先取出成品";
             case 3 -> "精密加工需要水车或风车直驱";

@@ -82,7 +82,7 @@ final class BenchMenu extends AbstractContainerMenu {
                 data.set(8,scan.mismatch()>>>16);
                 data.set(9,scan.errors()<0?0:station.getBlockState().getValue(Machine.FACE).getOpposite().get2DDataValue()+1);
             }
-            data.set(0,t.known & 0xffff); data.set(4,t.known >>> 16);
+            data.set(0,t.known & 0xffff); data.set(4,t.catalogue() >>> 16);
             var links=Research.of(level).portals;
             data.set(3,(t.machined?1:0)|(links.door(bag.player.getUUID(),false)!=null?2:0)|(links.paid(bag.player.getUUID())?8192:0)|(t.relicCount()<<3)|(t.tested?1024:0)|(t.fromDrawing?4096:0)
                 |(level.dimension()==net.minecraft.world.level.Level.OVERWORLD && level.getServer().getLevel(Expedition.VALLEY)!=null?2048:0)
@@ -151,7 +151,7 @@ final class BenchMenu extends AbstractContainerMenu {
         if(i<0 || i>=Plans.MAKE.length)return false;
         var plan=Plans.MAKE[i];
         var team=research.get(p.getUUID(),now);
-        if(!plan.craft(bag,team.known,mode))return false;
+        if(plan.site()!=WorkSite.RESEARCH || !plan.craft(bag,team.known,mode))return false;
         research.mark(team,GuideBook.production(plan));
         return true;
     }

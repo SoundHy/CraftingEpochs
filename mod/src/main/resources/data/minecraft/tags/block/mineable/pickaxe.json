@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "craftingepochs:roof_tiles"
+    "craftingepochs:roof_tiles",
+    "craftingepochs:assembly_bench",
+    "craftingepochs:artisan_forge",
+    "craftingepochs:camp_kettle",
+    "craftingepochs:clay_oven"
   ]
 }

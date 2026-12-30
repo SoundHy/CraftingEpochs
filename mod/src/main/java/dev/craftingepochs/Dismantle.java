@@ -21,7 +21,7 @@ final class Dismantle {
         var pos=ctx.getClickedPos();
         var state=level.getBlockState(pos);
         if(p==null || ctx.getHand()!=InteractionHand.MAIN_HAND || !p.isShiftKeyDown()
-            || !(state.getBlock() instanceof Machine || state.getBlock() instanceof SteamRig || state.getBlock() instanceof Cargo.Station))
+            || !(state.getBlock() instanceof Machine || state.getBlock() instanceof CraftStation || state.getBlock() instanceof SteamRig || state.getBlock() instanceof Cargo.Station))
             return InteractionResult.PASS;
         if(level instanceof ServerLevel server)attempt(server,pos,p);
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -31,7 +31,7 @@ final class Dismantle {
         var previous=requests.remove(p);
         if(!p.isShiftKeyDown() || !p.getMainHandItem().is(Epochs.WRENCH.get()) || p.level()!=level || p.isSpectator()
             || !p.mayBuild() || !p.canInteractWithBlock(pos,1) || !level.mayInteract(p,pos) || PumpProtection.center(level,pos)!=null
-            || !(state.getBlock() instanceof Machine || state.getBlock() instanceof SteamRig || state.getBlock() instanceof Cargo.Station))return false;
+            || !(state.getBlock() instanceof Machine || state.getBlock() instanceof CraftStation || state.getBlock() instanceof SteamRig || state.getBlock() instanceof Cargo.Station))return false;
         var links=Research.of(level).portals;
         var owner=links.ownerAt(level,pos);
         if(owner!=null && !links.canDetach(level,p.getUUID(),pos)){

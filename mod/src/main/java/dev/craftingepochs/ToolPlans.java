@@ -80,6 +80,7 @@ final class ToolPlans {
             all.remove(tool);
             all.add(slot.getKey(),tool);
         }
+        all.addAll(Plans.workshopRecipes());
         return all.toArray(Product[]::new);
     }
 }

@@ -19,14 +19,14 @@ final class GuideScreen extends Screen {
     private static final Chapter[] chapters={
         new Chapter("初入工坊",Epochs.DESK,new String[]{
             "工作台无序合成研发台","1 工作台、1 铁锭、2 木板。",
-            "开科技树，交 2 原木、4 圆石。","完成后在制造页选「工业」。",
+            "开科技树，交 2 原木、4 圆石。","完成后在配方页选「工业」。",
             "1 原木、1 铜锭、1 纸制作终端。","手册丢失可用纸和木板补做。"},DESK,BASIC,TERMINAL),
         new Chapter("研发与制造",Epochs.TERMINAL,new String[]{
-            "先学木材加工和基础冶金。","1 原木制 4 木轴，1 铁锭制 4 铁件。",
-            "两项都完成，再研究机械传动。","点科技看产物，点已解锁产物制造。",
-            "背包备料即可，缺料配方排在后面。","原版工具随时可做，工具优化节材。"},WOOD,SHAFT,IRON,FITTING,TRANSMISSION),
+            "工作台加两原木合成手工装配台。","基础工艺后在装配台造工匠锻造台。",
+            "学木材加工，装配台制木轴。","学基础冶金，锻造台打铁件。",
+            "交木轴和铁件，研究机械传动。","研发台查配方，点设备名追踪材料。"},WOOD,SHAFT,IRON,FITTING,TRANSMISSION),
         new Chapter("首枚齿轮",Epochs.GEAR,new String[]{
-            "3 原木、2 木轴、3 铁件做加工机。","右键侧面，左放木轴，中放铁件。",
+            "装配台组装加工机，备好木轴铁件。","右键侧面，左放木轴，中放铁件。",
             "关窗，空手对正面摇柄按住右键。","约 4 秒出一枚，先做 3 枚。",
             "取走成品再换料。研究水力或风力，","用余下 2 枚齿轮制造对应动力机。"},BUILD_MILL,MILL,GEAR,DRIVE,BUILD_DRIVE),
         new Chapter("自然动力",Epochs.WHEEL,new String[]{
@@ -34,11 +34,11 @@ final class GuideScreen extends Screen {
             "学机械加工或录入图纸。掌握一种","动力后，用齿轮和铜锭做精密坯件。",
             "左放坯件，中放铁件。由本队放置","的加工机直驱生产，手摇无效。"},PRECISION,BLANK,MADE),
         new Chapter("陶瓷冶金",Epochs.BEARING,new String[]{
-            "陶瓷工艺解锁陶模坯，熔炉烧成陶模。","研究金属铸造，用陶模与铜锭铸管。",
+            "陶瓷工艺解锁陶模坯，熔炉烧成陶模。","研究金属铸造，在锻造台铸管。",
             "单放粗铜进加工机，磨出铜精砂。","基础冶金后研究矿物加工。",
             "铸造和矿物加工通向高级冶金。","用 2 铜精砂、2 铁件做 2 轴承。"},CLAY,PIPE,ALLOY),
         new Chapter("锅炉试压",Epochs.RIG,new String[]{
-            "自产精密件并学高级冶金，研究结构。","备活塞、耐火砖、铜管制造试验锅炉。",
+            "自产精密件并学高级冶金，研究结构。","烤炉烧耐火砖，装配台组装锅炉。",
             "锅炉下贴正在烧炼的普通熔炉，","侧面同高贴水源，持铜管右键放入。",
             "持续 10 秒，灯亮后右键亲自取管。","做两次，给门楼研究和核心各留一根。"},FRAME,BOILER,PRESSURE),
         new Chapter("百工之门",Epochs.CORE,new String[]{
@@ -47,14 +47,14 @@ final class GuideScreen extends Screen {
             "带核心在「时代晋升」点火。","走进自己的门，前往蒸汽河谷。"},DOOR,CORE,IGNITION),
         new Chapter("远行准备",Epochs.PACK,new String[]{
             "皮革缝制解锁旅行背包。右键终端，","点个人行囊存取，点团队管理组队。",
-            "单磨小麦得面粉，配胡萝卜做干粮。","出行前先在实体台做好补给。",
+            "装配台做陶制烤炉，烤干粮要煤。","锻造台做铁锅，放点燃的营火上。",
             "野外测绘解锁路标旗帜与信号火把。","右键旗帜改名，在终端地图上查看。"},PACK,MEAL,MAP),
         new Chapter("村庄遗物",Epochs.RELIC,new String[]{
             "村庄宝箱可能有图纸，交终端录入，","或自行研究。矿井和地牢可找回澜轮。",
             "旧泵站入口读铭牌，按提示开阀，","击败精英后在机芯领首次奖励。",
             "研发台「图纸遗物」存实物，队长取。","加工机侧面点遗物槽装入，速度翻倍。"},PUMP,RELIC,ROTOR),
         new Chapter("仓储投送",Epochs.DEPOT,new String[]{
-            "机械传动后研究远征仓储。制造页","选工业，做材料仓库和外地投送站。",
+            "机械传动后研究远征仓储。装配台","选工业，做材料仓库和外地投送站。",
             "队长在主世界建仓，队员现场存取。","携投送站去其他维度，放下站点。",
             "主手持材料或食品原料右键整组送回。","满仓时原物保留，不接收工具和机器。"},STORAGE,DEPOT,DELIVERY)
     };
@@ -72,14 +72,14 @@ final class GuideScreen extends Screen {
             case 0 -> new String[]{
                 "便携终端 · 邀请队友","双方在线时打开协作，刷新并邀请。",
                 "对方确认后，大家共享队长的科技、","研发队列和遗物库。离队恢复原档。",
-                "制造机械、装模块、取遗物回实体台。","维修页放入装备，背包留好维修材料。"};
+                "装配台造机械，研发台装模块。","维修页放入装备，背包留好维修材料。"};
             case 1 -> new String[]{
                 "机械传动后学工坊管理。队长手持","模块右键研发台，全队共享效果。",
                 "加速模块让剩余时间减半。队列模块","能再预付一项，预付扣料且不可取消。",
-                "制造页右键物品收藏，星标筛选。","下界合金升级只带一把对应钻石工具。"};
+                "配方页右键物品收藏，星标筛选。","下界合金升级只带一把对应钻石工具。"};
             case 2 -> new String[]{
                 "左槽单放原料时不会消耗中槽铁件。","小麦出面粉，粗铁出 10 铁粒，",
-                "粗铜出 2 铜精砂。下方漏斗可收货。","产物不同或放不下整批时暂停。",
+                "粗铜出 2 铜精砂。下方漏斗可收货。","陶瓷工艺后，1 陶瓦出 2 赤陶瓦。",
                 "工匠手套放副手，单次手摇可做一轮。","用扳手右键机器可转向。"};
             case 3 -> new String[]{
                 "水车下挖 3 格沟，一端倒水。车放在","中段流水正上方，静水无效。",
@@ -140,6 +140,7 @@ final class GuideScreen extends Screen {
     }
     @Override public boolean isPauseScreen(){return false;}
     static void hud(GuiGraphics g){
+        CatalogPanel.hud(g);
         var mc=Minecraft.getInstance();
         if(tracked<0 || mc.player==null || mc.screen!=null || mc.options.hideGui)return;
         var chapter=chapters[tracked];
