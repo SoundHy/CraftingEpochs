@@ -1,15 +1,56 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>工艺纪元 0.17 · T0 试玩手册</title><style>
+<title>工艺纪元 T0 试玩手册 · 0.20.0-dev</title><style>
 *{box-sizing:border-box}html{scroll-padding-top:90px}body{background:#f4f2e8;color:#223938;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;margin:0}header{color:#fffcf0;background:#113c3b;border-bottom:5px solid #d99852}
 .wrap,main{max-width:1080px;margin:auto;padding:0 22px}header .wrap{padding-block:32px;background:radial-gradient(circle at 97% 30%,#27635a 0%,transparent 45%)}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4.5vw,42px);line-height:1.4;margin:10px 0}header span,small{font-size:13px;font-weight:700;letter-spacing:.06em}header span{color:#ffc578}header p{color:#c4e1d9;font-size:14px}
 .bar{position:sticky;top:0;background:#fffef8;z-index:2;border-bottom:1px solid #d4dbd1}.bar .wrap{display:flex;gap:14px;align-items:center;padding-block:11px}.bar a,a{color:#12645c;font-weight:650;text-decoration:none}.bar a{white-space:nowrap;font-size:14px}.bar b{font:700 15px ui-monospace,monospace;white-space:nowrap}progress{flex:1;min-width:24px;accent-color:#167565;height:11px}
 nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-radius:14px;padding:clamp(15px,3vw,32px)}nav div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 16px}nav a{padding:5px;border-bottom:1px dashed #d5dcd3;font-size:14px;display:flex;align-items:center;gap:9px}nav i{font:600 14px monospace;color:#9a561f}nav a.done:after{content:'✓';margin-left:auto}small{color:#9d5523}h2{font-size:23px;line-height:1.42;margin-bottom:12px}h3{font-size:17px;margin:16px 0 5px}
 .lead{background:#ecf3ed;color:#214d48;border-left:4px solid #338575;padding:12px 16px;margin:10px 0 15px}p,td{overflow-wrap:anywhere}.step{padding-left:31px;margin:12px 0;position:relative}.step b{position:absolute;left:0;top:3px;background:#efe3cc;border-radius:5px;text-align:center;font:700 14px/23px monospace;width:23px;color:#785022}label{display:block;cursor:pointer;background:#f7f4e9;margin:4px 0;border-radius:6px;padding:8px 12px 8px 39px;text-indent:-27px;font-size:15px}label:has(:checked){color:#147464;background:#e4f3e6}input[type=checkbox]{vertical-align:-3px;margin:0 9px 0 0;width:18px;height:18px;accent-color:#157465}input[type=search]{display:block;width:100%;padding:12px;font:inherit;border:1px solid #a6c0af;background:#fff;border-radius:6px}code{background:#e6eee9;font-size:.92em}table{border-collapse:collapse;width:100%;min-width:420px;font-size:14px}th,td{text-align:left;border:1px solid #dddcd3;padding:8px 12px}th{color:white;background:#26514e}td:first-child{font-weight:700;white-space:nowrap}tr:nth-child(even){background:#f5f4ea}table.lookup{min-width:620px}.scroll{overflow:auto;margin:12px 0}footer{padding:0 0 45px;color:#5f7066;font-size:14px}button{background:#174d48;color:white;border:0;border-radius:6px;padding:10px 15px;cursor:pointer;font-size:14px}a:hover{text-decoration:underline}
 @media(max-width:780px){nav div{grid-template-columns:1fr 1fr}.bar .wrap{gap:10px}}@media(max-width:560px){.wrap,main{padding-inline:12px}nav div{grid-template-columns:1fr}h2{font-size:20px}.bar .wrap{gap:8px}.bar a,.bar b{font-size:13px}body{font-size:15px}.lead{padding:9px 10px}td,th{padding:6px 8px}table{min-width:320px}th{white-space:nowrap}}@media print{.bar,button,input[type=search]{display:none}body{font-size:11pt;background:white}article{border:none;margin:0;padding:12px 0}.scroll{overflow:visible}table,table.lookup{min-width:0;font-size:10pt}th{background:none;color:black}tr,label,h2,.step{break-inside:avoid}h2{break-after:avoid}}
+
+.tagline{font-size:17px;color:#ffdfac;margin-bottom:6px}
+.routes,.stations{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);margin:20px auto}
+.routes a,.stations a{background:#fffef8;border:1px solid #d6ddd2;border-radius:10px;padding:14px;font-size:14px;line-height:1.6}
+.routes a{display:flex;align-items:center;gap:12px;font-weight:400}
+.routes b,.stations b{display:block;font-size:16px;color:#153d39}
+.routes img,.stations img{image-rendering:pixelated;flex-shrink:0}
+.routes a:hover,.stations a:hover{border-color:#167565;background:#f3f8f0;text-decoration:none}
+.stations{grid-template-columns:repeat(3,1fr)}
+.stations a{background:#f7f6eb;font-weight:400;display:grid;grid-template-columns:1fr auto;gap:5px}
+.stations img{grid-column:2;grid-row:1/3;width:32px;height:32px}
+.stations span{color:#865122;font-weight:600;font-size:13px}
+.stations p,.stations em{grid-column:1/-1}.stations p{color:#223938}.stations em{font-style:normal;font-weight:650;align-self:end}
+.jump{margin-top:16px}summary{color:#166059;font-weight:700;cursor:pointer;padding-block:9px}
+.filters{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-top:15px}
+.filters select{background:white;border-radius:6px;border:1px solid #a6c0af;padding:8px;color:#143d38;font:inherit}
+#q{min-width:0;padding:8px 11px}#hits{font-size:14px;color:#296058;margin-block:6px}
+[hidden]{display:none!important}code{overflow-wrap:anywhere}#help li{margin:8px 0}
+@media(max-width:850px){.routes,.stations{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){
+ .routes{gap:7px}.routes a{padding:10px 7px;gap:7px;font-size:12px}.routes b{font-size:14px}
+ .routes img{width:28px;height:28px}.stations{grid-template-columns:1fr;gap:8px}
+ .filters{grid-template-columns:1fr auto}#q{grid-column:1/-1;grid-row:1}.filters select{min-width:0}
+ table.lookup,table.lookup tbody,table.lookup tr,table.lookup td{display:block;min-width:0;width:100%}
+ table.lookup thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ table.lookup tr{border:1px solid #cbd8ce;border-radius:8px;margin-bottom:10px;padding:9px}
+ table.lookup td{padding:3px 0;display:grid;grid-template-columns:6em 1fr;gap:4px;border:0;white-space:normal}
+ table.lookup td:before{content:attr(data-title);color:#52675d;font-size:13px;font-weight:400}
+ table.lookup td:first-child,table.lookup td:nth-child(2){font-weight:700;color:#174d48}
+}
+@media(max-width:360px){.bar .wrap{gap:5px}.bar .wrap a,.bar b{font-size:12px}.routes img{width:22px;height:22px}header p:not(.tagline){font-size:12px}}
+@media print{#start,.filters,#hits,.stations em{display:none}.stations{grid-template-columns:repeat(2,1fr)}}
 </style><body>
-<header><div class=wrap><span>工艺纪元　 /　T0 手工业时代　 ·　0.20.0-dev</span><h1>从第一枚齿轮到百工之门</h1><p>Minecraft Java 1.21.1　·　NeoForge 21.1.217　·　Java 21</p></div></header>
-<div class=bar><div class=wrap><a href="#index">目录</a><a href="#s8">门楼</a><a href="#lookup">配方速查</a><a href="#help">卡关</a><progress max="52" value="0"></progress><b id=total>0 / 52</b></div></div>
-<main><nav id=index><h2>19 个系统 · 52 个试玩检查点</h2><p>初次生存按 01、02、04–09 玩到升代。组队请先看 03，探索图纸看 12。每节末尾可以勾选。</p><p id=save style="font-size:14px;color:#57716a;margin-bottom:14px">请用浏览器打开。进度只保存在本机当前浏览器，和游戏存档相互独立。</p><div>
+<header><div class=wrap><span>工艺纪元　 /　T0 手工业时代　 ·　0.20.0-dev</span><h1>从第一枚齿轮到百工之门</h1><p class="tagline">工坊分工与篝火厨房　·　生存试玩手册</p><p>Minecraft 1.21.1 · NeoForge 21.1.217 · Java&nbsp;21</p></div></header>
+<div class=bar><div class=wrap><a href="#start">目录</a><a href="#stations">工坊</a><a href="#s8">门楼</a><a href="#lookup">配方速查</a><a href="#help">卡关</a><progress max="52" value="0"></progress><b id=total>0 / 52</b></div></div>
+<main>
+<section id="start" aria-label="选择试玩路线">
+<div class="routes">
+<a href="#s1"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR42mNgoCZQkZP6TwzGqXlTmuF/u6YCvFgl0BO7ITADwAoIYUIGwGz6vzsEjGFiRLsApBCmGd0QogxA1oSNT5EBIBqsDt0QYrxAkgEUBSLZ0djpqkgUxmnA6SnJ//8/XIgXg9Tg9QJIAT4MDhN8+YHszEQuAADj9FY2BkCqqAAAAABJRU5ErkJggg=="><span><b>第一次玩</b>安装与开局</span></a>
+<a href="#gears"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmElEQVR42mNgwAIMlNX+/7/fioJBYgz4AEgBMsZmADImaCMhjGII1Q1A9wY2b8ENgEl+2+4DxjD+5CVzUTBM/FaHHhjDwwKmEdkAZA0wnFJUhWIADGMYAMIwA5C9CDIAXTNtDCDZCzAFa1O0wBjGdw4MRcG41MGdCJNAlsTFh4mhpANkSWIwdQ3AlpmwacCZmbDlTII2QgEAkkjpGO0rY9wAAAAASUVORK5CYII="><span><b>做前三枚齿轮</b>五步备料与操作</span></a>
+<a href="#stations"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR42mNgIBEYKKv9B2EGcgBI49s9Ff+frE4n3RCQhlPX9v6fvGTu//MTA/+vL3Mg3hCYzSDNKUVV/50DQ/9PTLEgzgBkZ4NsBmnWNLEmTzPI2WTbPKqZjERCss1kJRKYAWQlEnRDSHI2NbMpAOmS0GptfF+vAAAAAElFTkSuQmCC"><span><b>旧档补设备</b>查各台分工</span></a>
+<a href="#s15"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAf0lEQVR42mNgGJQg1EznPzZMtMb/h73+/3+/FhUDxfAahKIRRKNjoPj1OmW4Qdg1QzFM4ZwAVQyDsBoCNgBqM0wBOoYZBpIHYUwDsCjG5iWQZpA8XgOwYZjNOA0ACaI7H1kTsmYMA5ANgRmESyNWzejpAFkxukaSEhTJKXFoAgB/sDfj8e7EswAAAABJRU5ErkJggg=="><span><b>试新厨房</b>烹饪与食谱</span></a>
+</div>
+</section>
+<nav id=index><h2>19 个系统 · 52 个试玩检查点</h2><p>初次生存按 01、02、04–09 玩到升代。组队请先看 03，探索图纸看 12。每节末尾可以勾选。</p><p id=save style="font-size:14px;color:#57716a;margin-bottom:14px">请用浏览器打开。进度只保存在本机当前浏览器，和游戏存档相互独立。</p><div>
 <a href="#s1"><i>01</i>安装与开局</a>
 <a href="#s2"><i>02</i>研发台与终端</a>
 <a href="#s3"><i>03</i>组队与研发模块</a>
@@ -36,25 +77,44 @@ nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-rad
 <details><summary>创造模式快速取物 · 四个专属标签</summary><p>创造模式按 E，点物品栏上方的「&gt;」翻到下一页。单装本模组时，四个工艺纪元标签在第 2 页。装有其他模组时页码可能变化，也可用原版搜索找物品。</p><ul><li><strong>工坊机械（研发台）</strong>　装配台、锻造台、手册、终端、图纸、研发模块、回澜轮、仓储、扳手、加工机、动力设备和蒸汽核心</li><li><strong>材料零件（传动齿轮）</strong>　木轴、铁件、齿轮、精密件、轴承、铜管、调节件、陶模和耐火砖</li><li><strong>装备远征（攀登钩索）</strong>　旅行背包、旗帜、信号火把、钩索、武器、防具和职业装备</li><li><strong>农业生活（矿工炖肉）</strong>　铁锅、烤炉、食谱、烤饼、丰收台、农夫手套、分享餐桌、面粉、陶锅、食物、饮品和赤陶瓦</li></ul><p>「工坊机械」里相邻的两台试验锅炉分别为未试压和已试压，悬停可看状态。测门楼时可直接拿已试压的锅炉。拿取物品不会替你完成团队的研究和试压目标。</p></details>
 <p class=step><b>3</b>首次进世界会收到《工匠手册》。右键翻阅，点击「追踪本章」，按一次 Esc 或点右上角 × 关书。保持手册选中也能正常移动，屏幕左上显示当前目标。遗失可用纸和木板补做，或输入 /ce guide。游戏内有 10 章、34 项团队目标，网页勾选仅作个人记录。</p>
 <p class=step><b>4</b>主线顺序为 02 研发 → 04 手摇 → 05 自然动力 → 06 冶金 → 07 试压 → 08 点火 → 09 河谷。准备体验越级图纸，请在研究机械加工前先看 12。想测试投送，出发前先做 10 的两个方块。</p>
-<p class=step><b>5</b>双人建议先做 03。队长留在工坊推进主线，队友趁研发倒计时去做 11–13 的测绘、村庄和副本。回来一起体验 14–18 的生活与装备，最后试 19 的特殊维度。按需查附录里的页码和用料。</p>
+<p class=step><b>5</b>双人建议先做 03。队长留在工坊推进主线，队友趁研发倒计时去做 11–13 的测绘、村庄和副本。回来一起体验 14–18 的生活与装备，最后试 19 的特殊维度。按需查附录里的设备和用料。</p>
 <p class=step><b>6</b>水车主线备料参考。原木 34、木板 6、圆石 11、石砖 9、工作台 2、铁锭 27、铜锭 24、粗铁 1、粗铜 5、黏土球 16、红砖 10、普通沙子 6、煤炭 6、熔炉 1、水桶 2、纸 1。已包含一台终端，按已制好的原版物品算。另备食物、采集工具、水沟围挡、脚手架和备用燃料，第二台终端及支线另计。</p>
 <h3>试玩检查</h3>
 <label><input type=checkbox id=c1-0>进入新世界，能搜到研发台和便携研发终端</label>
 </article>
-<article id="s2"><small>02 / 主线</small><h2>研发台与终端</h2><p class=lead>第一件东西用原版工作台合成。后续研究和制造分开付费，不用摆九宫格。</p>
-<p class=step><b>1</b>在工作台里无序放入 1 个工作台、1 个铁锭和 2 块任意木板，取出研发台。放在主世界平地，背面预留宽 5 格、高 5 格的门楼空间。</p>
+<article id="gears"><small>开局路线 / 单人或合作</small><h2>做出前三枚齿轮</h2><p class="lead">工作台 ×2、木板 ×2、原木 ×12、圆石 ×6、铁锭 ×9、铜锭 ×2。两张工作台都会消耗，直接用背包的 2×2 合成栏即可。要做便携终端，再备 1 原木、1 铜锭和 1 纸。</p>
+<p class=step><b>1</b><strong>搭两张台</strong>　工作台、铁锭、两块木板合成研发台。另一张工作台加两根原木合成手工装配台。两种配方都不用摆固定位置。</p>
+<p class=step><b>2</b><strong>开启锻造</strong>　研发台交 2 原木、4 圆石研究基础工艺。完成后，在手工装配台用 3 铁锭和 2 圆石做工匠锻造台。</p>
+<p class=step><b>3</b><strong>各做两批</strong>　研究木材加工（3 原木、1 铁锭）和基础冶金（2 铁锭、2 铜锭）。装配台用 2 原木做 8 木轴，锻造台用 2 铁锭做 8 铁件。每批产 4 个，分别点两次单批制作。</p>
+<p class=step><b>4</b><strong>装好加工机</strong>　回研发台交 1 木轴、2 铁件研究机械传动。在手工装配台用 3 原木、2 木轴、3 铁件制作手摇加工机。此时剩 5 木轴、3 铁件。</p>
+<p class=step><b>5</b><strong>摇出齿轮</strong>　右键机身侧面，左槽放 3 木轴、中槽放 3 铁件。关窗，主手空着对准正面摇柄按住右键。约 4 秒一枚，从侧面右槽收取。先别做漏斗，留 1 枚研究动力，2 枚造水车或风车。</p>
+<p class="jump"><a href="#s4">加工机槽位与配方</a>　<a href="#s5">接水车或风车 →</a></p></article>
+<article id="stations"><small>0.20.0-dev / 工坊速查</small><h2>这件东西去哪里做？</h2>
+<p class="lead">旧档先备份，再换新版 JAR。已学基础工艺的队伍可直接补装配台和锻造台。查配方时，点设备名追踪用料，再点一次取消。</p>
+<div class="stations"><a href="#lookup" data-site="研发台"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAW0lEQVR42mNggAIDZbX/pGAGZAAS+Lbdh2i8NkUL1RCYAboJkURh2hsw/fhaDDzwLkB2Bf1dQL9YUHB2IArTxgCQoKaJNQr+f78VjNHFcRpAsQtIwVhzJDnZGQBwHLQZrUqRpgAAAABJRU5ErkJggg=="><b>研发台</b><span>工作台 + 1 铁锭 + 2 木板</span><p>研究科技、查询去向和追踪用料。可直接制作便携终端与两种研发模块。</p><em>查看可做的物品 →</em></a>
+<a href="#lookup" data-site="手工装配台"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR42mNgIBEYKKv9B2EGcgBI49s9Ff+frE4n3RCQhlPX9v6fvGTu//MTA/+vL3Mg3hCYzSDNKUVV/50DQ/9PTLEgzgBkZ4NsBmnWNLEmTzPI2WTbPKqZjERCss1kJRKYAWQlEnRDSHI2NbMpAOmS0GptfF+vAAAAAElFTkSuQmCC"><b>手工装配台</b><span>工作台 + 2 原木</span><p>做木轴、坯件、机械、仓储和旅行背包。基础工艺学完后，先在这里造锻造台。</p><em>查看可做的物品 →</em></a>
+<a href="#lookup" data-site="工匠锻造台"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVR42mNgGDTAQFntPykYQ/Opa3tJwiiGgDiTl8z9/227D5jGh2FqMAxwDgwlCWN1AQzj8je6GrwGYAtk+hpAsheGeDRSnJQHFAAAwZpetG8tSN4AAAAASUVORK5CYII="><b>工匠锻造台</b><span>装配台 · 3 铁锭 + 2 圆石</span><p>打铁件、铸铜管，制作轴承、铁锅、工具和装备。</p><em>查看可做的物品 →</em></a>
+<a href="#lookup" data-site="手摇加工机"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmElEQVR42mNgwAIMlNX+/7/fioJBYgz4AEgBMsZmADImaCMhjGII1Q1A9wY2b8ENgEl+2+4DxjD+5CVzUTBM/FaHHhjDwwKmEdkAZA0wnFJUhWIADGMYAMIwA5C9CDIAXTNtDCDZCzAFa1O0wBjGdw4MRcG41MGdCJNAlsTFh4mhpANkSWIwdQ3AlpmwacCZmbDlTII2QgEAkkjpGO0rY9wAAAAASUVORK5CYII="><b>手摇加工机</b><span>装配台 · 3 原木 + 2 木轴 + 3 铁件</span><p>齿轮、磨粉、磨矿、切瓦都能手摇。精密件必须用风车或水车直驱。</p><em>查看可做的物品 →</em></a>
+<a href="#lookup" data-site="篝火铁锅"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAlklEQVR42mNgoAX4/3bbf3x8sjUTbRA2hURpNlDW/E8Mxqn5ea////8HU8H4RLIdGM/0tEQRB/ExDIGZDJIkBmO4BMQB2QZzBTpGdg3MIgwDYIaAnImsCVkzsu1YvQFSiG4rugEJJhbYAxJmQP2WSf/NitOwYnFXZ8IGINuGjkGacRqAbAhZmpENgSlGxwQ1E0qRNMm5ABsrElZ6LcAiAAAAAElFTkSuQmCC"><b>篝火铁锅</b><span>锻造台 · 3 铁锭 + 1 铁件</span><p>架在点燃的营火上，做矿工炖肉、蜂蜜茶和浆果饮。炖肉另需陶锅盛装。</p><em>查看可做的物品 →</em></a>
+<a href="#lookup" data-site="陶制烤炉"><img alt="" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAf0lEQVR42mNgGJQg1EznPzZMtMb/h73+/3+/FhUDxfAahKIRRKNjoPj1OmW4Qdg1QzFM4ZwAVQyDsBoCNgBqM0wBOoYZBpIHYUwDsCjG5iWQZpA8XgOwYZjNOA0ACaI7H1kTsmYMA5ANgRmESyNWzejpAFkxukaSEhTJKXFoAgB/sDfj8e7EswAAAABJRU5ErkJggg=="><b>陶制烤炉</b><span>装配台 · 4 红砖 + 2 圆石</span><p>烧耐火砖、烤面包、干粮和蜂蜜烤饼，每批消耗 1 煤炭或木炭。</p><em>查看可做的物品 →</em></a>
+</div>
+<p><strong>便携终端</strong>　<a href="#lookup" data-site="便携终端">查看 50 条随身配方</a>，也可以<a href="#s16">查维修方式</a>。陶模坯、陶锅坯仍要用原版熔炉烧制。</p>
+<p><strong>什么时候能关窗？</strong>　装配、锻造、炖煮和烘烤要等进度走完。关窗或取消不会扣料。研究和自动加工能在关窗后继续，手摇则要关窗后操作正面的摇柄。</p>
+</article>
+<article id="s2"><small>02 / 主线</small><h2>研发台与终端</h2><p class=lead>新档先备两张工作台，分别合成研发台和手工装配台。旧档已完成基础工艺的队伍可直接从第 4 步补设备。</p>
+<p class=step><b>1</b>在背包合成栏里无序放入 1 个工作台、1 个铁锭和 2 块任意木板，取出研发台。放在主世界平地，背面预留宽 5 格、高 5 格的门楼空间。</p>
 <p class=step><b>2</b>打开研发台，切到「科技树」，交 2 原木和 4 圆石研究基础工艺，等 30 秒。研究和制造自动读取普通背包与快捷栏，请先从扩展行囊取出材料。拖动平移，滚轮缩放，金线指向前置、绿线指向后续。关窗后再打开会记得上次的页面，点击已解锁产物跳转到配方页。</p>
 <p class=step><b>3</b>切到「配方」，用 1 原木、1 铜锭、1 纸做便携终端。右键空气看研发进度。终端能录图纸、修工具、开地图和行囊。常规研究、取遗物和点火在研发台完成，机械在手工装配台制作。</p>
 <p class=step><b>4</b>用 1 个工作台加 2 原木无序合成手工装配台。完成基础工艺后，在装配台用 3 铁锭和 2 圆石做工匠锻造台。研究木材加工后，在装配台加工木轴。学基础冶金后，在锻造台打铁件。有了两种零件再研究机械传动。前两个顺序不限。做 6 批木轴和 10 批铁件可覆盖下文水车路线，每批各产 4 件。研究使用世界运行时间，睡觉不跳秒，单人暂停或关服会暂停。</p>
-<p class=step><b>5</b>研发台「配方」页分全部、材料、工业、模组装备、原版工具、餐饮、建筑。先显示能做的，再显示缺料的。找不到未学配方时请回科技树看产物。搜索名称或用料，右键切换收藏，点星标只看收藏。勾选可做可隐藏缺料项目。</p>
+<p class=step><b>5</b>研发台「配方」页分全部、材料、工业、模组装备、原版工具、餐饮、建筑。先显示背包材料足够的配方，再显示缺料的配方。材料备齐后仍要到指定设备制作。找不到未学配方时请回科技树看产物。搜索名称或用料，右键切换收藏，点星标只看收藏。勾选可做可隐藏缺料项目。</p>
 <p class=step><b>6</b>在工匠锻造台或便携终端的原版工具里先做石镐，基础用料是 3 圆石类和 2 木棍。研究木材加工后，可再用 4 木轴、8 圆石、2 铁锭研究工具优化。完成后石镐只需各 1。点「制作」做一份，Shift + 点击最多做一组，材料不足则按可做数量生产。不能堆叠的工具一次只做一件。</p>
 <h3>新工作站怎么用</h3><p>研发台「配方」显示已学项目。点设备名在屏幕右上追踪材料，再点一次取消。终端、研发模块仍在研发台制作。四种新设备直接读普通背包，装配 2 秒、锻造 1.5 秒、铁锅 4 秒、烤炉 3 秒。批量会稍久，窗口要保持打开，关窗或取消都不扣料。背包里放扳手可以点加速。手摇加工机仍能在关窗后独立运行。</p>
 <h3>试玩检查</h3>
-<label><input type=checkbox id=c2-new0>追踪木轴材料，造好后取消追踪</label>
-<label><input type=checkbox id=c2-new1>锻造时取消一单，检查材料未扣，再试扳手加速</label>
 <label><input type=checkbox id=c2-0>做出研发台，完成基础工艺并拿到终端</label>
 <label><input type=checkbox id=c2-1>在终端看倒计时，分别在装配台和锻造台做出木轴与铁件</label>
+<label><input type=checkbox id=c2-new0>追踪木轴材料，造好后取消追踪</label>
 <label><input type=checkbox id=c2-2>按材料搜索并收藏配方，核对可做、缺料和未解锁三种状态</label>
+<label><input type=checkbox id=c2-new1>锻造时取消一单，检查材料未扣，再试扳手加速</label>
 <label><input type=checkbox id=c2-3>研究工具优化，对比前后石镐用料，并试一次批量制造</label>
 </article>
 <article id="s3"><small>03 / 协作</small><h2>组队与研发模块</h2><p class=lead>组队会切换到队长的档案。个人行囊独立，离队前把要带走的私人物品放好。</p>
@@ -73,26 +133,26 @@ nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-rad
 <p class=step><b>1</b>学完机械传动，在手工装配台用 3 原木、2 木轴、3 铁件做手摇加工机。把它放在自己工坊内，正面留出站位。右键侧面，左槽放 3 木轴，中槽放 3 铁件。关掉窗口，空手对准正面摇柄按住右键。约 4 秒完成一件，再从侧面右槽取走。先做满 3 枚。</p>
 <div class="scroll"><table class=""><thead><tr><th>左槽</th><th>中槽</th><th>每次产物</th><th>驱动</th></tr></thead><tbody><tr><td>木轴</td><td>铁件</td><td>传动齿轮 ×1</td><td>手摇或直驱</td></tr><tr><td>粗铁</td><td>空</td><td>铁粒 ×10</td><td>手摇或直驱</td></tr><tr><td>粗铜</td><td>空</td><td>铜精砂 ×2</td><td>手摇或直驱</td></tr><tr><td>小麦</td><td>空</td><td>面粉 ×1</td><td>手摇或直驱</td></tr><tr><td>陶瓦</td><td>空</td><td>赤陶瓦 ×2</td><td>手摇或直驱，放置者已学陶瓷工艺</td></tr><tr><td>精密坯件</td><td>铁件</td><td>精密件 ×1</td><td>仅直驱</td></tr></tbody></table></div>
 <p class=step><b>2</b>下方放漏斗接箱子。换原料之前取走上批成品。测试时暂时断开动力，重新接上检查进度能否继续。拆机返还机内实物，未完成进度清零。漏斗也能进料。</p>
-<p class=step><b>3</b>加工机侧面点书形按钮，检查六条配方。装入回澜轮可以提速，退出菜单后空手按住正面摇柄启动。</p>
+<p class=step><b>3</b>加工机侧面点书形按钮，检查六条配方。陶瓦只放左槽，由放置者所在队伍研究陶瓷工艺后才能切成赤陶瓦。装入回澜轮可以提速，退出菜单后空手按住正面摇柄启动。</p>
 <h3>试玩检查</h3>
 <label><input type=checkbox id=c4-0>手摇 3 枚齿轮，亲眼看到成品入槽</label>
 <label><input type=checkbox id=c4-1>磨 1 个粗铁，检查漏斗下方箱子收到 10 铁粒</label>
 </article>
 <article id="s5"><small>05 / 主线</small><h2>水车、风车与精密加工</h2><p class=lead>选一种自然动力就可以升代。全体验建议两种分别接上加工机试一次。</p>
-<p class=step><b>1</b>水车路线。用 1 齿轮等材料研究水力驱动，再花 4 原木、2 木轴和余下 2 齿轮制作直驱水车。挖长 3 格、深 1 格的水沟，在一端倒水，把水车放到中间那格流动水的正上方。与加工机同高、侧面紧贴，右键水车看驱动目标。正下方是静水不会工作。</p>
-<p class=step><b>2</b>风车路线。研究风力驱动，花 4 羊毛、2 木轴、2 齿轮造风车。风帆面向放置者。正前方同高宽 3、深 2 格全留空气，加工机紧贴侧面或背面。放一块方块遮挡再取走，观察停机和恢复。</p>
-<p class=step><b>3</b>测试时每次只接一种动力，保持区块加载。两车叠加不提速。水车按北、东、南、西顺序只带第一台相邻加工机。再生产 7 枚齿轮，2 枚用于机械加工研究，5 枚加 5 铜锭做成 5 个精密坯件。</p>
-<p class=step><b>4</b>左放精密坯件、中放铁件，让自然动力加工出 5 个精密件。必须至少有一件由本队机器实际加工。仅捡到精密件不算，机器归属按放置者当前队伍计算。研发台「门楼」能检查生产记录。</p>
+<p class=step><b>1</b>水车路线。在研发台交 4 原木、2 铁件和 1 齿轮研究水力驱动，再去手工装配台花 4 原木、2 木轴和余下 2 齿轮制作直驱水车。挖长 3 格、深 1 格的水沟，在一端倒水，把水车放到中间那格流动水的正上方。与加工机同高、侧面紧贴，右键水车看驱动目标。正下方是静水不会工作。</p>
+<p class=step><b>2</b>风车路线。在研发台交 4 原木、2 羊毛和 1 齿轮研究风力驱动，再去手工装配台花 4 羊毛、2 木轴、2 齿轮造风车。风帆面向放置者。正前方同高宽 3、深 2 格全留空气，加工机紧贴侧面或背面。放一块方块遮挡再取走，观察停机和恢复。</p>
+<p class=step><b>3</b>测试时每次只接一种动力，保持区块加载。两车叠加不提速。水车按北、东、南、西顺序只带第一台相邻加工机。再生产 7 枚齿轮，先交 2 枚齿轮和 2 铁件研究机械加工。剩余 5 枚齿轮配 5 铜锭，在手工装配台做 5 个精密坯件。</p>
+<p class=step><b>4</b>左放精密坯件、中放铁件，让自然动力加工出 5 个精密件。必须至少有一件由本队机器实际加工。仅捡到精密件不算，机器归属按放置者当前队伍计算。研发台「时代晋升」能检查生产记录。</p>
 <p class=step><b>5</b>空手右键水车和风车。观察障碍、供水、目标坐标与进度。点书形按钮可查看使用说明并翻阅对应手册。</p>
 <h3>试玩检查</h3>
 <label><input type=checkbox id=c5-0>流水驱动成功，断水后恢复</label>
 <label><input type=checkbox id=c5-1>风帆受阻停机，移除遮挡恢复</label>
-<label><input type=checkbox id=c5-2>自产 5 个精密件，门楼页显示已产出</label>
+<label><input type=checkbox id=c5-2>自产 5 个精密件，时代晋升页显示已产出</label>
 </article>
 <article id="s6"><small>06 / 主线</small><h2>陶瓷、铸造与冶金</h2><p class=lead>铜精砂先留 6 份做轴承。把它全部提成铜锭会多跑一趟矿洞。</p>
-<p class=step><b>1</b>烧陶模，铸铜管。 陶瓷工艺和基础冶金都要学。4 黏土球和 1 普通沙子制成 2 陶模坯，放熔炉各烧 10 秒。研究金属铸造后，在工匠锻造台用 1 陶模与 2 铜锭制成 2 铜管。学陶瓷工艺后，在装配台用 4 红砖和 2 圆石造陶制烤炉，再用 2 红砖、1 沙子和 1 煤炭或木炭烧出 2 耐火砖。</p>
-<p class=step><b>2</b>磨铜，做轴承。 加工机左槽单放粗铜，每份磨出 2 铜精砂。研究矿物加工后，4 精砂和 1 木炭可提取 3 铜锭。保留一些精砂，研究高级冶金后，2 精砂和 2 铁件可做 2 轴承。</p>
-<p class=step><b>3</b>学完机械加工和高级冶金，再研究精密结构。可用 1 轴承、2 木轴和 2 铁件做 1 活塞，原版活塞同样可用。</p>
+<p class=step><b>1</b>烧陶模，铸铜管。 陶瓷工艺和基础冶金都要学。在手工装配台用 4 黏土球和 1 普通沙子制成 2 陶模坯，放熔炉各烧 10 秒。研究金属铸造后，在工匠锻造台用 1 陶模与 2 铜锭制成 2 铜管。学陶瓷工艺后，在装配台用 4 红砖和 2 圆石造陶制烤炉，再用 2 红砖、1 沙子和 1 煤炭或木炭烧出 2 耐火砖。</p>
+<p class=step><b>2</b>磨铜，做轴承。 加工机左槽单放粗铜，每份磨出 2 铜精砂。研究矿物加工后，在工匠锻造台用 4 精砂和 1 木炭提取 3 铜锭。保留一些精砂，研究高级冶金后，在工匠锻造台用 2 精砂和 2 铁件做 2 轴承。</p>
+<p class=step><b>3</b>学完机械加工和高级冶金，再研究精密结构。在手工装配台用 1 轴承、2 木轴和 2 铁件做 1 活塞，原版活塞同样可用。</p>
 <p class=step><b>4</b>水车路线的总制量含研究消耗。烧 6 个陶模，研究金属铸造用 1 个，造 8 根铜管用 4 个，余 1 个。另做 6 耐火砖。研磨 3 粗铜得到 6 精砂，另留 2 粗铜与 1 粗铁交矿物加工研究。先完成高级冶金，做 6 轴承，交精密结构研究后做 4 活塞。</p>
 <p class=step><b>5</b>想试矿物增产，额外磨 2 粗铜。精矿提铜用的是木炭，陶瓷工艺研究用的是煤炭。</p>
 <h3>试玩检查</h3>
@@ -100,9 +160,9 @@ nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-rad
 <label><input type=checkbox id=c6-1>做 4 个活塞，额外试一次精矿提铜</label>
 </article>
 <article id="s7"><small>07 / 主线</small><h2>蒸汽锅炉与试压</h2><p class=lead>准备普通熔炉、水源、燃料和可持续烧炼的物品。先围住水源，避免冲掉附近的火把。</p>
-<p class=step><b>1</b>用 2 铜管、1 活塞研究蒸汽原理。再花 2 耐火砖、2 铜管和 1 活塞做试验锅炉。</p>
+<p class=step><b>1</b>用 2 铜管、1 活塞研究蒸汽原理。再去手工装配台花 2 耐火砖、2 铜管和 1 活塞做试验锅炉。</p>
 <p class=step><b>2</b>下方紧贴正在烧炼的原版普通熔炉，侧面同高贴水源，建议用石块围住水。主手拿铜管右键锅炉放入 1 根，稳定供热供水 10 秒后亮灯，右键取回 1 根耐压铜管。断火、断水和卸载会暂停。拆机掉落在制铜管或合格成品。团队需要亲自从锅炉取件才算试验通过，直接拾取掉落物不会授予记录。</p>
-<p class=step><b>3</b>点火。 完成两次试压，分别给百工之门研究和核心制造各留一根耐压铜管。用 1 耐火砖、1 轴承和 1 活塞制作蒸汽调节件。用扳手潜行右键两次拆下锅炉，确认提示为「已试压」再装到门顶。未试压的锅炉不能替代它。门楼结构见下文。</p>
+<p class=step><b>3</b>准备门顶锅炉。完成两次试压，分别给百工之门研究和核心制造各留一根耐压铜管。在手工装配台用 1 耐火砖、1 轴承和 1 活塞制作蒸汽调节件。用扳手潜行右键两次拆下锅炉，确认提示为「已试压」再装到门顶。未试压的锅炉不能替代它。门楼结构见下文。</p>
 <p class=step><b>4</b>做两轮时留出 2 根普通铜管，试压管不要提前挪作他用。若锅炉不亮，先查看炉火、水源是否仍在，以及试验是否已经装管。</p>
 <p class=step><b>5</b>空手右键打开试压面板，左槽放入铜管，检查炉火与水源。点击开始试压，完成后取件。已完成时普通右键直接取件，潜行空手右键仍可看面板。关窗退回尚未投入的管材。</p>
 <h3>试玩检查</h3>
@@ -134,7 +194,7 @@ nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-rad
 <p class=step><b>2</b>单人玩家或队长在主世界放置 1 座材料仓库。队员都能到现场存取 27 格共享物品，离队后恢复个人仓库权限。拆掉仓库会暂停投送，原物封存在团队存档，重新放置后恢复库存，仓库方块本身不携带库存。</p>
 <p class=step><b>3</b>在蒸汽河谷、下界或末地放置投送站。主手持一组原料右键，一次送回自己当前队伍的仓库。任何人可借用同一投送站，去向取决于操作者。无法反向取货。仓库区块无需保持加载。</p>
 <p class=step><b>4</b>接受原木、粗矿、皮革、小麦、面粉、生肉等白名单原料，完整清单见包内 dispatchable.json。拒收熟食、工具、容器、机器、图纸、遗物及带自定义数据的物品。没有反向取货、漏斗接口或跨维度供能。</p>
-<p class=step><b>5</b>先试工具应被拒绝。再发送 23 根胡萝卜，队友去主世界仓库核对数量增量。把仓库填到装不下整组，重试时手里的物品应全部保留。</p>
+<p class=step><b>5</b>先尝试投送工具，确认系统拒收。再发送 23 根胡萝卜，队友去主世界仓库核对数量增量。把仓库填到装不下整组，重试时手里的物品应全部保留。</p>
 <p class=step><b>6</b>空手右键投送站，将原料放入左槽，确认整组投送。仓库显示 27 格和剩余空间。放不下时保留整组，关窗取回余料。</p>
 <h3>试玩检查</h3>
 <label><input type=checkbox id=c10-0>跨维度收到 23 根胡萝卜，工具拒收、满仓不扣物</label>
@@ -177,37 +237,37 @@ nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-rad
 <label><input type=checkbox id=c13-1>全员确认归返，第二轮补给刷新、遗物不重复</label>
 <label><input type=checkbox id=c13-2>试一次钩索移动和挖墙保护</label>
 </article>
-<article id="s14"><small>14 / 生活</small><h2>农业、陶瓦与万谷梯田</h2><p class=lead>先完成皮革缝制、陶瓷工艺。准备 2 皮革和 1 线做农夫手套，将普通陶瓦放入本队加工机左槽，每块出 2 块赤陶瓦。</p>
+<article id="s14"><small>14 / 生活</small><h2>农业、陶瓦与万谷梯田</h2><p class=lead>先完成皮革缝制、陶瓷工艺。在锻造台或便携终端用 2 皮革和 1 线做农夫手套，将普通陶瓦放入本队加工机左槽，每块出 2 块赤陶瓦。</p>
 <p class=step><b>1</b>手持农夫手套右键一株成熟的小麦、甜菜、胡萝卜或马铃薯。手套从收获中留 1 粒补种，剩余收进物品栏，满包时掉在脚下。单株成功收获扣 1 点耐久，共 192 次。未成熟或本次没有可留种的收成则保留原作物。</p>
-<p class=step><b>2</b>全部 26 项研究和 106 条工坊配方中，万谷梯田为可选农业奇观。学完陶瓷工艺、皮革缝制，在科技树中交 12 小麦、4 赤陶瓦、4 胡萝卜，等待 180 秒。手工装配台用 2 干草捆、1 陶锅和 4 铜锭制作丰收台。</p>
+<p class=step><b>2</b>万谷梯田是可选农业奇观。学完陶瓷工艺、皮革缝制，在科技树中交 12 小麦、4 赤陶瓦、4 胡萝卜，等待 180 秒。手工装配台用 2 干草捆、1 陶锅和 4 铜锭制作丰收台。</p>
 <p class=step><b>3</b>搭一层 3×3 台基。四角放干草捆，四边中点放本模组的赤陶瓦，正中放静止水源。在水源正上方一格放丰收台。空手右键检查，结构有误时会提示坐标。</p>
 <div class="scroll"><table class=""><thead><tr><th>丰收台下方</th><th>左</th><th>中</th><th>右</th></tr></thead><tbody><tr><td>后排</td><td>干草捆</td><td>赤陶瓦</td><td>干草捆</td></tr><tr><td>中排</td><td>赤陶瓦</td><td>静水源</td><td>赤陶瓦</td></tr><tr><td>前排</td><td>干草捆</td><td>赤陶瓦</td><td>干草捆</td></tr></tbody></table></div>
 <p class=step><b>4</b>每 5 秒向周围 16 格内的玩家刷新 7 秒丰收效果。持农夫手套收获成熟小麦、胡萝卜、马铃薯或甜菜，每株补种后多得 1 份作物。同名效果不叠加，拆坏台基后剩余效果自然结束。</p>
-<p class=step><b>5</b>陶锅由 3 黏土球做陶锅坯，再放原版熔炉烧制。研究和搭建合计需 8 赤陶瓦，制造和搭建合计需 6 干草捆。</p>
+<p class=step><b>5</b>陶锅要先在手工装配台用 3 黏土球做陶锅坯，再放原版熔炉烧制。研究和搭建合计需 8 赤陶瓦，制造和搭建合计需 6 干草捆。</p>
 <h3>试玩检查</h3>
 <label><input type=checkbox id=c14-0>成熟作物一键收割并补种</label>
 <label><input type=checkbox id=c14-1>丰收台检查通过，增益下收一株小麦得到 2 份小麦</label>
 </article>
-<article id="s15"><small>15 / 生活</small><h2>磨面、餐饮与分享</h2><p class=lead>先学机械传动。用 1 面粉和 1 胡萝卜研究远行炊事。主餐需要饥饿值未满，饮品可以满饱食度饮用。</p>
+<article id="s15"><small>15 / 生活</small><h2>磨面、餐饮与分享</h2><p class=lead>机械传动后，用 1 面粉和 1 胡萝卜研究远行炊事。只做饮品可先锻造铁锅。做烘焙和炖肉还要研究陶瓷工艺来制作烤炉或陶锅。主餐需要饥饿值未满，饮品可以满饱食度饮用。</p>
+<h3>搭一个厨房</h3><p>学陶瓷工艺，在手工装配台用 4 红砖、2 圆石做陶制烤炉。学远行炊事，在工匠锻造台用 3 铁锭和 1 铁件制篝火铁锅。潜行把铁锅放在营火正上方。炖肉、蜂蜜茶、浆果饮用铁锅，熄火暂停。烤炉每批另收 1 煤炭或木炭，2 面粉可烤 2 面包。分享餐桌在装配台组装。</p>
 <p class=step><b>1</b>右键加工机侧面，把小麦放最左槽。中槽不用放东西，已有铁件也不会扣。手摇或直驱加工，1 小麦出 1 面粉，普通速度约 4 秒。原有漏斗和回澜轮均适用。先取出其他成品再换线。</p>
 <p class=step><b>2</b>研究远行炊事后，在陶制烤炉用 2 面粉、1 胡萝卜和 1 煤炭或木炭做远行干粮。吃下恢复 6 点饥饿值，3 分钟内按地面疾跑距离返还约一半的疾跑消耗。跳跃、游泳等消耗不变。</p>
-<p class=step><b>3</b>研究陶瓷工艺后，用 3 黏土球制造陶锅坯，用原版熔炉烧 10 秒得到陶锅。在篝火铁锅用 1 陶锅、1 面粉和 1 牛排做矿工炖肉，还需掌握远行炊事。吃完返还陶锅，恢复 10 点饥饿值，3 分钟内挖掘适合用镐的方块加速 25%。两种主餐效果互相替换。陶瓷工艺还可将 2 块原版普通陶瓦制成 4 块赤陶瓦，用于屋顶和墙面。</p>
+<p class=step><b>3</b>研究陶瓷工艺后，在装配台用 3 黏土球制造陶锅坯，用原版熔炉烧 10 秒得到陶锅。在篝火铁锅用 1 陶锅、1 面粉和 1 牛排做矿工炖肉，还需掌握远行炊事。吃完返还陶锅，恢复 10 点饥饿值，3 分钟内挖掘适合用镐的方块加速 25%。两种主餐效果互相替换。陶瓷工艺还可将 2 块原版普通陶瓦制成 4 块赤陶瓦，用于屋顶和墙面。</p>
 <p class=step><b>4</b>主餐与饮品各保留一种效果。先吃干粮再喝蜂蜜茶，接着喝浆果饮，观察只有饮品效果被替换。饮品会返还玻璃瓶。</p>
 <p class=step><b>5</b>1 蜂蜜瓶加 1 蒲公英制成蜂蜜茶。30 秒内每 5 秒恢复半颗心。</p>
 <p class=step><b>6</b>1 玻璃瓶加 3 甜浆果和 1 糖制成浆果饮。游泳速度提高 25%，持续 60 秒。</p>
-<p class=step><b>7</b>2 原木和 2 木轴制成餐桌。手持干粮、炖肉、蜂蜜茶或浆果饮，右键摆一份，最多四份同类餐点。主手空着右键拿走一份，拆桌返还剩余餐点。不接收改名或带额外数据的物品。</p>
-<h3>搭一个厨房</h3><p>先学陶瓷工艺，在手工装配台用 4 红砖、2 圆石做陶制烤炉。再学远行炊事，用 3 铁锭和 1 铁件在工匠锻造台制篝火铁锅。潜行把铁锅放在营火正上方。炖肉、蜂蜜茶、浆果饮用铁锅，熄火暂停。烤炉每批另收 1 煤炭或木炭，2 面粉可烤 2 面包。分享餐桌在装配台组装。</p>
-<h3>学一道村庄食谱</h3><p>新生成的河谷工坊村可用 3 绿宝石向谷场农夫买蜂蜜烤饼食谱。原版村庄新生成的战利品箱也有 25% 概率附带食谱。手持右键学习，团队共享，重复学习保留食谱。每批烤饼消耗 2 面粉、1 蜂蜜瓶、1 煤炭或木炭，返还空瓶，产出 2 份，食用后获得 5 秒生命恢复。旧村民不会自动新增交易。</p>
+<p class=step><b>7</b>在手工装配台用 2 原木和 2 木轴制成餐桌。面包和蜂蜜烤饼不能摆上桌。手持干粮、炖肉、蜂蜜茶或浆果饮，右键摆一份，最多四份同类餐点。主手空着右键拿走一份，拆桌返还剩余餐点。不接收改名或带额外数据的物品。</p>
+<h3>学一道村庄食谱</h3><p>主世界新生成的工坊村可用 3 绿宝石向谷场农夫买蜂蜜烤饼食谱。首次生成战利品的原版村庄箱子也有 25% 概率附带食谱。手持食谱右键学习，全队共享。重复学习保留食谱。可以先学食谱，远行炊事完成后再到烤炉制作。每批烤饼消耗 2 面粉、1 蜂蜜瓶、1 煤炭或木炭，返还空瓶，产出 2 份，食用后获得 5 秒生命恢复。旧村民不会自动新增交易。</p>
 <h3>试玩检查</h3>
-<label><input type=checkbox id=c15-new4>学习蜂蜜烤饼，烤一批并核对空瓶返还</label>
-<label><input type=checkbox id=c15-new2>试着熄灭锅下营火，确认暂停且未扣料</label>
 <label><input type=checkbox id=c15-new3>用木炭烤 2 个面包</label>
+<label><input type=checkbox id=c15-new2>让队友熄灭营火再点燃，检查暂停和恢复。单人可测试无火时不能开锅</label>
 <label><input type=checkbox id=c15-0>吃干粮去跑步，换炖肉去挖矿，检查陶锅返还</label>
 <label><input type=checkbox id=c15-1>两种饮品轮换后主餐效果仍在</label>
+<label><input type=checkbox id=c15-new4>学习蜂蜜烤饼，烤一批并核对空瓶返还</label>
 <label><input type=checkbox id=c15-2>摆满餐桌，与队友逐份取餐</label>
 </article>
 <article id="s16"><small>16 / 装备</small><h2>随身工坊、修理与兵器</h2><p class=lead>带损耗过的工具和修材。终端不支持远程造机械方块。</p>
-<p class=step><b>1</b>在终端点「随身制作」，选择允许随身制造的工具和武器，核对用料与批量。防具、机械、模块和遗物无法随身制造。</p>
+<p class=step><b>1</b>在终端点「随身制作」，可制作 46 种原版工具，以及已解锁的工坊扳手、猎刃、破甲战锤和农夫手套。防具、机械、模块和遗物无法随身制造。</p>
 <p class=step><b>2</b>打开终端的「装备维修」，将受损装备放入维修槽。核对当前耐久、满耐久和费用后点「确认维修」。保留命名和附魔，缺料或满耐久不扣料。</p>
 <p class=step><b>3</b>机械传动后可用 2 铁锭、1 铁件制造扳手。主手持扳手右键研发台、加工机、水车或风车，每次顺时针转 90°，消耗 1 耐久。改变台面朝向会影响门楼投影方向。</p>
 <p class=step><b>4</b>兵器锻造需要木材加工和基础冶金。猎刃从目标背面约 120° 扇区命中时伤害翻倍，正面伤害低。破甲战锤攻速慢，直接攻击只承受一半的护甲减伤，不会永久削减敌人护甲。</p>
@@ -216,7 +276,7 @@ nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-rad
 <label><input type=checkbox id=c16-1>扳手转机器，检查材料和进度保留</label>
 <label><input type=checkbox id=c16-2>对比猎刃正面与背击、战锤对重甲目标的表现</label>
 </article>
-<article id="s17"><small>17 / 装备</small><h2>四套防具与职业装备</h2><p class=lead>学完皮革缝制与基础冶金，再研究护具制作。同套胸甲和靴子要一起穿，混穿无套装效果。头、腿和副手可另配职业装备。</p>
+<article id="s17"><small>17 / 装备</small><h2>四套防具与职业装备</h2><p class=lead>学完皮革缝制与基础冶金，再研究护具制作。战斗防具在工匠锻造台制造。同套胸甲和靴子要一起穿，混穿无套装效果。头、腿和副手可另配职业装备。</p>
 <div class="scroll"><table class=""><thead><tr><th>套装</th><th>用途</th></tr></thead><tbody><tr><td>猎人</td><td>吸引 8 格内最多 3 只成年牛、羊、猪或鸡。潜行暂停吸引。遭 5 格内怪物攻击时，可看见怪物且相距不超过 4 格的附近牲畜合力反击，每只贡献 2 点基础伤害，冷却 3 秒。不会反击玩家。</td></tr><tr><td>游侠</td><td>弓弩箭矢命中时伤害提高 25%，不含三叉戟。</td></tr><tr><td>骑士</td><td>击退力度减半，持盾格挡时免击退。</td></tr><tr><td>轻装</td><td>移动速度提高 12%，计算摔伤时减少 4 格距离。</td></tr></tbody></table></div>
 <p class=step><b>1</b>机械传动后可做矿工灯帽。戴在头部，暗处获得自动刷新的 12 秒夜视，走到亮处或摘下后自然消退。</p>
 <p class=step><b>2</b>皮革缝制后可做建筑腰带与工匠手套。腰带穿在腿部，方块交互距离增加 2 格。手套拿在副手，主手空着转动加工机，一次储存 4 秒动力。精密件仍需自然动力。</p>
@@ -234,16 +294,154 @@ nav,article{background:#fffef8;margin:20px 0;border:1px solid #d6ddd2;border-rad
 </article>
 <article id="s19"><small>19 / 支线</small><h2>下界与末地</h2><p class=lead>保留原版进出方式。两条支线都不挡主线。先在安全地点做对照，回程锚无法跨维度救援。</p>
 <p class=step><b>1</b>金属铸造后，在下界收集 4 玄武岩和 2 下界石英，加 1 耐火砖研究玄武岩隔热。</p>
-<p class=step><b>2</b>下界支线保留原版传送门。研究「玄武岩隔热」后用 2 耐火砖、4 玄武岩和 2 皮革制作隔热护板，拿在副手，火焰类伤害减半，每次触发损失 1 耐久，最多 192 次。</p>
+<p class=step><b>2</b>下界支线保留原版传送门。研究「玄武岩隔热」后在工匠锻造台用 2 耐火砖、4 玄武岩和 2 皮革制作隔热护板，拿在副手，火焰类伤害减半，每次触发损失 1 耐久，最多 192 次。</p>
 <p class=step><b>3</b>野外测绘后，准备 4 末地石和 1 末影珍珠研究空间定位。</p>
-<p class=step><b>4</b>末地支线保留原版要塞入口。研究「空间定位」后用 2 爆裂紫颂果、1 末影珍珠和 4 铜锭制作回程锚。站在安全地面潜行右键记录位置，普通右键返回，冷却 10 秒，最多 32 次。只回同一维度已经加载的区块，禁止在旧泵站内设点。回程锚不代替河谷终端，也不强制加载基地。</p>
+<p class=step><b>4</b>末地支线保留原版要塞入口。研究「空间定位」后在手工装配台用 2 爆裂紫颂果、1 末影珍珠和 4 铜锭制作回程锚。站在安全地面潜行右键记录位置，普通右键返回，冷却 10 秒，最多 32 次。只回同一维度已经加载的区块，禁止在旧泵站内设点。回程锚不代替河谷终端，也不强制加载基地。</p>
 <p class=step><b>5</b>对照试验。设锚后在同一已加载区域走开十几格再返回。再在锚点头顶放实心方块，检查不安全落点是否被拒绝。不要在虚空、岩浆边或高处测试。</p>
 <h3>试玩检查</h3>
 <label><input type=checkbox id=c19-0>副手隔热护板生效并损耗耐久</label>
 <label><input type=checkbox id=c19-1>回程锚能安全返回，堵塞时拒绝且不扣耐久</label>
 </article>
-<article id=lookup><small>附录 / 研发台</small><h2>研究与制造速查</h2><p>输入设备、名称或材料筛选下方三表，手机上可左右滑动表格。</p><input type=search id=q placeholder="例如：精密件、铜管、猎人、皮革" aria-label="筛选配方"><h3>研究 · 原速耗时</h3><div class="scroll"><table class="lookup"><thead><tr><th>编号</th><th>研究</th><th>需要先完成</th><th>投入</th><th>原速</th></tr></thead><tbody><tr><td>0</td><td>基础工艺</td><td>初始</td><td>原木×2、圆石×4</td><td>30 秒</td></tr><tr><td>1</td><td>木材加工</td><td>基础工艺</td><td>原木×3、铁锭×1</td><td>60 秒</td></tr><tr><td>2</td><td>基础冶金</td><td>基础工艺</td><td>铁锭×2、铜锭×2</td><td>120 秒</td></tr><tr><td>3</td><td>机械传动</td><td>木材加工＋基础冶金</td><td>木轴×1、铁件×2</td><td>120 秒</td></tr><tr><td>9</td><td>陶瓷工艺</td><td>基础工艺</td><td>黏土球×4、煤炭×1</td><td>60 秒</td></tr><tr><td>4</td><td>水力驱动</td><td>机械传动</td><td>原木×4、铁件×2、齿轮×1</td><td>180 秒</td></tr><tr><td>5</td><td>风力驱动</td><td>机械传动</td><td>原木×4、羊毛×2、齿轮×1</td><td>180 秒</td></tr><tr><td>6</td><td>机械加工</td><td>水力或风力</td><td>齿轮×2、铁件×2</td><td>300 秒</td></tr><tr><td>13</td><td>金属铸造</td><td>陶瓷工艺＋基础冶金</td><td>陶模×1、铁锭×2</td><td>180 秒</td></tr><tr><td>14</td><td>矿物加工</td><td>基础冶金</td><td>粗铁×1、粗铜×2</td><td>180 秒</td></tr><tr><td>15</td><td>高级冶金</td><td>金属铸造＋矿物加工</td><td>耐火砖×2、铁锭×2、铜管×1</td><td>300 秒</td></tr><tr><td>16</td><td>精密结构</td><td>机械加工可用＋高级冶金＋自产精密件</td><td>精密件×1、轴承×1</td><td>300 秒</td></tr><tr><td>17</td><td>蒸汽原理</td><td>精密结构</td><td>铜管×2、活塞×1</td><td>480 秒</td></tr><tr><td>7</td><td>百工之门</td><td>蒸汽原理＋亲手取试压件</td><td>精密件×1、石砖×4、耐压铜管×1</td><td>600 秒</td></tr><tr><td>8</td><td>蒸汽核心</td><td>百工之门</td><td>精密件×1、铜锭×4、活塞×1</td><td>180 秒</td></tr><tr><td>25</td><td>工具优化</td><td>木材加工</td><td>木轴×4、圆石×8、铁锭×2</td><td>120 秒</td></tr><tr><td>10</td><td>皮革缝制</td><td>基础工艺</td><td>皮革×1、线×2</td><td>60 秒</td></tr><tr><td>11</td><td>远行炊事</td><td>机械传动</td><td>面粉×1、胡萝卜×1</td><td>60 秒</td></tr><tr><td>12</td><td>野外测绘</td><td>木材加工</td><td>木轴×1、纸×2、羊毛×1</td><td>60 秒</td></tr><tr><td>18</td><td>远征仓储</td><td>机械传动</td><td>箱子×1、铁件×2、铜锭×2</td><td>90 秒</td></tr><tr><td>19</td><td>工坊管理</td><td>机械传动</td><td>齿轮×1、纸×3、铜锭×1</td><td>90 秒</td></tr><tr><td>20</td><td>兵器锻造</td><td>木材加工＋基础冶金</td><td>木轴×1、铁件×2、铁锭×1</td><td>120 秒</td></tr><tr><td>21</td><td>护具制作</td><td>皮革缝制＋基础冶金</td><td>皮革×2、铁件×2、线×2</td><td>120 秒</td></tr><tr><td>22</td><td>玄武岩隔热</td><td>金属铸造</td><td>玄武岩×4、石英×2、耐火砖×1</td><td>120 秒</td></tr><tr><td>23</td><td>空间定位</td><td>野外测绘</td><td>末地石×4、末影珍珠×1</td><td>120 秒</td></tr><tr><td>24</td><td>万谷梯田</td><td>皮革缝制＋陶瓷工艺</td><td>小麦×12、赤陶瓦×4、胡萝卜×4</td><td>180 秒</td></tr></tbody></table></div><h3>制造 · 每批产量</h3><div class="scroll"><table class="lookup"><thead><tr><th>分类</th><th>制造项目</th><th>研究要求</th><th>每批投入</th><th>产量</th><th>制作地点</th></tr></thead><tbody><tr><td>材料</td><td>木轴</td><td>木材加工</td><td>原木×1</td><td>4</td><td>手工装配台</td></tr><tr><td>材料</td><td>铁件</td><td>基础冶金</td><td>铁锭×1</td><td>4</td><td>工匠锻造台</td></tr><tr><td>工业</td><td>手摇加工机</td><td>机械传动</td><td>原木×3、木轴×2、铁件×3</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>直驱水车</td><td>水力驱动</td><td>原木×4、木轴×2、齿轮×2</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>节铁漏斗</td><td>机械传动</td><td>箱子×1、齿轮×2、铁锭×1</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>直驱风车</td><td>风力驱动</td><td>羊毛×4、木轴×2、齿轮×2</td><td>1</td><td>手工装配台</td></tr><tr><td>材料</td><td>精密坯件</td><td>机械加工</td><td>齿轮×1、铜锭×1</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>蒸汽核心</td><td>蒸汽核心</td><td>精密件×2、耐压铜管×1、调节件×1</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>便携终端</td><td>基础工艺</td><td>原木×1、铜锭×1、纸×1</td><td>1</td><td>研发台</td></tr><tr><td>模组装备</td><td>农夫手套</td><td>皮革缝制</td><td>皮革×2、线×1</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>旅行背包</td><td>皮革缝制</td><td>皮革×4、羊毛×2、线×2</td><td>1</td><td>手工装配台</td></tr><tr><td>材料</td><td>陶锅坯</td><td>陶瓷工艺</td><td>黏土球×3</td><td>1</td><td>手工装配台</td></tr><tr><td>建筑</td><td>赤陶瓦</td><td>陶瓷工艺</td><td>陶瓦×1</td><td>2</td><td>手摇加工机</td></tr><tr><td>餐饮</td><td>远行干粮</td><td>远行炊事</td><td>面粉×2、胡萝卜×1、煤或木炭×1</td><td>1</td><td>陶制烤炉</td></tr><tr><td>餐饮</td><td>矿工炖肉</td><td>远行炊事＋陶瓷工艺</td><td>陶锅×1、面粉×1、牛排×1</td><td>1</td><td>篝火铁锅</td></tr><tr><td>模组装备</td><td>路标旗帜</td><td>野外测绘</td><td>木轴×1、羊毛×1</td><td>1</td><td>手工装配台</td></tr><tr><td>模组装备</td><td>信号火把</td><td>野外测绘</td><td>木轴×1、火把×4</td><td>4</td><td>手工装配台</td></tr><tr><td>材料</td><td>陶模坯</td><td>陶瓷工艺</td><td>黏土球×4、沙子×1</td><td>2</td><td>手工装配台</td></tr><tr><td>建筑</td><td>耐火砖</td><td>陶瓷工艺</td><td>红砖×2、沙子×1、煤或木炭×1</td><td>2</td><td>陶制烤炉</td></tr><tr><td>材料</td><td>铸造铜管</td><td>金属铸造</td><td>陶模×1、铜锭×2</td><td>2</td><td>工匠锻造台</td></tr><tr><td>材料</td><td>精矿提铜</td><td>矿物加工</td><td>铜精砂×4、木炭×1</td><td>3</td><td>工匠锻造台</td></tr><tr><td>材料</td><td>轴承</td><td>高级冶金</td><td>铜精砂×2、铁件×2</td><td>2</td><td>工匠锻造台</td></tr><tr><td>工业</td><td>工坊活塞</td><td>精密结构</td><td>轴承×1、木轴×2、铁件×2</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>试验锅炉</td><td>蒸汽原理</td><td>耐火砖×2、铜管×2、活塞×1</td><td>1</td><td>手工装配台</td></tr><tr><td>材料</td><td>蒸汽调节件</td><td>蒸汽原理</td><td>耐火砖×1、轴承×1、活塞×1</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>材料仓库</td><td>远征仓储</td><td>箱子×1、原木×4、铁件×2</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>外地投送站</td><td>远征仓储</td><td>箱子×1、齿轮×1、铜锭×2</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>研发加速模块</td><td>工坊管理</td><td>齿轮×2、铜锭×3、红石粉×2</td><td>1</td><td>研发台</td></tr><tr><td>工业</td><td>研发队列模块</td><td>工坊管理</td><td>木轴×2、铁件×2、纸×4</td><td>1</td><td>研发台</td></tr><tr><td>模组装备</td><td>工坊扳手</td><td>机械传动</td><td>铁锭×2、铁件×1</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>猎刃</td><td>兵器锻造</td><td>铁锭×1、皮革×1、铁件×1</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>破甲战锤</td><td>兵器锻造</td><td>铁锭×4、木轴×2、铁件×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>餐饮</td><td>蜂蜜茶</td><td>远行炊事</td><td>蜂蜜瓶×1、蒲公英×1</td><td>1</td><td>篝火铁锅</td></tr><tr><td>餐饮</td><td>浆果饮</td><td>远行炊事</td><td>玻璃瓶×1、甜浆果×3、糖×1</td><td>1</td><td>篝火铁锅</td></tr><tr><td>工业</td><td>分享餐桌</td><td>远行炊事</td><td>原木×2、木轴×2</td><td>1</td><td>手工装配台</td></tr><tr><td>模组装备</td><td>矿工灯帽</td><td>机械传动</td><td>铁锭×5、火把×4、铜锭×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>建筑腰带</td><td>皮革缝制</td><td>皮革×3、线×2、木棍×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>工匠手套</td><td>皮革缝制</td><td>皮革×2、羊毛×1、线×1</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>猎人胸甲</td><td>护具制作</td><td>皮革×6、骨头×3、线×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>猎人靴</td><td>护具制作</td><td>皮革×4、骨头×1</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>游侠胸甲</td><td>护具制作</td><td>皮革×6、羽毛×4、线×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>游侠靴</td><td>护具制作</td><td>皮革×4、羽毛×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>骑士胸甲</td><td>护具制作</td><td>铁锭×8、铁件×4、皮革×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>骑士靴</td><td>护具制作</td><td>铁锭×4、铁件×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>轻装胸甲</td><td>护具制作</td><td>皮革×6、羊毛×2、线×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>轻装靴</td><td>护具制作</td><td>皮革×4、羊毛×1</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>攀登钩索</td><td>野外测绘</td><td>铁锭×2、线×4、木轴×1</td><td>1</td><td>手工装配台</td></tr><tr><td>模组装备</td><td>隔热护板</td><td>玄武岩隔热</td><td>耐火砖×2、玄武岩×4、皮革×2</td><td>1</td><td>工匠锻造台</td></tr><tr><td>模组装备</td><td>回程锚</td><td>空间定位</td><td>爆裂紫颂果×2、末影珍珠×1、铜锭×4</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>丰收台</td><td>万谷梯田</td><td>干草捆×2、陶锅×1、铜锭×4</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>工匠锻造台</td><td>基础工艺</td><td>铁锭×3、圆石×2</td><td>1</td><td>手工装配台</td></tr><tr><td>工业</td><td>篝火铁锅</td><td>远行炊事</td><td>铁锭×3、铁件×1</td><td>1</td><td>工匠锻造台</td></tr><tr><td>工业</td><td>陶制烤炉</td><td>陶瓷工艺</td><td>红砖×4、圆石×2</td><td>1</td><td>手工装配台</td></tr><tr><td>餐饮</td><td>面包</td><td>远行炊事</td><td>面粉×2、煤或木炭×1</td><td>2</td><td>陶制烤炉</td></tr><tr><td>餐饮</td><td>蜂蜜烤饼</td><td>远行炊事＋食谱</td><td>面粉×2、蜂蜜瓶×1、煤或木炭×1</td><td>2</td><td>陶制烤炉</td></tr><tr><td>材料</td><td>齿轮</td><td>机械传动</td><td>木轴×1、铁件×1</td><td>1</td><td>手摇加工机</td></tr><tr><td>材料</td><td>面粉</td><td>机械传动</td><td>小麦×1</td><td>1</td><td>手摇加工机</td></tr><tr><td>材料</td><td>铜精砂</td><td>机械传动</td><td>粗铜×1</td><td>2</td><td>手摇加工机</td></tr><tr><td>材料</td><td>铁粒</td><td>机械传动</td><td>粗铁×1</td><td>10</td><td>手摇加工机</td></tr><tr><td>材料</td><td>精密件</td><td>机械加工＋自然直驱</td><td>精密坯件×1、铁件×1</td><td>1</td><td>手摇加工机</td></tr></tbody></table></div><h3>原版工具 · 两档配方</h3><p>在工匠锻造台或便携终端默认可做。未标数量表示 1 件。工具优化只影响工匠锻造台和便携终端，不改原版工作台。下界合金升级请只携带一把对应钻石工具，升级后保留名称、附魔和损伤。</p><div class="scroll"><table class="lookup"><thead><tr><th>原版工具</th><th>基础用料</th><th>工具优化后</th><th>产量</th></tr></thead><tbody><tr><td>木斧</td><td>木板×3、木棍×2</td><td>木板×1、木棍×1</td><td>1</td></tr><tr><td>木镐</td><td>木板×3、木棍×2</td><td>木板×1、木棍×1</td><td>1</td></tr><tr><td>木锹</td><td>木板×1、木棍×2</td><td>木板×1、木棍×1</td><td>1</td></tr><tr><td>木锄</td><td>木板×2、木棍×2</td><td>木板×1、木棍×1</td><td>1</td></tr><tr><td>木剑</td><td>木板×2、木棍×1</td><td>木板×1、木棍×1</td><td>1</td></tr><tr><td>石斧</td><td>圆石类×3、木棍×2</td><td>圆石类×1、木棍×1</td><td>1</td></tr><tr><td>石镐</td><td>圆石类×3、木棍×2</td><td>圆石类×1、木棍×1</td><td>1</td></tr><tr><td>石锹</td><td>圆石类×1、木棍×2</td><td>圆石类×1、木棍×1</td><td>1</td></tr><tr><td>石锄</td><td>圆石类×2、木棍×2</td><td>圆石类×1、木棍×1</td><td>1</td></tr><tr><td>石剑</td><td>圆石类×2、木棍×1</td><td>圆石类×1、木棍×1</td><td>1</td></tr><tr><td>铁斧</td><td>铁锭×3、木棍×2</td><td>铁锭×2、木棍×1</td><td>1</td></tr><tr><td>铁镐</td><td>铁锭×3、木棍×2</td><td>铁锭×2、木棍×1</td><td>1</td></tr><tr><td>铁锹</td><td>铁锭×1、木棍×2</td><td>铁锭×1、木棍×1</td><td>1</td></tr><tr><td>铁锄</td><td>铁锭×2、木棍×2</td><td>铁锭×1、木棍×1</td><td>1</td></tr><tr><td>铁剑</td><td>铁锭×2、木棍×1</td><td>铁锭×1、木棍×1</td><td>1</td></tr><tr><td>金斧</td><td>金锭×3、木棍×2</td><td>金锭×2、木棍×1</td><td>1</td></tr><tr><td>金镐</td><td>金锭×3、木棍×2</td><td>金锭×2、木棍×1</td><td>1</td></tr><tr><td>金锹</td><td>金锭×1、木棍×2</td><td>金锭×1、木棍×1</td><td>1</td></tr><tr><td>金锄</td><td>金锭×2、木棍×2</td><td>金锭×1、木棍×1</td><td>1</td></tr><tr><td>金剑</td><td>金锭×2、木棍×1</td><td>金锭×1、木棍×1</td><td>1</td></tr><tr><td>钻石斧</td><td>钻石×3、木棍×2</td><td>钻石×2、木棍×1</td><td>1</td></tr><tr><td>钻石镐</td><td>钻石×3、木棍×2</td><td>钻石×2、木棍×1</td><td>1</td></tr><tr><td>钻石锹</td><td>钻石×1、木棍×2</td><td>钻石×1、木棍×1</td><td>1</td></tr><tr><td>钻石锄</td><td>钻石×2、木棍×2</td><td>钻石×1、木棍×1</td><td>1</td></tr><tr><td>钻石剑</td><td>钻石×2、木棍×1</td><td>钻石×1、木棍×1</td><td>1</td></tr><tr><td>下界合金斧</td><td>对应钻石斧、下界合金锭、升级模板</td><td>对应钻石斧、下界合金锭，模板保留</td><td>1</td></tr><tr><td>下界合金镐</td><td>对应钻石镐、下界合金锭、升级模板</td><td>对应钻石镐、下界合金锭，模板保留</td><td>1</td></tr><tr><td>下界合金锹</td><td>对应钻石锹、下界合金锭、升级模板</td><td>对应钻石锹、下界合金锭，模板保留</td><td>1</td></tr><tr><td>下界合金锄</td><td>对应钻石锄、下界合金锭、升级模板</td><td>对应钻石锄、下界合金锭，模板保留</td><td>1</td></tr><tr><td>下界合金剑</td><td>对应钻石剑、下界合金锭、升级模板</td><td>对应钻石剑、下界合金锭，模板保留</td><td>1</td></tr><tr><td>剪刀</td><td>铁锭×2</td><td>铁锭</td><td>1</td></tr><tr><td>钓鱼竿</td><td>木棍×3、线×2</td><td>木棍×2、线</td><td>1</td></tr><tr><td>打火石</td><td>铁锭、燧石</td><td>铁锭，燧石保留</td><td>1</td></tr><tr><td>刷子</td><td>羽毛、铜锭、木棍</td><td>羽毛、铜锭</td><td>1</td></tr><tr><td>弓</td><td>木棍×3、线×3</td><td>木棍×2、线×2</td><td>1</td></tr><tr><td>弩</td><td>木棍×3、线×2、铁锭、绊线钩</td><td>木棍×2、线、铁锭、绊线钩</td><td>1</td></tr><tr><td>盾牌</td><td>木板×6、铁锭</td><td>木板×4、铁锭</td><td>1</td></tr><tr><td>指南针</td><td>铁锭×4、红石粉</td><td>铁锭×3、红石粉</td><td>1</td></tr><tr><td>时钟</td><td>金锭×4、红石粉</td><td>金锭×3、红石粉</td><td>1</td></tr><tr><td>望远镜</td><td>铜锭×2、紫水晶碎片</td><td>铜锭、紫水晶碎片</td><td>1</td></tr><tr><td>桶</td><td>铁锭×3</td><td>铁锭×2</td><td>1</td></tr><tr><td>拴绳</td><td>线×4、黏液球</td><td>线×2、黏液球</td><td>2</td></tr><tr><td>追溯指针</td><td>普通指南针、回响碎片×8</td><td>普通指南针、回响碎片×6</td><td>1</td></tr><tr><td>空地图</td><td>普通指南针、纸×8</td><td>普通指南针、纸×6</td><td>1</td></tr><tr><td>胡萝卜钓竿</td><td>普通钓鱼竿、胡萝卜</td><td>木棍、线、胡萝卜</td><td>1</td></tr><tr><td>诡异菌钓竿</td><td>普通钓鱼竿、诡异菌</td><td>木棍、线、诡异菌</td><td>1</td></tr></tbody></table></div><p id=hits aria-live=polite></p></article>
-<article id=help><small>附录 / 排查</small><h2>卡关时先看这里</h2><div class="scroll"><table class=""><thead><tr><th>遇到的问题</th><th>先检查</th></tr></thead><tbody><tr><td>材料足够却无法提交</td><td>将材料移出扩展行囊，放到普通背包或快捷栏。检查前置、队列与当前团队。</td></tr><tr><td>齿轮不出</td><td>侧面装木轴和铁件，主手空着按正面摇柄。先取走其他成品。</td></tr><tr><td>精密坯件不动</td><td>需要已研究的风车或水车直驱，手摇无效。检查中槽铁件、风帆净空或车下流水。</td></tr><tr><td>锅炉不亮</td><td>正下方普通熔炉要在烧，侧面同高要有水源，持普通铜管装管，亮灯后再取。</td></tr><tr><td>投影位置错</td><td>从台后数两格确定底层中心。扳手会改变研发台朝向。门洞保持空气。</td></tr><tr><td>无法出发或回家</td><td>走进自己的门洞，清空光标、下车并停留。河谷遇险时输入 /ce_return。</td></tr><tr><td>副本不能重置</td><td>核对两阀、精英和机芯。入口要畅通，场内存活且非旁观的玩家须在 30 秒内全部确认。</td></tr></tbody></table></div><p>反馈时请写明系统编号、单人或联机、谁是队长、维度坐标、操作步骤、预期和实际现象。附截图或相关日志片段即可，先遮掉私人信息。</p><a href="https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md">在 GitHub 反馈问题 ↗</a></article>
+<article id=lookup><small>附录 / 26 项研究 · 106 条配方</small><h2>研究与制造速查</h2><p>选择制作地点，或输入物品和用料。多个词用空格隔开，例如「烤炉 面粉」。</p><div class="filters"><select id="place" aria-label="筛选制作地点"><option>全部地点</option><option>仅研究项目</option><option>研发台</option><option>手工装配台</option><option>工匠锻造台</option><option>手摇加工机</option><option>篝火铁锅</option><option>陶制烤炉</option><option>便携终端</option></select><input type=search id=q placeholder="查物品、材料或设备" aria-label="筛选配方"><button id="clear">清空筛选</button></div><p id=hits aria-live=polite></p><h3>研究 · 原速耗时</h3><div class="scroll"><table class="lookup"><thead><tr><th>编号</th><th>研究</th><th>需要先完成</th><th>投入</th><th>原速</th></tr></thead><tbody><tr><td data-title="编号">0</td><td data-title="研究">基础工艺</td><td data-title="需要先完成">初始</td><td data-title="投入">原木×2、圆石×4</td><td data-title="原速">30 秒</td></tr>
+<tr><td data-title="编号">1</td><td data-title="研究">木材加工</td><td data-title="需要先完成">基础工艺</td><td data-title="投入">原木×3、铁锭×1</td><td data-title="原速">60 秒</td></tr>
+<tr><td data-title="编号">2</td><td data-title="研究">基础冶金</td><td data-title="需要先完成">基础工艺</td><td data-title="投入">铁锭×2、铜锭×2</td><td data-title="原速">120 秒</td></tr>
+<tr><td data-title="编号">3</td><td data-title="研究">机械传动</td><td data-title="需要先完成">木材加工＋基础冶金</td><td data-title="投入">木轴×1、铁件×2</td><td data-title="原速">120 秒</td></tr>
+<tr><td data-title="编号">9</td><td data-title="研究">陶瓷工艺</td><td data-title="需要先完成">基础工艺</td><td data-title="投入">黏土球×4、煤炭×1</td><td data-title="原速">60 秒</td></tr>
+<tr><td data-title="编号">4</td><td data-title="研究">水力驱动</td><td data-title="需要先完成">机械传动</td><td data-title="投入">原木×4、铁件×2、齿轮×1</td><td data-title="原速">180 秒</td></tr>
+<tr><td data-title="编号">5</td><td data-title="研究">风力驱动</td><td data-title="需要先完成">机械传动</td><td data-title="投入">原木×4、羊毛×2、齿轮×1</td><td data-title="原速">180 秒</td></tr>
+<tr><td data-title="编号">6</td><td data-title="研究">机械加工</td><td data-title="需要先完成">水力或风力</td><td data-title="投入">齿轮×2、铁件×2</td><td data-title="原速">300 秒</td></tr>
+<tr><td data-title="编号">13</td><td data-title="研究">金属铸造</td><td data-title="需要先完成">陶瓷工艺＋基础冶金</td><td data-title="投入">陶模×1、铁锭×2</td><td data-title="原速">180 秒</td></tr>
+<tr><td data-title="编号">14</td><td data-title="研究">矿物加工</td><td data-title="需要先完成">基础冶金</td><td data-title="投入">粗铁×1、粗铜×2</td><td data-title="原速">180 秒</td></tr>
+<tr><td data-title="编号">15</td><td data-title="研究">高级冶金</td><td data-title="需要先完成">金属铸造＋矿物加工</td><td data-title="投入">耐火砖×2、铁锭×2、铜管×1</td><td data-title="原速">300 秒</td></tr>
+<tr><td data-title="编号">16</td><td data-title="研究">精密结构</td><td data-title="需要先完成">机械加工可用＋高级冶金＋自产精密件</td><td data-title="投入">精密件×1、轴承×1</td><td data-title="原速">300 秒</td></tr>
+<tr><td data-title="编号">17</td><td data-title="研究">蒸汽原理</td><td data-title="需要先完成">精密结构</td><td data-title="投入">铜管×2、活塞×1</td><td data-title="原速">480 秒</td></tr>
+<tr><td data-title="编号">7</td><td data-title="研究">百工之门</td><td data-title="需要先完成">蒸汽原理＋亲手取试压件</td><td data-title="投入">精密件×1、石砖×4、耐压铜管×1</td><td data-title="原速">600 秒</td></tr>
+<tr><td data-title="编号">8</td><td data-title="研究">蒸汽核心</td><td data-title="需要先完成">百工之门</td><td data-title="投入">精密件×1、铜锭×4、活塞×1</td><td data-title="原速">180 秒</td></tr>
+<tr><td data-title="编号">25</td><td data-title="研究">工具优化</td><td data-title="需要先完成">木材加工</td><td data-title="投入">木轴×4、圆石×8、铁锭×2</td><td data-title="原速">120 秒</td></tr>
+<tr><td data-title="编号">10</td><td data-title="研究">皮革缝制</td><td data-title="需要先完成">基础工艺</td><td data-title="投入">皮革×1、线×2</td><td data-title="原速">60 秒</td></tr>
+<tr><td data-title="编号">11</td><td data-title="研究">远行炊事</td><td data-title="需要先完成">机械传动</td><td data-title="投入">面粉×1、胡萝卜×1</td><td data-title="原速">60 秒</td></tr>
+<tr><td data-title="编号">12</td><td data-title="研究">野外测绘</td><td data-title="需要先完成">木材加工</td><td data-title="投入">木轴×1、纸×2、羊毛×1</td><td data-title="原速">60 秒</td></tr>
+<tr><td data-title="编号">18</td><td data-title="研究">远征仓储</td><td data-title="需要先完成">机械传动</td><td data-title="投入">箱子×1、铁件×2、铜锭×2</td><td data-title="原速">90 秒</td></tr>
+<tr><td data-title="编号">19</td><td data-title="研究">工坊管理</td><td data-title="需要先完成">机械传动</td><td data-title="投入">齿轮×1、纸×3、铜锭×1</td><td data-title="原速">90 秒</td></tr>
+<tr><td data-title="编号">20</td><td data-title="研究">兵器锻造</td><td data-title="需要先完成">木材加工＋基础冶金</td><td data-title="投入">木轴×1、铁件×2、铁锭×1</td><td data-title="原速">120 秒</td></tr>
+<tr><td data-title="编号">21</td><td data-title="研究">护具制作</td><td data-title="需要先完成">皮革缝制＋基础冶金</td><td data-title="投入">皮革×2、铁件×2、线×2</td><td data-title="原速">120 秒</td></tr>
+<tr><td data-title="编号">22</td><td data-title="研究">玄武岩隔热</td><td data-title="需要先完成">金属铸造</td><td data-title="投入">玄武岩×4、石英×2、耐火砖×1</td><td data-title="原速">120 秒</td></tr>
+<tr><td data-title="编号">23</td><td data-title="研究">空间定位</td><td data-title="需要先完成">野外测绘</td><td data-title="投入">末地石×4、末影珍珠×1</td><td data-title="原速">120 秒</td></tr>
+<tr><td data-title="编号">24</td><td data-title="研究">万谷梯田</td><td data-title="需要先完成">皮革缝制＋陶瓷工艺</td><td data-title="投入">小麦×12、赤陶瓦×4、胡萝卜×4</td><td data-title="原速">180 秒</td></tr>
+</tbody></table></div><h3>工坊配方 · 每批产量</h3><div class="scroll"><table class="lookup"><thead><tr><th>分类</th><th>制造项目</th><th>研究要求</th><th>每批投入</th><th>产量</th><th>制作地点</th></tr></thead><tbody><tr><td data-title="分类">材料</td><td data-title="制造项目">木轴</td><td data-title="研究要求">木材加工</td><td data-title="每批投入">原木×1</td><td data-title="产量">4</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">铁件</td><td data-title="研究要求">基础冶金</td><td data-title="每批投入">铁锭×1</td><td data-title="产量">4</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">手摇加工机</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">原木×3、木轴×2、铁件×3</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">直驱水车</td><td data-title="研究要求">水力驱动</td><td data-title="每批投入">原木×4、木轴×2、齿轮×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">节铁漏斗</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">箱子×1、齿轮×2、铁锭×1</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">直驱风车</td><td data-title="研究要求">风力驱动</td><td data-title="每批投入">羊毛×4、木轴×2、齿轮×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">精密坯件</td><td data-title="研究要求">机械加工</td><td data-title="每批投入">齿轮×1、铜锭×1</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">蒸汽核心</td><td data-title="研究要求">蒸汽核心</td><td data-title="每批投入">精密件×2、耐压铜管×1、调节件×1</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">便携终端</td><td data-title="研究要求">基础工艺</td><td data-title="每批投入">原木×1、铜锭×1、纸×1</td><td data-title="产量">1</td><td data-title="制作地点">研发台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">农夫手套</td><td data-title="研究要求">皮革缝制</td><td data-title="每批投入">皮革×2、线×1</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">旅行背包</td><td data-title="研究要求">皮革缝制</td><td data-title="每批投入">皮革×4、羊毛×2、线×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">陶锅坯</td><td data-title="研究要求">陶瓷工艺</td><td data-title="每批投入">黏土球×3</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">建筑</td><td data-title="制造项目">赤陶瓦</td><td data-title="研究要求">陶瓷工艺</td><td data-title="每批投入">陶瓦×1</td><td data-title="产量">2</td><td data-title="制作地点">手摇加工机</td></tr>
+<tr><td data-title="分类">餐饮</td><td data-title="制造项目">远行干粮</td><td data-title="研究要求">远行炊事</td><td data-title="每批投入">面粉×2、胡萝卜×1、煤或木炭×1</td><td data-title="产量">1</td><td data-title="制作地点">陶制烤炉</td></tr>
+<tr><td data-title="分类">餐饮</td><td data-title="制造项目">矿工炖肉</td><td data-title="研究要求">远行炊事＋陶瓷工艺</td><td data-title="每批投入">陶锅×1、面粉×1、牛排×1</td><td data-title="产量">1</td><td data-title="制作地点">篝火铁锅</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">路标旗帜</td><td data-title="研究要求">野外测绘</td><td data-title="每批投入">木轴×1、羊毛×1</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">信号火把</td><td data-title="研究要求">野外测绘</td><td data-title="每批投入">木轴×1、火把×4</td><td data-title="产量">4</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">陶模坯</td><td data-title="研究要求">陶瓷工艺</td><td data-title="每批投入">黏土球×4、沙子×1</td><td data-title="产量">2</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">建筑</td><td data-title="制造项目">耐火砖</td><td data-title="研究要求">陶瓷工艺</td><td data-title="每批投入">红砖×2、沙子×1、煤或木炭×1</td><td data-title="产量">2</td><td data-title="制作地点">陶制烤炉</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">铸造铜管</td><td data-title="研究要求">金属铸造</td><td data-title="每批投入">陶模×1、铜锭×2</td><td data-title="产量">2</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">精矿提铜</td><td data-title="研究要求">矿物加工</td><td data-title="每批投入">铜精砂×4、木炭×1</td><td data-title="产量">3</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">轴承</td><td data-title="研究要求">高级冶金</td><td data-title="每批投入">铜精砂×2、铁件×2</td><td data-title="产量">2</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">工坊活塞</td><td data-title="研究要求">精密结构</td><td data-title="每批投入">轴承×1、木轴×2、铁件×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">试验锅炉</td><td data-title="研究要求">蒸汽原理</td><td data-title="每批投入">耐火砖×2、铜管×2、活塞×1</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">蒸汽调节件</td><td data-title="研究要求">蒸汽原理</td><td data-title="每批投入">耐火砖×1、轴承×1、活塞×1</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">材料仓库</td><td data-title="研究要求">远征仓储</td><td data-title="每批投入">箱子×1、原木×4、铁件×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">外地投送站</td><td data-title="研究要求">远征仓储</td><td data-title="每批投入">箱子×1、齿轮×1、铜锭×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">研发加速模块</td><td data-title="研究要求">工坊管理</td><td data-title="每批投入">齿轮×2、铜锭×3、红石粉×2</td><td data-title="产量">1</td><td data-title="制作地点">研发台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">研发队列模块</td><td data-title="研究要求">工坊管理</td><td data-title="每批投入">木轴×2、铁件×2、纸×4</td><td data-title="产量">1</td><td data-title="制作地点">研发台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">工坊扳手</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">铁锭×2、铁件×1</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">猎刃</td><td data-title="研究要求">兵器锻造</td><td data-title="每批投入">铁锭×1、皮革×1、铁件×1</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">破甲战锤</td><td data-title="研究要求">兵器锻造</td><td data-title="每批投入">铁锭×4、木轴×2、铁件×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">餐饮</td><td data-title="制造项目">蜂蜜茶</td><td data-title="研究要求">远行炊事</td><td data-title="每批投入">蜂蜜瓶×1、蒲公英×1</td><td data-title="产量">1</td><td data-title="制作地点">篝火铁锅</td></tr>
+<tr><td data-title="分类">餐饮</td><td data-title="制造项目">浆果饮</td><td data-title="研究要求">远行炊事</td><td data-title="每批投入">玻璃瓶×1、甜浆果×3、糖×1</td><td data-title="产量">1</td><td data-title="制作地点">篝火铁锅</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">分享餐桌</td><td data-title="研究要求">远行炊事</td><td data-title="每批投入">原木×2、木轴×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">矿工灯帽</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">铁锭×5、火把×4、铜锭×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">建筑腰带</td><td data-title="研究要求">皮革缝制</td><td data-title="每批投入">皮革×3、线×2、木棍×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">工匠手套</td><td data-title="研究要求">皮革缝制</td><td data-title="每批投入">皮革×2、羊毛×1、线×1</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">猎人胸甲</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">皮革×6、骨头×3、线×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">猎人靴</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">皮革×4、骨头×1</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">游侠胸甲</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">皮革×6、羽毛×4、线×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">游侠靴</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">皮革×4、羽毛×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">骑士胸甲</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">铁锭×8、铁件×4、皮革×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">骑士靴</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">铁锭×4、铁件×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">轻装胸甲</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">皮革×6、羊毛×2、线×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">轻装靴</td><td data-title="研究要求">护具制作</td><td data-title="每批投入">皮革×4、羊毛×1</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">攀登钩索</td><td data-title="研究要求">野外测绘</td><td data-title="每批投入">铁锭×2、线×4、木轴×1</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">隔热护板</td><td data-title="研究要求">玄武岩隔热</td><td data-title="每批投入">耐火砖×2、玄武岩×4、皮革×2</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">模组装备</td><td data-title="制造项目">回程锚</td><td data-title="研究要求">空间定位</td><td data-title="每批投入">爆裂紫颂果×2、末影珍珠×1、铜锭×4</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">丰收台</td><td data-title="研究要求">万谷梯田</td><td data-title="每批投入">干草捆×2、陶锅×1、铜锭×4</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">工匠锻造台</td><td data-title="研究要求">基础工艺</td><td data-title="每批投入">铁锭×3、圆石×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">篝火铁锅</td><td data-title="研究要求">远行炊事</td><td data-title="每批投入">铁锭×3、铁件×1</td><td data-title="产量">1</td><td data-title="制作地点">工匠锻造台</td></tr>
+<tr><td data-title="分类">工业</td><td data-title="制造项目">陶制烤炉</td><td data-title="研究要求">陶瓷工艺</td><td data-title="每批投入">红砖×4、圆石×2</td><td data-title="产量">1</td><td data-title="制作地点">手工装配台</td></tr>
+<tr><td data-title="分类">餐饮</td><td data-title="制造项目">面包</td><td data-title="研究要求">远行炊事</td><td data-title="每批投入">面粉×2、煤或木炭×1</td><td data-title="产量">2</td><td data-title="制作地点">陶制烤炉</td></tr>
+<tr><td data-title="分类">餐饮</td><td data-title="制造项目">蜂蜜烤饼</td><td data-title="研究要求">远行炊事＋食谱</td><td data-title="每批投入">面粉×2、蜂蜜瓶×1、煤或木炭×1</td><td data-title="产量">2</td><td data-title="制作地点">陶制烤炉</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">齿轮</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">木轴×1、铁件×1</td><td data-title="产量">1</td><td data-title="制作地点">手摇加工机</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">面粉</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">小麦×1</td><td data-title="产量">1</td><td data-title="制作地点">手摇加工机</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">铜精砂</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">粗铜×1</td><td data-title="产量">2</td><td data-title="制作地点">手摇加工机</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">铁粒</td><td data-title="研究要求">机械传动</td><td data-title="每批投入">粗铁×1</td><td data-title="产量">10</td><td data-title="制作地点">手摇加工机</td></tr>
+<tr><td data-title="分类">材料</td><td data-title="制造项目">精密件</td><td data-title="研究要求">机械加工＋自然直驱</td><td data-title="每批投入">精密坯件×1、铁件×1</td><td data-title="产量">1</td><td data-title="制作地点">手摇加工机</td></tr>
+</tbody></table></div><h3>原版工具 · 两档配方</h3><p>在工匠锻造台或便携终端默认可做。未标数量表示 1 件。工具优化只影响工匠锻造台和便携终端，不改原版工作台。下界合金升级请只携带一把对应钻石工具，升级后保留名称、附魔和损伤。</p><div class="scroll"><table class="lookup"><thead><tr><th>原版工具</th><th>基础用料</th><th>工具优化后</th><th>产量</th></tr></thead><tbody><tr><td data-title="原版工具">木斧</td><td data-title="基础用料">木板×3、木棍×2</td><td data-title="工具优化后">木板×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">木镐</td><td data-title="基础用料">木板×3、木棍×2</td><td data-title="工具优化后">木板×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">木锹</td><td data-title="基础用料">木板×1、木棍×2</td><td data-title="工具优化后">木板×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">木锄</td><td data-title="基础用料">木板×2、木棍×2</td><td data-title="工具优化后">木板×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">木剑</td><td data-title="基础用料">木板×2、木棍×1</td><td data-title="工具优化后">木板×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">石斧</td><td data-title="基础用料">圆石类×3、木棍×2</td><td data-title="工具优化后">圆石类×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">石镐</td><td data-title="基础用料">圆石类×3、木棍×2</td><td data-title="工具优化后">圆石类×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">石锹</td><td data-title="基础用料">圆石类×1、木棍×2</td><td data-title="工具优化后">圆石类×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">石锄</td><td data-title="基础用料">圆石类×2、木棍×2</td><td data-title="工具优化后">圆石类×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">石剑</td><td data-title="基础用料">圆石类×2、木棍×1</td><td data-title="工具优化后">圆石类×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">铁斧</td><td data-title="基础用料">铁锭×3、木棍×2</td><td data-title="工具优化后">铁锭×2、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">铁镐</td><td data-title="基础用料">铁锭×3、木棍×2</td><td data-title="工具优化后">铁锭×2、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">铁锹</td><td data-title="基础用料">铁锭×1、木棍×2</td><td data-title="工具优化后">铁锭×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">铁锄</td><td data-title="基础用料">铁锭×2、木棍×2</td><td data-title="工具优化后">铁锭×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">铁剑</td><td data-title="基础用料">铁锭×2、木棍×1</td><td data-title="工具优化后">铁锭×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">金斧</td><td data-title="基础用料">金锭×3、木棍×2</td><td data-title="工具优化后">金锭×2、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">金镐</td><td data-title="基础用料">金锭×3、木棍×2</td><td data-title="工具优化后">金锭×2、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">金锹</td><td data-title="基础用料">金锭×1、木棍×2</td><td data-title="工具优化后">金锭×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">金锄</td><td data-title="基础用料">金锭×2、木棍×2</td><td data-title="工具优化后">金锭×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">金剑</td><td data-title="基础用料">金锭×2、木棍×1</td><td data-title="工具优化后">金锭×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">钻石斧</td><td data-title="基础用料">钻石×3、木棍×2</td><td data-title="工具优化后">钻石×2、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">钻石镐</td><td data-title="基础用料">钻石×3、木棍×2</td><td data-title="工具优化后">钻石×2、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">钻石锹</td><td data-title="基础用料">钻石×1、木棍×2</td><td data-title="工具优化后">钻石×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">钻石锄</td><td data-title="基础用料">钻石×2、木棍×2</td><td data-title="工具优化后">钻石×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">钻石剑</td><td data-title="基础用料">钻石×2、木棍×1</td><td data-title="工具优化后">钻石×1、木棍×1</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">下界合金斧</td><td data-title="基础用料">对应钻石斧、下界合金锭、升级模板</td><td data-title="工具优化后">对应钻石斧、下界合金锭，模板保留</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">下界合金镐</td><td data-title="基础用料">对应钻石镐、下界合金锭、升级模板</td><td data-title="工具优化后">对应钻石镐、下界合金锭，模板保留</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">下界合金锹</td><td data-title="基础用料">对应钻石锹、下界合金锭、升级模板</td><td data-title="工具优化后">对应钻石锹、下界合金锭，模板保留</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">下界合金锄</td><td data-title="基础用料">对应钻石锄、下界合金锭、升级模板</td><td data-title="工具优化后">对应钻石锄、下界合金锭，模板保留</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">下界合金剑</td><td data-title="基础用料">对应钻石剑、下界合金锭、升级模板</td><td data-title="工具优化后">对应钻石剑、下界合金锭，模板保留</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">剪刀</td><td data-title="基础用料">铁锭×2</td><td data-title="工具优化后">铁锭</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">钓鱼竿</td><td data-title="基础用料">木棍×3、线×2</td><td data-title="工具优化后">木棍×2、线</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">打火石</td><td data-title="基础用料">铁锭、燧石</td><td data-title="工具优化后">铁锭，燧石保留</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">刷子</td><td data-title="基础用料">羽毛、铜锭、木棍</td><td data-title="工具优化后">羽毛、铜锭</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">弓</td><td data-title="基础用料">木棍×3、线×3</td><td data-title="工具优化后">木棍×2、线×2</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">弩</td><td data-title="基础用料">木棍×3、线×2、铁锭、绊线钩</td><td data-title="工具优化后">木棍×2、线、铁锭、绊线钩</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">盾牌</td><td data-title="基础用料">木板×6、铁锭</td><td data-title="工具优化后">木板×4、铁锭</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">指南针</td><td data-title="基础用料">铁锭×4、红石粉</td><td data-title="工具优化后">铁锭×3、红石粉</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">时钟</td><td data-title="基础用料">金锭×4、红石粉</td><td data-title="工具优化后">金锭×3、红石粉</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">望远镜</td><td data-title="基础用料">铜锭×2、紫水晶碎片</td><td data-title="工具优化后">铜锭、紫水晶碎片</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">桶</td><td data-title="基础用料">铁锭×3</td><td data-title="工具优化后">铁锭×2</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">拴绳</td><td data-title="基础用料">线×4、黏液球</td><td data-title="工具优化后">线×2、黏液球</td><td data-title="产量">2</td></tr>
+<tr><td data-title="原版工具">追溯指针</td><td data-title="基础用料">普通指南针、回响碎片×8</td><td data-title="工具优化后">普通指南针、回响碎片×6</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">空地图</td><td data-title="基础用料">普通指南针、纸×8</td><td data-title="工具优化后">普通指南针、纸×6</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">胡萝卜钓竿</td><td data-title="基础用料">普通钓鱼竿、胡萝卜</td><td data-title="工具优化后">木棍、线、胡萝卜</td><td data-title="产量">1</td></tr>
+<tr><td data-title="原版工具">诡异菌钓竿</td><td data-title="基础用料">普通钓鱼竿、诡异菌</td><td data-title="工具优化后">木棍、线、诡异菌</td><td data-title="产量">1</td></tr>
+</tbody></table></div></article>
+<article id=help><small>附录 / 排查</small><h2>卡关时先看这里</h2><details><summary>想快速验证某个环节？展开查看试玩指令</summary>
+<p>普通玩家可用 <code>/ce guide</code> 打开手册，<code>/ce research list</code> 查询研究，<code>/ce_return</code> 从蒸汽河谷返回。</p>
+<p>以下指令需要管理员权限，建议在测试存档使用。研究改动影响当前队伍。</p>
+<ul><li><code>/ce research instant true</code> 让新提交的研究立即完成，仍扣材料。改为 <code>false</code> 恢复计时。已有队列保持原样。</li>
+<li><code>/ce give workshop</code> 领取加工机、两种动力机、木轴、铁件、水桶和终端。要测齿轮，直接从第 04 章开始。</li>
+<li><code>/ce locate village</code> 定位工坊村，<code>/ce locate dungeon</code> 定位旧泵站。请在主世界使用。</li>
+<li><code>/ce give gate</code> 领取门楼材料。仍需满足科技、自产精密件和试压要求。</li></ul></details><div class="scroll"><table class=""><thead><tr><th>遇到的问题</th><th>先检查</th></tr></thead><tbody><tr><td>研发台只显示追踪</td><td>查看配方下方的设备名。点一下追踪材料，然后带着材料到那台设备制作。终端和研发模块可在研发台直接做。</td></tr><tr><td>研究机械传动缺零件</td><td>先研究木材加工和基础冶金。装配台做木轴，工匠锻造台打铁件。无需先造手摇加工机。</td></tr><tr><td>制作进度消失</td><td>新工作站关窗会取消本次制作。完成前别搬走材料或更换队伍。研究和加工机可关窗继续。</td></tr><tr><td>配方没显示</td><td>清空搜索，选择全部，关闭收藏和仅材料充足筛选。再到科技树查解锁条件。蜂蜜烤饼还需要单独学习食谱。</td></tr><tr><td>铁锅不热</td><td>检查正下方紧贴的营火是否点燃。陶锅是炖肉的容器，篝火铁锅才是烹饪设备。</td></tr><tr><td>耐火砖做不出来</td><td>先在装配台做陶制烤炉。烤炉可烧煤炭或木炭，研究陶瓷工艺时只收煤炭。普通熔炉用于烧陶模和陶锅。</td></tr><tr><td>农夫没有食谱</td><td>找新版生成的工坊村谷场农夫。原来生成的村民不会刷新这笔交易，也可探索未开过的村庄战利品箱。</td></tr><tr><td>材料足够却无法提交</td><td>将材料移出扩展行囊，放到普通背包或快捷栏。检查前置、队列与当前团队。</td></tr><tr><td>齿轮不出</td><td>侧面装木轴和铁件，主手空着按正面摇柄。先取走其他成品。</td></tr><tr><td>精密坯件不动</td><td>需要已研究的风车或水车直驱，手摇无效。检查中槽铁件、风帆净空或车下流水。</td></tr><tr><td>锅炉不亮</td><td>正下方普通熔炉要在烧，侧面同高要有水源，持普通铜管装管，亮灯后再取。</td></tr><tr><td>投影位置错</td><td>从台后数两格确定底层中心。扳手会改变研发台朝向。门洞保持空气。</td></tr><tr><td>无法出发或回家</td><td>走进自己的门洞，清空光标、下车并停留。河谷遇险时输入 /ce_return。</td></tr><tr><td>副本不能重置</td><td>核对两阀、精英和机芯。入口要畅通，场内存活且非旁观的玩家须在 30 秒内全部确认。</td></tr></tbody></table></div><p>反馈时请写明系统编号、单人或联机、谁是队长、维度坐标、操作步骤、预期和实际现象。附截图或相关日志片段即可，先遮掉私人信息。</p><a href="https://github.com/SoundHy/CraftingEpochs/issues/new?template=playtest.md">在 GitHub 反馈问题 ↗</a></article>
 <footer><button id=reset>清空本页勾选</button>　仅作用于本手册，不会修改游戏存档。</footer></main>
 <script>
 const boxes=[...document.querySelectorAll('input[type=checkbox]')], key='craftingepochs.playtest.020', by=id=>document.getElementById(id);
@@ -258,5 +456,41 @@ try{localStorage.setItem(key,JSON.stringify(checked))}catch{memoryError()}
 }
 boxes.forEach(b=>b.onchange=update);update();
 by('reset').onclick=()=>{if(confirm('要清空这份手册的所有勾选吗？')){boxes.forEach(b=>b.checked=false);update()}};
-by('q').oninput=()=>{const term=by('q').value.trim();let n=0;document.querySelectorAll('.lookup tbody tr').forEach(r=>{r.hidden=!r.textContent.includes(term);if(!r.hidden)n++});by('hits').textContent=n?'符合条件的条目共 '+n+' 条':'没有匹配项。试试更短的关键词。'};
+
+const tables=[...document.querySelectorAll('table.lookup')];
+const rows=tables.map((table,group)=>{
+  const wrap=table.parentElement;
+  const note=group===2?wrap.previousElementSibling:null;
+  const heading=(note||wrap).previousElementSibling;
+  const items=[...table.tBodies[0].rows].map(row=>{
+    const values=[...row.cells].map(c=>c.textContent);
+    const sites=group===0?[]:group===1?[values[5]]:['工匠锻造台','便携终端'];
+    if(group===1&&['工坊扳手','猎刃','破甲战锤','农夫手套'].includes(values[1]))sites.push('便携终端');
+    return {row,sites,text:[...values,...sites].join(' ')};
+  });
+  return {items,parts:[wrap,heading,note].filter(Boolean)};
+});
+function filter(){
+ const terms=by('q').value.trim().split(/\s+/);
+ const index=by('place').selectedIndex;
+ let counts=rows.map(({items,parts},group)=>{
+   let found=0;
+   for(const {row,sites,text} of items){
+     const match=index===0 || (index===1?group===0:sites.includes(by('place').value));
+     row.hidden=!(match&&terms.every(word=>text.includes(word)));
+     if(!row.hidden)found++;
+   }
+   parts.forEach(el=>el.hidden=!found);
+   return found;
+ });
+ const [tech,recipes,tools]=counts;
+ by('hits').textContent=tech+recipes+tools?'研究 '+tech+' 项　·　配方 '+(recipes+tools)+' 条':'没有匹配项。请清空筛选或缩短关键词。';
+}
+by('q').oninput=filter;
+by('place').onchange=filter;
+by('clear').onclick=()=>{by('q').value='';by('place').selectedIndex=0;filter()};
+document.querySelectorAll('[data-site]').forEach(a=>a.onclick=()=>{
+ by('place').value=a.dataset.site;by('q').value='';filter();
+});
+filter();
 </script></body></html>
