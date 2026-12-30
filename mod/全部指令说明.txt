@@ -1,0 +1,21 @@
+工艺纪元 · T0 开发版测试指令
+普通玩家
+/ce help                  查看帮助
+/ce guide                 打开工艺纪元·工匠手册，可追踪章节
+/ce research list         查看团队科技编号和掌握状态
+/ce_return                从蒸汽河谷紧急返回
+
+管理员（权限等级 2，建议单独测试存档）
+/ce research instant true   当前队伍新提交的研究立即完成，仍消耗研究材料
+/ce research instant false  恢复生存模式正常倒计时。开关随团队存档，已有队列不变
+/ce research finish         完成队伍当前项目，候补项目正常开始
+/ce research unlock 25      解锁指定编号（示例为工具优化）。前置科技不会补齐
+/ce research unlockall      掌握所有科技并完成队列，不代替加工、试压和建造
+/ce give starter            领取研发台和基础材料
+/ce give workshop           领取加工机、动力、材料和终端
+/ce give gate               领取门楼建造材料和核心
+/ce locate village          定位工坊村（主世界）
+/ce locate dungeon          定位旧泵站（主世界）
+
+创造玩家提交研究不扣料，不等待，仍需满足前置。队员提交的研究也会共享给队伍。
+研究指令影响当前团队，请勿在正式生存存档随意解锁。已预付的研究不会重复扣费或退款。

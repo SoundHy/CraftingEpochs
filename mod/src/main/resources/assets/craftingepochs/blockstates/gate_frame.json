@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "minecraft:block/stone_bricks"
+    },
+    "part=1": {
+      "model": "minecraft:block/stripped_spruce_log"
+    },
+    "part=2": {
+      "model": "minecraft:block/cut_copper"
+    }
+  }
+}

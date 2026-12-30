@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "scale": 4,
+      "biomes": [
+        "minecraft:stony_peaks",
+        "minecraft:windswept_forest",
+        "minecraft:meadow",
+        "minecraft:taiga"
+      ]
+    }
+  }
+}

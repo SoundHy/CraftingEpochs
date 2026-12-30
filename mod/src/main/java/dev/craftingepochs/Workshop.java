@@ -1,6 +1,8 @@
 package dev.craftingepochs;
 
 import net.minecraft.core.*;
+import net.minecraft.server.level.ServerLevel;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.*;
@@ -17,13 +19,42 @@ import static dev.craftingepochs.Epochs.*;
 final class Workshop extends BlockEntity implements MenuProvider {
     static final int CYCLE = 80;
     int progress, impulse;
+    private UUID operator;
+    private ItemStack rotor=ItemStack.EMPTY;
+    ItemStack rotor(){return rotor;}
+    String toggleRotor(Inventory bag,boolean install){
+        if(install){
+            if(!rotor.isEmpty())return "已安装回澜轮";
+            for(int i=0;i<36;i++)if(bag.getItem(i).is(RELIC.get())){
+                rotor=bag.removeItem(i,1);
+                bag.setChanged();
+                setChanged();
+                return "已装入回澜轮 · 加工时间减半";
+            }
+            return "背包需要回澜轮实物";
+        }
+        if(rotor.isEmpty())return "没有回澜轮";
+        int slot=bag.getFreeSlot();
+        if(slot<0)return "背包已满";
+        bag.setItem(slot,rotor);
+        rotor=ItemStack.EMPTY;
+        bag.setChanged();
+        setChanged();
+        return "回澜轮已取回";
+    }
+    void assign(Player player) {
+        if(operator==null && !player.isSpectator()) {
+            operator=player.getUUID();
+            setChanged();
+        }
+    }
     float angle;
     String recipe = "";
     final ItemStackHandler items = new ItemStackHandler(3) {
         @Override protected void onContentsChanged(int slot) { setChanged(); }
         @Override public boolean isItemValid(int slot,ItemStack stack) {
             return switch (slot) {
-                case 0 -> stack.is(SHAFT.get()) || stack.is(Items.RAW_IRON);
+                case 0 -> MillRecipe.find(stack)!=null;
                 case 1 -> stack.is(FITTING.get());
                 default -> false;
             };
@@ -48,56 +79,78 @@ final class Workshop extends BlockEntity implements MenuProvider {
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider p){
         super.saveAdditional(tag,p);
         tag.put("items",items.serializeNBT(p));
+        if(!rotor.isEmpty()) tag.put("rotor",rotor.save(p));
         tag.putInt("work",progress);
         tag.putString("recipe",recipe);
+        if(operator!=null) tag.putUUID("operator",operator);
     }
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider p){
         super.loadAdditional(tag,p);
         if(tag.contains("items")) items.deserializeNBT(p,tag.getCompound("items"));
+        rotor=ItemStack.parseOptional(p,tag.getCompound("rotor"));
         progress=Math.clamp(tag.getInt("work"),0,CYCLE-1);
         recipe=tag.getString("recipe");
+        operator=tag.hasUUID("operator")?tag.getUUID("operator"):null;
     }
-    private boolean flowing(){
+    boolean flowing(){
         var water=level.getFluidState(worldPosition.below());
         return water.is(FluidTags.WATER) && !water.isSource();
     }
-    private BlockPos driven(){
+    // Three cells wide and two deep, in the plane of the sails. Never request chunks.
+    BlockPos obstruction(){
+        Direction face=getBlockState().getValue(Machine.FACE);
+        for(int depth=1;depth<=2;depth++) for(int side=-1;side<=1;side++){
+            BlockPos p=worldPosition.relative(face,depth).relative(face.getClockWise(),side);
+            if(!level.hasChunkAt(p) || !level.isEmptyBlock(p)) return p;
+        }
+        return null;
+    }
+    BlockPos driven(){
         for(Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos p=worldPosition.relative(d);
             if(level.hasChunkAt(p) && level.getBlockState(p).is(MILL.get())) return p;
         }
         return null;
     }
-    boolean powered(){
+    boolean powered(){return drive()!=0;}
+    int drive(){
         for(Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos p=worldPosition.relative(d);
-            if(level.hasChunkAt(p) && level.getBlockState(p).is(WHEEL.get()) &&
-                level.getBlockEntity(p) instanceof Workshop wheel && wheel.flowing() &&
-                worldPosition.equals(wheel.driven())) return true;
+            if(!level.hasChunkAt(p)) continue;
+            BlockState s=level.getBlockState(p);
+            boolean wind=s.is(WIND.get());
+            if((wind || s.is(WHEEL.get())) && level.getBlockEntity(p) instanceof Workshop wheel &&
+                (wind ? wheel.obstruction()==null : wheel.flowing()) &&
+                worldPosition.equals(wheel.driven())) return wind ? 2 : 1;
         }
-        return false;
+        return 0;
     }
     String wheelInfo(){
-        if(!flowing())return "在水车正下方引入流动水，静止水源无效";
+        boolean wind=getBlockState().is(WIND.get());
+        if(wind) {
+            BlockPos blocked=obstruction();
+            if(blocked!=null)return "迎风面需宽 3 格、深 2 格净空 · 检查 "+blocked.toShortString();
+        } else if(!flowing())return "在水车正下方引入流动水，静止水源无效";
         var p=driven();
-        return p==null ? "水车转动中 · 同高度紧贴一台加工机" : "正在驱动加工机 · "+p.toShortString();
+        return p==null ? (wind?"风车":"水车")+"转动中 · 同高度紧贴一台加工机" : "正在驱动加工机 · "+p.toShortString();
     }
-    boolean grinding(){return items.getStackInSlot(0).is(Items.RAW_IRON);}
-    ItemStack product(){return grinding()?new ItemStack(Items.IRON_NUGGET,10):new ItemStack(GEAR.get());}
+    private MillRecipe current(){return MillRecipe.find(items.getStackInSlot(0));}
     int issue(){
-        if(items.getStackInSlot(0).isEmpty() || (!grinding() && items.getStackInSlot(1).isEmpty())) return 1;
-        ItemStack out=items.getStackInSlot(2), r=product();
-        if(!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out,r)||out.getCount()+r.getCount()>out.getMaxStackSize())) return 2;
-        return 0;
+        var plan=current();
+        if(plan==null || (plan.fitting && !items.getStackInSlot(1).is(FITTING.get())))return 1;
+        ItemStack out=items.getStackInSlot(2), r=plan.product();
+        if(!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out,r)||out.getCount()+r.getCount()>out.getMaxStackSize()))return 2;
+        return plan==MillRecipe.FINE && !powered()?3:0;
     }
     void crank(Player p){
         String hint=switch(issue()){
-            case 1 -> "右键侧面放料 · 木轴 + 铁件制齿，或单放粗铁研磨";
+            case 1 -> "右键侧面放料 · 木轴 + 铁件制齿，或单放粗铁、粗铜、小麦研磨";
             case 2 -> "请先取出成品";
+            case 3 -> "精密加工需要水车或风车直驱";
             default -> {
-                if(powered()) yield "水力直驱中";
+                if(powered()) yield drive()==2?"风力直驱中":"水力直驱中";
                 if(impulse==0){
-                    impulse=20;
+                    impulse=p.getOffhandItem().is(MITT.get())?80:20;
                     level.playSound(null,worldPosition,SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,.45f,.8f);
                 }
                 yield "手摇加工 "+progress*100/CYCLE+"% · 按住右键持续驱动";
@@ -110,6 +163,10 @@ final class Workshop extends BlockEntity implements MenuProvider {
             if(s.getValue(Machine.MOVING)) angle=(angle+speed())%360;
             return;
         }
+        if(s.is(WIND.get())){
+            moving(s,obstruction()==null);
+            return;
+        }
         if(s.is(WHEEL.get())){
             moving(s,flowing());
             return;
@@ -118,19 +175,29 @@ final class Workshop extends BlockEntity implements MenuProvider {
         if(impulse>0) impulse--;
         moving(s,active);
         if(!active)return;
-        String next=grinding()?"grind":"gear";
-        if(!recipe.equals(next)){recipe=next;progress=0;}
+        var plan=current();
+        if(!recipe.equals(plan.key)){recipe=plan.key;progress=0;}
         setChanged();
-        if(++progress<CYCLE)return;
+        progress+=rotor.isEmpty()?1:2;
+        if(progress<CYCLE)return;
         progress=0;
-        ItemStack r=product();
-        if(!grinding()) items.extractItem(1,1,false);
+        ItemStack r=plan.product();
+        if((plan==MillRecipe.GEARS || plan==MillRecipe.FINE) && operator!=null && l instanceof ServerLevel server) {
+            Research data=Research.of(server);
+            Research.Team team=data.get(operator,server.getServer().overworld().getGameTime());
+            if(plan==MillRecipe.GEARS)data.mark(team,GuideBook.GEAR_MADE);
+            else if(!team.machined && Plans.usable(team.known,Plans.MACHINING)){
+                team.machined=true;
+                data.setDirty();
+            }
+        }
+        if(plan.fitting) items.extractItem(1,1,false);
         items.extractItem(0,1,false);
         r.grow(items.getStackInSlot(2).getCount());
         items.setStackInSlot(2,r);
         l.playSound(null,worldPosition,SoundEvents.ANVIL_USE,SoundSource.BLOCKS,.32f,1.4f);
     }
-    float speed(){return getBlockState().is(WHEEL.get())?3f:12f;}
+    float speed(){return getBlockState().is(WIND.get())?5f:getBlockState().is(WHEEL.get())?3f:12f;}
     private void moving(BlockState s,boolean active){
         if(s.getValue(Machine.MOVING)!=active)
             level.setBlock(worldPosition,s.setValue(Machine.MOVING,active),2);
