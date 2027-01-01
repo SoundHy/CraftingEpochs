@@ -1,0 +1,109 @@
+{
+  "Hotkeys": {
+    "sort_inventory": {
+      "main": {
+        "keys": "G"
+      }
+    },
+    "open_config_menu": {
+      "main": {
+        "keys": "LEFT_ALT,C"
+      }
+    },
+    "reload_custom_configs": {
+      "main": {
+        "keys": "LEFT_ALT,Y"
+      }
+    },
+    "move_all_items": {
+      "main": {
+        "keys": "LEFT_ALT,T"
+      }
+    },
+    "throw_all_items": {
+      "main": {
+        "keys": ""
+      }
+    },
+    "open_gui_editor": {
+      "main": {
+        "keys": "LEFT_ALT,J"
+      }
+    },
+    "apply_profile": {
+      "main": {
+        "keys": "LEFT_ALT,H"
+      }
+    },
+    "prev_profile": {
+      "main": {
+        "keys": "LEFT_ALT,X"
+      }
+    },
+    "next_profile": {
+      "main": {
+        "keys": "LEFT_ALT,Z"
+      }
+    },
+    "save_as_profile": {
+      "main": {
+        "keys": "LEFT_ALT,P"
+      }
+    },
+    "profile_1": {
+      "main": {
+        "keys": "LEFT_ALT,1"
+      }
+    },
+    "profile_2": {
+      "main": {
+        "keys": "LEFT_ALT,2"
+      }
+    },
+    "profile_3": {
+      "main": {
+        "keys": "LEFT_ALT,3"
+      }
+    },
+    "profile_4": {
+      "main": {
+        "keys": "LEFT_ALT,4"
+      }
+    },
+    "profile_5": {
+      "main": {
+        "keys": "LEFT_ALT,5"
+      }
+    },
+    "profile_6": {
+      "main": {
+        "keys": "LEFT_ALT,6"
+      }
+    },
+    "profile_7": {
+      "main": {
+        "keys": "LEFT_ALT,7"
+      }
+    },
+    "profile_8": {
+      "main": {
+        "keys": "LEFT_ALT,8"
+      }
+    },
+    "profile_9": {
+      "main": {
+        "keys": "LEFT_ALT,9"
+      }
+    },
+    "profile_10": {
+      "main": {
+        "keys": "LEFT_ALT,0"
+      }
+    }
+  },
+  "Features": {
+    "enable_auto_refill": {
+      "value": false
+    }
+  }
+}

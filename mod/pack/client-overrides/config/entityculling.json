@@ -1,0 +1,15 @@
+{
+  "configVersion": 9,
+  "safeMode": true,
+  "tickCulling": false,
+  "blockEntityWhitelist": [
+    "betterend:eternal_pedestal",
+    "botania:falling_star",
+    "botania:flame_ring",
+    "botania:magic_missile",
+    "craftingepochs:workshop",
+    "create:hose_pulley",
+    "create:rope_pulley",
+    "minecraft:beacon"
+  ]
+}

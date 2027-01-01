@@ -130,7 +130,7 @@ def build(root,write):
     hamlet().save(base,'river_hamlet')
     generation(write,base,'river_hamlet',['plains','sunflower_plains','meadow','taiga','savanna','forest'],23,950226,-1)
     pump().save(base,"old_pump")
-    generation(write,base,"old_pump",["plains","meadow","taiga","savanna","forest","windswept_forest","stony_peaks"],28,950227,-1)
+    generation(write,base,"old_pump",["river","beach","stony_shore","ocean","lukewarm_ocean","warm_ocean","cold_ocean"],24,950227,-2)
 def pump():
     s=Site(17,10,17)
     s.fill(0,0,0,16,1,16,'deepslate_tiles')

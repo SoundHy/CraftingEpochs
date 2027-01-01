@@ -50,6 +50,8 @@ public final class Epochs {
     static final DeferredBlock<TrailMarker> SIGNAL = BLOCKS.register("signal_torch",()->new TrailMarker(true));
     static { ITEMS.registerSimpleBlockItem(FLAG); ITEMS.registerSimpleBlockItem(SIGNAL); }
     static final DeferredItem<FieldKit> HOOK=ITEMS.registerItem("hook",p->new FieldKit(p,FieldKit.Kind.HOOK,128));
+    static final DeferredItem<SwingHook> SWING_HOOK=ITEMS.registerItem("swing_hook",p->new SwingHook(p,false));
+    static final DeferredItem<SwingHook> REEL_HOOK=ITEMS.registerItem("reel_hook",p->new SwingHook(p,true));
     static final DeferredItem<FieldKit> THERMAL=ITEMS.registerItem("thermal",p->new FieldKit(p,FieldKit.Kind.THERMAL,192));
     static final DeferredItem<FieldKit> RECALL=ITEMS.registerItem("recall",p->new FieldKit(p,FieldKit.Kind.RECALL,32));
     static final DeferredItem<Gear> HUNTER_CHESTPLATE=ITEMS.registerItem("hunter_chestplate",p->new Gear(p,Gear.Role.HUNTER,ArmorItem.Type.CHESTPLATE));
@@ -102,8 +104,10 @@ public final class Epochs {
     static final DeferredItem<TrailDrink> JUICE=ITEMS.registerItem("berry_drink",p->new TrailDrink(p,false));
     static final DeferredItem<TrailMeal> RATION = ITEMS.registerItem("ration",p->new TrailMeal(p,false));
     static final DeferredItem<TrailMeal> STEW = ITEMS.registerItem("miner_stew",p->new TrailMeal(p,true));
-    static final DeferredItem<Item> DRAWING = ITEMS.registerSimpleItem("machining_notes");
-    static final DeferredItem<Item> RELIC = ITEMS.registerSimpleItem("tide_rotor",new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> DRAWING = material("machining_notes",
+            "在研发台或便携终端录入，学会机械加工","掌握水力或风力后可装配精密坯件","精密坯件 + 铁件 → 直驱加工机 → 精密件");
+    static final DeferredItem<Item> RELIC = described("tide_rotor",new Item.Properties().stacksTo(1),
+            "加工机耗时减半，仍需动力","放在背包里，在加工机面板点击装回澜轮","可拆卸，无法制造");
     static final DeferredItem<GuideBook> GUIDE=ITEMS.registerItem("field_guide",GuideBook::new,new Item.Properties().stacksTo(1));
     static final DeferredItem<TerminalItem> TERMINAL = ITEMS.registerItem("terminal",TerminalItem::new,new Item.Properties().stacksTo(1));
     static final Supplier<MenuType<CraftMenu>> CRAFT_MENU=MENUS.register("craft_station",()->IMenuTypeExtension.create(CraftMenu::new));
@@ -123,13 +127,16 @@ public final class Epochs {
     static final Supplier<MenuType<BenchMenu>> MENU = MENUS.register("workshop",
         () -> IMenuTypeExtension.create(BenchMenu::new));
 
-    private static DeferredItem<Item> material(String name,String hint){
+    private static DeferredItem<Item> material(String name,String... hints){
+        return described(name,new Item.Properties(),hints);
+    }
+    private static DeferredItem<Item> described(String name,Item.Properties properties,String... hints){
         return ITEMS.registerItem(name,props->new Item(props){
             @Override public void appendHoverText(ItemStack stack,TooltipContext context,
                     java.util.List<net.minecraft.network.chat.Component> lines,TooltipFlag flag){
-                lines.add(net.minecraft.network.chat.Component.literal(hint));
+                for(var hint:hints)lines.add(net.minecraft.network.chat.Component.literal(hint));
             }
-        });
+        },properties);
     }
     private static DeferredBlock<Machine> machine(String id) {
         var block = BLOCKS.register(id, () -> new Machine());

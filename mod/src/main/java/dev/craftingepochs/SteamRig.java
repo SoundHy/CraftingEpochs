@@ -43,11 +43,11 @@ final class SteamRig extends Block {
         lines.add(Component.literal("铜管右键试压 10 秒 · 亮灯取件"));
         lines.add(Component.literal("完成后拆下空锅炉，装在门楼顶中央"));
     }
-    static boolean hot(ServerLevel level,BlockPos pos){
+    static boolean hot(Level level,BlockPos pos){
         BlockState below=level.getBlockState(pos.below());
         return below.is(Blocks.FURNACE) && below.getValue(AbstractFurnaceBlock.LIT);
     }
-    static boolean water(ServerLevel level,BlockPos pos){
+    static boolean water(Level level,BlockPos pos){
         for(Direction d:Direction.Plane.HORIZONTAL){
             var neighbour=pos.relative(d);
             if(!level.hasChunkAt(neighbour))continue;

@@ -1,0 +1,11 @@
+{
+  "general": {
+    "hideFromGUIs": true,
+    "hideFromTabList": true,
+    "itemModNameTooltip": false
+  },
+  "overlay": {
+    "overlayScale": 0.85,
+    "animation": false
+  }
+}

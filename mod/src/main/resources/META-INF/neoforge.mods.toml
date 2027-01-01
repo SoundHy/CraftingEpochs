@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="craftingepochs"
-version="0.20.0-dev"
+version="0.21.0-dev"
 displayName="工艺纪元 · Crafting Epochs"
 description="T0 河谷工坊 · 百工之门与蒸汽河谷远征开发版"
 [[dependencies.craftingepochs]]

@@ -19,7 +19,7 @@ final class ServicePanel {
             g.fill(49,75,49+(int)(222L*left/max),78,0xff67bea4);
             var cost=q.cost();
             g.renderItem(new ItemStack(cost.item()),23,87);
-            g.drawString(f,"修满需 "+cost.label()+" × "+cost.count()+"   背包有 "+cost.have(bag),49,91,q.ok()?MINT:0xffff9888,false);
+            g.drawString(f,"修满需 "+cost.label()+" × "+cost.count()+"   随身共 "+cost.have(bag),49,91,q.ok()?MINT:0xffff9888,false);
         }
         g.drawString(f,"保留原有名称、附魔和属性",49,106,PAPER,false);
         return q.ok();

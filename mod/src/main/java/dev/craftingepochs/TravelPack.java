@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -21,14 +22,31 @@ import net.neoforged.neoforge.registries.*;
 final class TravelPack extends Item {
     static final DeferredRegister<AttachmentType<?>> TYPES=DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES,Epochs.ID);
     static final Supplier<AttachmentType<Integer>> SIZE=TYPES.register("pack_size",()->
-        AttachmentType.builder(()->0).serialize(Codec.intRange(0,54)).copyOnDeath().build());
+        AttachmentType.builder(()->0).serialize(Codec.intRange(0,54)).copyOnDeath()
+            .sync((owner,viewer)->owner==viewer,ByteBufCodecs.VAR_INT).build());
     static final Supplier<AttachmentType<ItemContainerContents>> CONTENTS=TYPES.register("pack_contents",()->
-        AttachmentType.builder(()->ItemContainerContents.EMPTY).serialize(ItemContainerContents.CODEC).copyOnDeath().build());
+        AttachmentType.builder(()->ItemContainerContents.EMPTY).serialize(ItemContainerContents.CODEC).copyOnDeath()
+            .sync((owner,viewer)->owner==viewer,ItemContainerContents.STREAM_CODEC.map(value->value,TravelPack::materialSummary)).build());
+
+    // Recipe previews only need item types and counts. Never send nested inventories or book data here.
+    static ItemContainerContents materialSummary(ItemContainerContents contents){
+        var summary=new java.util.ArrayList<ItemStack>();
+        for(var stack:contents.nonEmptyItems()){
+            if(!Plans.Cost.plainIngredient(stack))continue;
+            summary.add(new ItemStack(stack.getItem(),stack.getCount()));
+        }
+        return ItemContainerContents.fromItems(summary);
+    }
+    static ItemContainerContents materials(Player p){
+        if(!p.hasData(CONTENTS) || !p.hasData(SIZE))return ItemContainerContents.EMPTY;
+        int size=p.getData(SIZE);
+        return size==27 || size==54?p.getData(CONTENTS):ItemContainerContents.EMPTY;
+    }
 
     TravelPack(Properties props){super(props);}
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){
         lines.add(Component.literal("潜行右键安装 · T0 27 格 / T1 54 格"));
-        lines.add(Component.literal("从便携终端打开个人行囊"));
+        lines.add(Component.literal("制作、研究和维修可直接使用行囊材料"));
     }
     static String install(Player p,ItemStack kit){
         int size=p.getData(SIZE);

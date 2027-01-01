@@ -116,6 +116,10 @@ final class TechTree {
         if(!dragged&&id>=0)select(id);
         return true;
     }
+    ItemStack lookup(int x,int y){
+        var p=product(x,y);
+        return p==null?ItemStack.EMPTY:new ItemStack(p.result());
+    }
     private Product product(int x,int y){
         if(x<157||x>=290||y<43||y>=115)return null;
         int idx=(y-43)/18*7+(x-157)/19;

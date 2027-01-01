@@ -3,6 +3,7 @@ package dev.craftingepochs;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Inventory;
 import static dev.craftingepochs.TerminalMenu.*;
 import static dev.craftingepochs.BenchScreen.*;
@@ -11,6 +12,11 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private int confirm=-1;
     private int page=-1;
     private final CatalogPanel catalog;
+    ItemStack lookup(int x,int y){
+        if(map!=null)return ItemStack.EMPTY;
+        if(page==TREE)return tree.lookup(x,y);
+        return page==CATALOG?catalog.lookup(x,y):ItemStack.EMPTY;
+    }
     private static final int CATALOG=150,TREE=151,TEAM=152,BACK=153;
     private final TechTree tree;
     private String tip;
@@ -94,7 +100,7 @@ final class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         super.render(g,x,y,f);
         renderTooltip(g,x,y);
         if(page==CATALOG)catalog.tip(g,x,y);
-        if(tip!=null)g.renderTooltip(font,Component.literal(tip),x,y);
+        if(tip!=null)CatalogPanel.hint(g,font,tip,x,y);
     }
     private void drawTools(GuiGraphics g,int mx,int my){
         button(g,9,7,72,BACK,"返回终端",mx,my);

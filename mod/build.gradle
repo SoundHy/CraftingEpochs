@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.151'
 }
 group = 'dev.craftingepochs'
-version = '0.20.0-dev'
+version = '0.21.0-dev'
 base.archivesName = 'CraftingEpochs-1.21.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
@@ -24,4 +24,53 @@ tasks.named('jar') {
     exclude '**/WorkshopTests*.class', 'data/craftingepochs/structure/test_room.nbt'
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+}
+
+// Only the optional plugin entry points link these APIs. Neither is required by the mod.
+repositories {
+    ivy {
+        url = uri("https://cdn.modrinth.com/data/nvQzSEkH/versions/eYz2YBGT/")
+        patternLayout { artifact "[artifact]-[revision].[ext]" }
+        metadataSources { artifact() }
+        content { includeGroup "craftingepochs.jade" }
+    }
+    ivy {
+        url = uri("https://cdn.modrinth.com/data/u6dRKJwZ/versions/lhIWIHoe/")
+        patternLayout { artifact "[artifact]-[revision].[ext]" }
+        metadataSources { artifact() }
+        content { includeGroup "craftingepochs.optional" }
+    }
+}
+dependencies {
+    compileOnly providers.gradleProperty('jadeJar').isPresent() ?
+        files(providers.gradleProperty('jadeJar').get()) :
+        'craftingepochs.jade:Jade-1.21.1-NeoForge:15.10.6'
+    compileOnly providers.gradleProperty('jeiJar').isPresent() ?
+        files(providers.gradleProperty('jeiJar').get()) :
+        'craftingepochs.optional:jei-1.21.1-neoforge:19.37.0.362'
+}
+
+tasks.register('testPack', Zip) {
+    dependsOn jar
+    archiveFileName = "CraftingEpochs-T0-${project.version}.mrpack"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from('pack') { include 'modrinth.index.json', 'client-overrides/**' }
+    from(tasks.named('jar')) { into 'overrides/mods' }
+    from('PLAYTEST.html') { into 'client-overrides' }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    doFirst {
+        def manifest = new groovy.json.JsonSlurper().parse(file('pack/modrinth.index.json'))
+        assert manifest.versionId == project.version
+        assert manifest.dependencies.neoforge == '21.1.217'
+        assert file('PLAYTEST.html').getText('UTF-8').contains(project.version.toString())
+        assert !file('pack/client-overrides/options.txt').exists() : 'Do not replace player controls'
+        assert manifest.files*.path.toSet().size() == manifest.files.size()
+        manifest.files.each { dep ->
+            assert dep.path.startsWith('mods/') && dep.path.endsWith('.jar')
+            assert dep.hashes.sha512 ==~ /[0-9a-f]{128}/
+            assert dep.hashes.sha1 ==~ /[0-9a-f]{40}/
+            assert dep.downloads.every { it.startsWith('https://cdn.modrinth.com/') }
+        }
+    }
 }

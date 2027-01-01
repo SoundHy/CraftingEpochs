@@ -1,0 +1,10 @@
+{
+  "dev.craftingepochs.BenchScreen": {"ignore": true},
+  "dev.craftingepochs.BenchMenu": {"ignore": true},
+  "dev.craftingepochs.CraftScreen": {"ignore": true},
+  "dev.craftingepochs.CraftMenu": {"ignore": true},
+  "dev.craftingepochs.TerminalScreen": {"ignore": true},
+  "dev.craftingepochs.TerminalMenu": {"ignore": true},
+  "dev.craftingepochs.PlantScreen": {"ignore": true},
+  "dev.craftingepochs.PlantMenu": {"ignore": true}
+}

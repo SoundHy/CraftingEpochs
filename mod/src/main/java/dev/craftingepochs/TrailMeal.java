@@ -77,7 +77,6 @@ final class TrailMeal extends Item {
         return stew && result.isEmpty()?new ItemStack(Epochs.POT.get()):result;
     }
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){
-        lines.add(Component.literal(stew?"镐类方块挖掘速度 +25% · 吃完返还陶锅":"地面疾跑消耗约减半"));
-        lines.add(Component.literal("主餐 · 3 分钟 · 替换上一份主餐效果"));
+        lines.add(Component.literal(stew?"镐类方块挖掘速度提高 25%，持续 3 分钟":"地面疾跑消耗减半，持续 3 分钟"));
     }
 }

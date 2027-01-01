@@ -2,6 +2,7 @@ package dev.craftingepochs;
 
 import net.minecraft.world.item.*;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.tags.*;
 import net.minecraft.world.level.ItemLike;
 import static dev.craftingepochs.Epochs.*;
@@ -19,7 +20,7 @@ final class Plans {
     // Display prerequisite branches first while keeping existing archive indices stable.
     static final int[] STUDY_ORDER={0,1,2,3,POTTERY,4,5,MACHINING,CASTING,ORES,
         METALS,STRUCTURE,STEAM,GATE,MODULE,OPTIMIZE,LEATHER,PROVISIONS,SURVEY,CARGO,RESEARCH,ARMS,ARMOR,BASALT,ECHO,HARVEST};
-    static final String[] UNLOCK = {"便携终端","木轴","铁件","加工机、漏斗","直驱水车","直驱风车","精密坯件","门楼投影","蒸汽核心","陶锅、瓦、模、砖","手套、背包","主餐、饮品、餐桌","旗、火把、钩索","铜管","精矿提铜","轴承","工坊活塞","锅炉、调节件","仓库、投送站","加速、队列模块","猎刃、战锤","四套护具","隔热护板","回程锚","丰收台","原版工具节材"};
+    static final String[] UNLOCK = {"便携终端、装配台","木轴","铁件","加工机、漏斗","直驱水车","直驱风车","精密坯件","门楼投影","蒸汽核心","陶锅、瓦、模、砖","手套、背包","主餐、饮品、餐桌","旗、火把、钩索","铜管","精矿提铜","轴承","工坊活塞","锅炉、调节件","仓库、投送站","加速、队列模块","猎刃、战锤","四套护具","隔热护板","回程锚","丰收台","原版工具节材"};
     static boolean ready(int known, int tech) {
         if((tech==STRUCTURE || tech==GATE) && !usable(known,MACHINING))return false;
         if (tech == MACHINING) return (known & ((1<<4)|(1<<5))) != 0;
@@ -34,13 +35,28 @@ final class Plans {
     record Cost(ItemLike item, TagKey<Item> tag, int count, String label) {
         boolean match(ItemStack stack) {
             if(tag!=null)return stack.is(tag);
-            if(!stack.is(item.asItem()))return false;
+            return stack.is(item.asItem()) && plainIngredient(stack);
+        }
+        static boolean plainIngredient(ItemStack stack){
             // Never auto-consume a bound compass, named or enchanted rod etc.
-            if(item==Items.COMPASS || item==Items.FISHING_ROD)
-                return ItemStack.isSameItemSameComponents(stack,item.asItem().getDefaultInstance());
+            if(stack.is(Items.COMPASS) || stack.is(Items.FISHING_ROD))
+                return ItemStack.isSameItemSameComponents(stack,stack.getItem().getDefaultInstance());
             return true;
         }
-        int have(Container bag) {
+        int packed(Container bag){
+            if(!(bag instanceof Inventory inv))return 0;
+            int total=0;
+            for(var stack:TravelPack.materials(inv.player).nonEmptyItems())
+                if(match(stack))total+=stack.getCount();
+            return total;
+        }
+        ItemStack first(Inventory bag){
+            for(var stack:bag.items)if(match(stack))return stack;
+            for(var stack:TravelPack.materials(bag.player).nonEmptyItems())if(match(stack))return stack;
+            return ItemStack.EMPTY;
+        }
+        int have(Container bag){return inSlots(bag)+packed(bag);}
+        int inSlots(Container bag) {
             int have = 0;
             for (int i=0; i<Math.min(36,bag.getContainerSize()); i++) {
                 ItemStack stack = bag.getItem(i);
@@ -121,6 +137,9 @@ final class Plans {
         }
         WorkSite site(){return WorkSite.forPlan(this);}
         String use(){
+            if(result==ASSEMBLY_BLOCK)return "组装零部件、机械与钩索";
+            if(result==SWING_HOOK)return "按住右键悬挂，移动摆荡";
+            if(result==REEL_HOOK)return "悬挂时滚轮收放绳索";
             if(result==FORGE_BLOCK)return "锻打铁件、工具、装备";
             if(result==OVEN_BLOCK)return "用煤或木炭烤制";
             if(result==KETTLE_BLOCK)return "放在点燃的营火上";
@@ -137,6 +156,8 @@ final class Plans {
             if(result==FLAG||result==SIGNAL)return "地图定位标记";
             if(result==RATION)return "疾跑节省饥饿";
             if(result==STEW)return "加速挖矿";
+            if(result==TEA)return "每 5 秒恢复半颗心，持续 30 秒";
+            if(result==JUICE)return "游泳速度提高 25%，持续 60 秒";
             if(result==PACK)return "行囊扩容";
             if(result==WRENCH)return "旋转机器朝向";
             if(result==TERRACE)return "万谷梯田农业奇观";
@@ -171,6 +192,7 @@ final class Plans {
         }
         boolean optimized(int known){return discount!=null && usable(known,OPTIMIZE);}
         Cost[] costs(int known){return optimized(known)?discount:base;}
+        boolean upgrade(){return smithing() || result==SWING_HOOK || result==REEL_HOOK;}
         boolean smithing(){return category==Category.VANILLA && base.length==3 && base[2].item()==Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE;}
         boolean retained(Cost cost,int known){
             return optimized(known) && (smithing() && cost.item()==Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE
@@ -179,11 +201,11 @@ final class Plans {
         boolean canMake(Container bag,int known){
             if(!available(known))return false;
             for(var cost:costs(known))if(cost.have(bag)<cost.count())return false;
-            return !smithing() || base[0].have(bag)==1;
+            return !upgrade() || base[0].have(bag)==1;
         }
-        int batches(net.minecraft.world.entity.player.Inventory bag,int known){
-            if(!canMake(bag,known))return 0;
-            if(smithing())return 1;
+        int batches(Inventory bag,int known){
+            if(site().kitchen() || !canMake(bag,known))return 0;
+            if(upgrade())return MaterialOrder.prepare(bag,this,known,1)==null?0:1;
             int limit=64;
             for(var c:costs(known))if(!retained(c,known))limit=Math.min(limit,c.have(bag)/c.count());
             // Limit bulk work to existing space. A single craft can use a slot freed by payment.
@@ -194,30 +216,23 @@ final class Plans {
                 if(slot.isEmpty())space+=output.getMaxStackSize();
                 else if(ItemStack.isSameItemSameComponents(slot,output))space+=slot.getMaxStackSize()-slot.getCount();
             }
-            return Math.min(limit,Math.max(1,space/count));
+            int runs=Math.min(limit,Math.max(1,space/count));
+            // If only the pack pays, the main inventory may not gain any free slots.
+            if(space<count && MaterialOrder.prepare(bag,this,known,1)==null)return 0;
+            return runs;
         }
-        int stackBatches(net.minecraft.world.entity.player.Inventory bag,int known){
+        int stackBatches(Inventory bag,int known){
             return Math.min(batches(bag,known),new ItemStack(result).getMaxStackSize()/count);
         }
-        boolean craft(net.minecraft.world.entity.player.Inventory bag,int known){
+        boolean craft(Inventory bag,int known){
             return craft(bag,known,0);
         }
-        boolean craft(net.minecraft.world.entity.player.Inventory bag,int known,int mode){
+        boolean craft(Inventory bag,int known,int mode){
             int limit=batches(bag,known);
-            int runs=switch(mode){case 0 -> 1; case BATCH_EIGHT -> 8; case BATCH_MAX -> limit; case BATCH_STACK -> stackBatches(bag,known); default -> 0;};
+            int runs=switch(mode){case 0 -> 1; case BATCH_EIGHT -> 8; case BATCH_MAX -> limit; case BATCH_STACK -> Math.min(limit,new ItemStack(result).getMaxStackSize()/count); default -> 0;};
             if(runs<1 || runs>limit)return false;
-            ItemStack output=new ItemStack(result,count);
-            if(smithing()){
-                for(int i=0;i<36;i++)if(base[0].match(bag.getItem(i))){
-                    output=bag.getItem(i).transmuteCopy(result,1);
-                    break;
-                }
-            }
-            for(int n=0;n<runs;n++)for(var cost:costs(known))if(!retained(cost,known))cost.take(bag);
-            if(result==HONEY_LOAF)bag.placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE,runs));
-            bag.setChanged();
-            for(int n=0;n<runs;n++)bag.placeItemBackInInventory(output.copy());
-            return true;
+            var order=MaterialOrder.prepare(bag,this,known,runs);
+            return order!=null && order.commit();
         }
     }
     static java.util.List<Product> workshopRecipes(){
@@ -231,7 +246,10 @@ final class Plans {
             new Product(Category.MATERIAL,3,"面粉",FLOUR,1,c(Items.WHEAT,1,"小麦")),
             new Product(Category.MATERIAL,3,"铜精砂",GRIT,2,c(Items.RAW_COPPER,1,"粗铜")),
             new Product(Category.MATERIAL,3,"铁粒",Items.IRON_NUGGET,10,c(Items.RAW_IRON,1,"粗铁")),
-            new Product(Category.MATERIAL,MACHINING,"精密件",PRECISION,1,c(BLANK,1,"精密坯件"),fit(1)));
+            new Product(Category.MATERIAL,MACHINING,"精密件",PRECISION,1,c(BLANK,1,"精密坯件"),fit(1)),
+            new Product(Category.INDUSTRY,0,"手工装配台",ASSEMBLY_BLOCK,1,c(Items.CRAFTING_TABLE,1,"工作台"),logs(2)),
+            new Product(Category.EQUIPMENT,METALS,"摆荡钩索",SWING_HOOK,1,c(HOOK,1,"攀登钩索"),bearing(1),thread(2)),
+            new Product(Category.EQUIPMENT,STRUCTURE,"卷扬钩索",REEL_HOOK,1,c(SWING_HOOK,1,"摆荡钩索"),precision(1),gear(2)));
     }
     static final Product[] MAKE = ToolPlans.expand(new Product[]{
         new Product(Category.MATERIAL,1,"木轴",SHAFT,4,logs(1)),
@@ -303,7 +321,7 @@ final class Plans {
     }
     // Costs within each plan use non-overlapping ingredient sets.
     static boolean pay(Container bag, Cost[] costs) {
-        for (var cost : costs) if (cost.have(bag) < cost.count()) return false;
+        for (var cost : costs) if (cost.inSlots(bag) < cost.count()) return false;
         for (var cost : costs) cost.take(bag);
         bag.setChanged();
         return true;
