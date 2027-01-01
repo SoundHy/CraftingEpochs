@@ -1,13 +1,13 @@
 {
   "type": "minecraft:jigsaw",
   "biomes": [
-    "minecraft:plains",
-    "minecraft:meadow",
-    "minecraft:taiga",
-    "minecraft:savanna",
-    "minecraft:forest",
-    "minecraft:windswept_forest",
-    "minecraft:stony_peaks"
+    "minecraft:river",
+    "minecraft:beach",
+    "minecraft:stony_shore",
+    "minecraft:ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:warm_ocean",
+    "minecraft:cold_ocean"
   ],
   "step": "surface_structures",
   "spawn_overrides": {},
@@ -15,7 +15,7 @@
   "start_pool": "craftingepochs:old_pump",
   "size": 1,
   "start_height": {
-    "absolute": -1
+    "absolute": -2
   },
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "max_distance_from_center": 40,
