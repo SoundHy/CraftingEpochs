@@ -101,7 +101,7 @@ for name,fixed,moving in [('desk',desk,[]),('mill',mill,crank),('wheel',wheel,ro
     model('item/'+name,fixed+moving)
     write('blockstates/'+name,{'variants':{'facing='+d:{'model':mod+':block/'+name,'y':i*90} for i,d in enumerate(['north','east','south','west'])}})
     write('loot_table/blocks/'+name,{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':mod+':'+name}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]},root/'data'/mod)
-for lang,strings in [('zh_cn',['手工业研发台','手摇加工机','直驱水车','直驱风车','木轴','铁件','传动齿轮','精密坯件','精密件','蒸汽工业核心模块','便携研发终端','机械加工图纸','回澜轮']),('en_us',['Workshop Desk','Hand Mill','Waterwheel','Windmill','Wooden Shaft','Iron Fitting','Drive Gear','Machining Blank','Precision Part','Steam Industrial Core','Research Terminal','Machining Notes','Tide Rotor'])]:
+for lang,strings in [('zh_cn',['手工业研发台','手摇加工机','直驱水车','直驱风车','木轴','铁件','传动齿轮','精密坯件','精密件','蒸汽工业核心模块','便携研发终端','精密坯件工艺图纸','回澜轮']),('en_us',['Workshop Desk','Hand Mill','Waterwheel','Windmill','Wooden Shaft','Iron Fitting','Drive Gear','Machining Blank','Precision Part','Steam Industrial Core','Research Terminal','Machining Plan · Precision Blank','Tide Rotor'])]:
     write('lang/'+lang,{('block.' if i<4 else 'item.')+mod+'.'+k:strings[i] for i,k in enumerate(['desk','mill','wheel','windmill','shaft','fitting','gear','blank','precision','steam_core','terminal','machining_notes','tide_rotor'])})
 write('recipe/desk',{'type':'minecraft:crafting_shapeless','ingredients':[{'item':'minecraft:crafting_table'},{'item':'minecraft:iron_ingot'},{'tag':'minecraft:planks'},{'tag':'minecraft:planks'}],'result':{'id':mod+':desk','count':1}},root/'data'/mod)
 write('neoforge/loot_modifiers/global_loot_modifiers',{'replace':False,'entries':[mod+':archives']},root/'data')
@@ -214,7 +214,10 @@ for state,face in [('empty','iron'),('active','teal'),('done','paper')]:
     model('block/steam_rig_'+state,rig+[box(face,5,5,0,11,10,16),box('brass',7,6,0,9,9,16)])
 write('models/item/steam_rig',{'parent':mod+':block/steam_rig_empty'})
 write('blockstates/steam_rig',{'variants':{'step='+str(i):{'model':mod+':block/steam_rig_'+('empty' if i==0 else 'done' if i==11 else 'active')} for i in range(12)}})
-write('loot_table/blocks/steam_rig',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':mod+':steam_rig'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]},root/'data'/mod)
+rig_id=mod+':steam_rig'
+retain_test=dict(function='minecraft:copy_state',block=rig_id,properties=['tested'],
+    conditions=[dict(condition='minecraft:block_state_property',block=rig_id,properties={'tested':'true'})])
+write('loot_table/blocks/steam_rig',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':rig_id,'functions':[retain_test]}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]},root/'data'/mod)
 write('recipe/fire_mold',{'type':'minecraft:smelting','category':'misc','ingredient':{'item':mod+':raw_mold'},
                          'result':{'id':mod+':mold'},'experience':0.3,'cookingtime':200},root/'data'/mod)
 for i,lang in enumerate(['zh_cn','en_us']):
@@ -326,6 +329,10 @@ equipment('artisan_mitt','工匠手套','Artisan Mitt',[box('wood',3,3,6,11,13,1
     box('brass',2,2,5,12,5,11),box('oak',4,6,5,10,9,6)])
 equipment('hook','攀登钩索','Grappling Hook',[box('wood',4,1,5,12,6,11),box('brass',6,2,4,10,5,12),
     box('iron',7,6,7,9,15,9),box('iron',3,8,7,13,10,9),box('iron',2,9,7,4,13,9),box('iron',12,9,7,14,13,9)])
+for key,zh,en,tone in [('swing_hook','摆荡钩索','Swing Hook','brass'),('reel_hook','卷扬钩索','Reel Hook','teal')]:
+    equipment(key,zh,en,[box(tone,4,1,5,12,6,11),box('paper',6,2,4,10,5,12),
+        box('iron',7,6,7,9,15,9),box(tone,3,8,7,13,10,9),box('iron',2,9,7,4,13,9),box('iron',12,9,7,14,13,9)]
+        +([box('brass',11,2,6,14,4,8),box('iron',13,2,7,15,7,9)] if key=='reel_hook' else []))
 equipment('thermal','隔热护板','Basalt Heat Guard',frame('iron',2,14)+[box('wood',4,4,7,12,12,9),box('brass',6,5,6,10,11,10)])
 equipment('recall','回程锚','Chorus Anchor',frame('teal',2,14)+[box('iron',5,5,5,11,11,11),
     box('paper',7,7,4,9,9,12),box('brass',7,1,7,9,15,9)])
@@ -371,6 +378,29 @@ for lang,title in [('zh_cn','工艺纪元·工匠手册'),('en_us',"Crafting Epo
     }
     for key, (zh, en) in tabs.items():
         strings['itemGroup.'+mod+'.'+key] = '工艺纪元 · '+zh if lang=='zh_cn' else 'Crafting Epochs · '+en
+    write('lang/'+lang,strings)
+
+# Keep movement controls and gateway names when regenerating assets.
+for lang,extra in {
+    "zh_cn": {
+        "block.craftingepochs.valley_portal": "河谷传送门",
+        "block.craftingepochs.gate_frame": "门楼框架",
+        "config.jade.plugin_craftingepochs.workshop": "工坊设备状态",
+        "key.craftingepochs.pack": "打开个人行囊",
+        "key.craftingepochs.map": "打开远征地图",
+        "key.categories.craftingepochs": "工艺纪元"
+    },
+    "en_us": {
+        "block.craftingepochs.valley_portal": "Valley Portal",
+        "block.craftingepochs.gate_frame": "Sealed Gate Frame",
+        "config.jade.plugin_craftingepochs.workshop": "Workshop status",
+        "key.craftingepochs.pack": "Open pack",
+        "key.craftingepochs.map": "Open map",
+        "key.categories.craftingepochs": "Crafting Epochs"
+    }
+}.items():
+    strings=json.loads((assets/'lang'/(lang+'.json')).read_text('utf8'))
+    strings.update(extra)
     write('lang/'+lang,strings)
 
 import workstation_assets
