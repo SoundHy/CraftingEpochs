@@ -44,7 +44,7 @@ final class FieldTools {
         if(index<0 || index>=LIST.size())return "无此工具";
         Product plan=LIST.get(index).plan;
         if(!plan.available(known))return "请先研究"+TECH[plan.tech()];
-        if(!plan.craft(bag,known,mode))return "请检查材料和待升级工具，未扣料";
+        if(!plan.craft(bag,known,mode))return "请检查材料、背包空间和待升级工具，未扣料";
         return "已制作"+plan.name();
     }
     record Quote(String info,Cost cost,boolean ok){}
@@ -68,6 +68,7 @@ final class FieldTools {
         // Repair-only gear is deliberately excluded from portable manufacturing.
         for(var p:MAKE)if(p.category()==Category.EQUIPMENT && target.is(p.result().asItem())){
             if(!p.available(known))return new Quote("请先研究"+TECH[p.tech()],null,false);
+            if(target.getItem() instanceof SwingHook)return price(target,bag,iron(1),64,3);
             var first=p.base()[0];
             return price(target,bag,unit(first),Math.ceilDiv(target.getMaxDamage(),3),Math.max(1,first.count()-1));
         }
@@ -87,7 +88,7 @@ final class FieldTools {
     static String repair(Inventory bag,int known,ItemStack target){
         var q=quote(target,bag,known);
         if(!q.ok())return q.info();
-        q.cost().take(bag);
+        if(!MaterialOrder.pay(bag,q.cost()))return "材料不足，未修理";
         target.setDamageValue(0);
         bag.setChanged();
         return "已修满"+target.getHoverName().getString();

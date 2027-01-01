@@ -22,7 +22,7 @@ final class GuideScreen extends Screen {
             "开科技树，交 2 原木、4 圆石。","完成后在配方页选「工业」。",
             "1 原木、1 铜锭、1 纸制作终端。","手册丢失可用纸和木板补做。"},DESK,BASIC,TERMINAL),
         new Chapter("研发与制造",Epochs.TERMINAL,new String[]{
-            "工作台加两原木合成手工装配台。","基础工艺后在装配台造工匠锻造台。",
+            "研发台用工作台和两原木做装配台。","基础工艺后在装配台造工匠锻造台。",
             "学木材加工，装配台制木轴。","学基础冶金，锻造台打铁件。",
             "交木轴和铁件，研究机械传动。","研发台查配方，点设备名追踪材料。"},WOOD,SHAFT,IRON,FITTING,TRANSMISSION),
         new Chapter("首枚齿轮",Epochs.GEAR,new String[]{
@@ -47,7 +47,7 @@ final class GuideScreen extends Screen {
             "带核心在「时代晋升」点火。","走进自己的门，前往蒸汽河谷。"},DOOR,CORE,IGNITION),
         new Chapter("远行准备",Epochs.PACK,new String[]{
             "皮革缝制解锁旅行背包。右键终端，","点个人行囊存取，点团队管理组队。",
-            "装配台做陶制烤炉，烤干粮要煤。","锻造台做铁锅，放点燃的营火上。",
+            "选配方后手动放料，烤炉右槽放煤。","锻造台做铁锅，放点燃的营火上。",
             "野外测绘解锁路标旗帜与信号火把。","右键旗帜改名，在终端地图上查看。"},PACK,MEAL,MAP),
         new Chapter("村庄遗物",Epochs.RELIC,new String[]{
             "村庄宝箱可能有图纸，交终端录入，","或自行研究。矿井和地牢可找回澜轮。",
@@ -60,6 +60,7 @@ final class GuideScreen extends Screen {
     };
     private static final int W=308,H=220,MAIN=7;
     private static int tracked=-1;
+    static boolean tracking(){return tracked>=0;}
     private static long progress;
     private int page;
     private boolean more,standalone;
@@ -72,7 +73,7 @@ final class GuideScreen extends Screen {
             case 0 -> new String[]{
                 "便携终端 · 邀请队友","双方在线时打开协作，刷新并邀请。",
                 "对方确认后，大家共享队长的科技、","研发队列和遗物库。离队恢复原档。",
-                "装配台造机械，研发台装模块。","维修页放入装备，背包留好维修材料。"};
+                "装配台造机械，研发台装模块。","装配、研究和维修可用行囊材料。"};
             case 1 -> new String[]{
                 "机械传动后学工坊管理。队长手持","模块右键研发台，全队共享效果。",
                 "加速模块让剩余时间减半。队列模块","能再预付一项，预付扣料且不可取消。",
@@ -98,13 +99,13 @@ final class GuideScreen extends Screen {
                 "每人一座。用扳手潜行右键两次","拆下门顶锅炉，换位置免费点火。",
                 "走进河谷的门回家，地图上有标记。","遇险可输入 /ce_return。"};
             case 7 -> new String[]{
-                "背包里有终端时，B 开行囊，M 看地图。","用钩索对准实心面，落地仍需防摔。",
+                "背包里有终端时，B 开行囊，M 看地图。","摆荡钩索按住右键，卷扬可收放。",
                 "兵器锻造解锁猎刃背刺和战锤破甲。","护具制作后，猎人吸引牲畜，游侠",
                 "强化弓弩，骑士抗击退，轻装跑得快。","吃干粮利于疾跑，炖肉加速挖矿。"};
             case 8 -> new String[]{
                 "找青色玻璃顶的旧泵站。非和平难度","空手潜行右键铭牌开始，备好盾剑。",
                 "青色进水阀在先，铜色排水阀在后。","击败司阀者，背包留空格再点机芯。",
-                "场内全员确认归返，刷新守卫和补给。","每座仅一件回澜轮，不会随重置再生。"};
+                "归返后重置守卫和补给。沿水找泵站。","每座仅一件回澜轮，不会随重置再生。"};
             default -> new String[]{
                 "下界和末地沿用原版入口。仓库只收","准许的原料，不支持反向取物。",
                 "金属铸造后研究玄武岩隔热。","隔热护板放副手，火焰伤害减半。",

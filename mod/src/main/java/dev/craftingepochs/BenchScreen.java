@@ -27,6 +27,11 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         if(mill!=null)leftPos=Math.min((width-imageWidth)/2,width-imageWidth-(mill.help?MillPanel.WIDTH:0));
     }
     private final CatalogPanel catalog;
+    ItemStack lookup(int x,int y){
+        if(!menu.desk)return ItemStack.EMPTY;
+        if(tab==0)return tree.lookup(x,y);
+        return tab==1?catalog.lookup(x,y):ItemStack.EMPTY;
+    }
     private final TechTree tree;
     private final GatePanel gate;
     private final ArchivePanel archive;
@@ -47,7 +52,7 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         super.render(g,x,y,f);
         renderTooltip(g,x,y);
         if(tab==1)catalog.tip(g,x,y);
-        else if(tip!=null)g.renderTooltip(font,Component.literal(tip),x,y);
+        else if(tip!=null)CatalogPanel.hint(g,font,tip,x,y);
     }
     @Override protected void renderBg(GuiGraphics g,float f,int x,int y){
         g.pose().pushPose();

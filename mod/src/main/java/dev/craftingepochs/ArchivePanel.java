@@ -16,13 +16,13 @@ final class ArchivePanel {
     static String drawingStatus(ItemStack stack,int known,int job,int waiting){
         if((known&(1<<Plans.MACHINING))!=0)return "已掌握，保留图纸";
         if(job==Plans.MACHINING+1||waiting==Plans.MACHINING+1)return "研究中或已排队，保留图纸";
-        if(!stack.is(DRAWING.get()))return "左槽放入机械加工图纸";
+        if(!stack.is(DRAWING.get()))return "左槽放入精密坯件工艺图纸";
         return "";
     }
     static void drawing(GuiGraphics g,Font f,int known,String status){
         boolean ready=Plans.ready(known,Plans.MACHINING);
         g.renderItem(new ItemStack(DRAWING.get()),51,51);
-        g.drawString(f,"机械加工图纸",73,55,GOLD,false);
+        g.drawString(f,"精密坯件工艺图纸",73,55,GOLD,false);
         g.drawString(f,"用掉一张图纸，直接学会机械加工。",13,76,PAPER,false);
         g.renderItem(new ItemStack(BLANK.get()),12,87);
         g.drawString(f,ready?"学会后就能做精密坯件。":"想做精密坯件，还要学水力或风力。",34,91,ready?MINT:GOLD,false);

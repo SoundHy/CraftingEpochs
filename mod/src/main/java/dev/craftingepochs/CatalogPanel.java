@@ -7,6 +7,7 @@ import java.util.function.IntConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -40,20 +41,35 @@ final class CatalogPanel {
         try{return new HashSet<>(Files.readAllLines(FILE));}
         catch(IOException ignored){return new HashSet<>();}
     }
-    private String key(Product p){return BuiltInRegistries.ITEM.getKey(p.result().asItem()).toString();}
+    private static String key(Product p){return BuiltInRegistries.ITEM.getKey(p.result().asItem()).toString();}
+    static boolean starred(Product p){return stars.contains(key(p));}
+    static void toggleStar(Product p,Inventory bag){
+        var k=key(p);
+        if(!stars.add(k))stars.remove(k);
+        try{Files.write(FILE,stars);}catch(IOException e){
+            bag.player.displayClientMessage(Component.literal("收藏仅在本次游戏有效"),true);
+        }
+    }
     private final CraftMenu work;
     private final boolean portable;
     private static Product tracked;
     private static int trackedKnown;
+    static boolean tracking(){return tracked!=null;}
+    private static int pinTop(){
+        // Leave the vanilla tutorial/recipe toast visible without suppressing notifications.
+        var toast=Minecraft.getInstance().getToasts().getToast(Toast.class, Toast.NO_TOKEN);
+        return toast==null?6:toast.slotCount()*Toast.SLOT_HEIGHT+6;
+    }
+    static int pinBottom(){return tracked==null?0:pinTop()+29+tracked.costs(trackedKnown).length*12;}
     private static java.lang.ref.WeakReference<Inventory> owner=new java.lang.ref.WeakReference<>(null);
     static void hud(GuiGraphics g){
         var mc=Minecraft.getInstance();
         if(tracked==null || mc.player==null || mc.screen!=null || mc.options.hideGui)return;
         var inv=mc.player.getInventory();
         if(owner.get()!=inv){tracked=null;return;}
-        int left=g.guiWidth()-153, y=11;
+        int left=g.guiWidth()-153, top=pinTop(), y=top+5;
         var costs=tracked.costs(trackedKnown);
-        g.fill(left,6,left+147,35+costs.length*12,0xd2162929);
+        g.fill(left,top,left+147,top+29+costs.length*12,0xd2162929);
         g.drawString(mc.font,tracked.name()+" ×"+tracked.count(),left+6,y,GOLD,false);
         g.drawString(mc.font,tracked.site().title,left+6,y+=12,PAPER,false);
         for(var c:costs){
@@ -110,8 +126,19 @@ final class CatalogPanel {
         int i=offset+(y-62)/18*GRID+(x-9)/18;
         return i<rows.size()?rows.get(i):-1;
     }
+    // Match the visible page, including the result and the material rows on the right.
+    ItemStack lookup(int x,int y){
+        if(search.isFocused() || rows.isEmpty())return ItemStack.EMPTY;
+        int index=hovered(x,y);
+        if(index>=0)return new ItemStack(products.get(index).result());
+        if(selected<0 || x<162 || x>=291)return ItemStack.EMPTY;
+        Product p=products.get(selected);
+        if(y>=44 && y<60)return new ItemStack(p.result());
+        Cost[] costs=p.costs(lastKnown);
+        if(y>=62 && y<62+13*costs.length)return new ItemStack(costs[(y-62)/13].item());
+        return ItemStack.EMPTY;
+    }
     void click(int x,int y,int button,int known,IntConsumer send){
-        if(work!=null && work.job()>=0)return;
         if(button==0 && search.mouseClicked(x,y,button)){search.setFocused(true);return;}
         blur();
         if(y>=26 && y<42 && x>=9 && x<9+40*tabs.length){
@@ -124,12 +151,8 @@ final class CatalogPanel {
         if(i>=0){
             selected=i;
             if(button==1){
-                var k=key(products.get(i));
-                if(!stars.add(k))stars.remove(k);
+                toggleStar(products.get(i),bag);
                 lastTick=-1;
-                try{Files.write(FILE,stars);}catch(IOException e){
-                    bag.player.displayClientMessage(Component.literal("收藏仅在本次游戏有效"),true);
-                }
             }
         }else if(selected>=0 && x>=161 && x<291 && y>=127 && y<146 && button==0){
             var plan=products.get(selected);
@@ -172,7 +195,12 @@ final class CatalogPanel {
             g.renderItem(new ItemStack(p.result()),xx+1,yy);
             if(stars.contains(key(p)))g.fill(xx,yy,xx+4,yy+4,GOLD);
             if(index==selected||index==hover)g.renderOutline(xx,yy,18,18,index==selected?GOLD:PAPER);
-            if(index==hover)tooltip=p.name()+" · "+(portable?"便携终端":p.site().title)+" · "+p.use()+(ready?" · 可制作":" · 查看材料")+" · 右键收藏";
+            if(index==hover){
+                var food=new ItemStack(p.result()).get(net.minecraft.core.component.DataComponents.FOOD);
+                String nutrition=food==null?"":" · 饥饿值 +"+food.nutrition();
+                tooltip=p.name()+nutrition+" · "+(portable?"便携终端":p.site().title)+" · "+p.use()
+                    +(ready?" · 可制作":" · 查看材料")+" · 右键收藏";
+            }
         }
         if(rows.isEmpty()){
             label(g,"没有匹配的已解锁配方",12,75,PAPER);
@@ -188,13 +216,15 @@ final class CatalogPanel {
         int yy=62;
         boolean optimized=p.optimized(known);
         for(Cost cost:p.costs(known)){
-            int have=cost.have(bag);
+            int packed=cost.packed(bag), carried=cost.inSlots(bag), have=carried+packed;
+            if(x>=162 && x<291 && y>=yy && y<yy+13)
+                tooltip=cost.label()+" · 普通背包 "+carried+" · 旅行背包 "+packed+" · 优先使用普通背包";
             boolean keep=p.retained(cost,known);
             label(g,cost.label()+(keep?"(保留)":"")+" "+have+"/"+cost.count(),163,yy,have<cost.count()?0xffffa585:MINT);
             yy+=13;
         }
-        boolean ambiguous=p.smithing() && p.base()[0].have(bag)>1;
-        if(ambiguous)label(g,"背包仅留一把待升级工具",163,113,GOLD);
+        boolean ambiguous=p.upgrade() && p.base()[0].have(bag)>1;
+        if(ambiguous)label(g,"随身仅留一件待升级物品",163,113,GOLD);
         else if(p.discount()!=null){
             label(g,optimized?"工具优化已生效":"原版用料 · 可研究节材",163,113,PAPER);
             if(x>=161 && y>=110 && y<126){
@@ -208,15 +238,16 @@ final class CatalogPanel {
             boolean pinned=tracked==p && owner.get()==bag;
             action(g,161,130,p.site().title+(pinned?" · 取消":" · 追踪"),true);
             if(x>=161 && x<291 && y>=127 && y<146)
-                tooltip="在"+p.site().title+"制作 · "+p.site().ticks/20.0+" 秒 · 点击切换材料追踪";
+                tooltip=p.site().title+" · 点击切换材料追踪"+(p.site().kitchen()?" · 到厨具手动投料，行囊材料请先取出":"");
             return;
         }
         if(work!=null && !work.hot()){
             action(g,161,130,"下方需点燃的营火",false);return;
         }
-        action(g,161,130,work==null?"制作":"制作 · "+work.site.ticks/20.0+" 秒",max>0);
+        boolean noSpace=max==0 && p.canMake(bag,known);
+        action(g,161,130,noSpace?"普通背包空间不足":"制作",max>0);
         if(x>=161 && x<291 && y>=127 && y<146)
-            tooltip=max==0?(ambiguous?"请只留一把待升级工具":"缺少原料"):
+            tooltip=max==0?(ambiguous?"普通背包与行囊合计只留一件待升级物品":noSpace?"请为成品和返还物腾出位置":"缺少原料"):
                 "点击制作 "+p.count()+" 个 · Shift + 点击制作 "+max*p.count()+" 个（最多一组）";
     }
     private void action(GuiGraphics g,int left,int width,String text,boolean enabled){
@@ -224,6 +255,17 @@ final class CatalogPanel {
         center(g,font,text,left+width/2,132,enabled?INK:PAPER);
     }
     void tip(GuiGraphics g,int x,int y){
-        if(tooltip!=null)g.renderTooltip(font,Component.literal(tooltip),x,y);
+        hint(g,font,tooltip,x,y);
+    }
+
+    static void hint(GuiGraphics g,Font font,String tip,int x,int y){
+        if(tip==null)return;
+        var lines=new ArrayList<net.minecraft.util.FormattedCharSequence>();
+        int width=Math.max(80,Math.min(164,g.guiWidth()-32));
+        for(String part:tip.split(" · ")){
+            var text=Component.literal(part).withStyle(lines.isEmpty()?net.minecraft.ChatFormatting.GOLD:net.minecraft.ChatFormatting.GRAY);
+            lines.addAll(font.split(text,width));
+        }
+        g.renderTooltip(font,lines,x,y);
     }
 }

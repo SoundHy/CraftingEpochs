@@ -31,7 +31,6 @@ final class TrailDrink extends Item {
         return result;
     }
     @Override public void appendHoverText(ItemStack stack,TooltipContext ctx,List<Component> lines,TooltipFlag flag){
-        lines.add(Component.literal(honey?"蜂蜜茶 · 30 秒内每 5 秒恢复半颗心":"浆果饮 · 60 秒内游泳速度提高 25%"));
-        lines.add(Component.literal("替换上一种饮品 · 保留主餐 · 饮后返还玻璃瓶"));
+        lines.add(Component.literal(honey?"每 5 秒恢复半颗心，持续 30 秒":"游泳速度提高 25%，持续 60 秒"));
     }
 }

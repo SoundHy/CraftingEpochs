@@ -689,7 +689,7 @@ public final class WorkshopTests {
         menu.bag.setItem(1,new ItemStack(FLOUR.get()));
         menu.bag.setItem(2,new ItemStack(Items.COOKED_BEEF));
         int stew=Plans.COUNT+15;
-        h.assertTrue(!produce(h,menu,p,stew) && menu.bag.getItem(0).is(POT.get()),"pottery bypass");
+        h.assertTrue(!produce(h,menu,p,stew) && menu.bag.countItem(POT.get())==1,"pottery bypass");
         var bag=p.getInventory();
         bag.add(new ItemStack(Items.CLAY_BALL,7));
         bag.add(new ItemStack(Items.COAL));
@@ -1858,6 +1858,185 @@ public final class WorkshopTests {
         h.succeed();
     }
     @GameTest(template="test_room")
+    public static void packAssembly(GameTestHelper h){
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=player.getInventory();
+        player.setData(TravelPack.SIZE,54);
+        var pack=TravelPack.storage(player);
+        var pos=h.absolutePos(new BlockPos(2,2,2));
+        h.getLevel().setBlockAndUpdate(pos,ASSEMBLY_BLOCK.get().defaultBlockState());
+        player.setPos(pos.getCenter());
+        var team=Research.of(h.getLevel()).get(player.getUUID(),0);
+        var machine=java.util.Arrays.stream(Plans.MAKE).filter(v->v.result()==MILL).findFirst().orElseThrow();
+        int id=java.util.List.of(Plans.MAKE).indexOf(machine);
+        bag.setItem(5,new ItemStack(Items.OAK_LOG));
+        bag.setItem(35,new ItemStack(FITTING.get(),3));
+        pack.setItem(0,new ItemStack(Items.BIRCH_LOG,5));
+        pack.setItem(53,new ItemStack(SHAFT.get(),2));
+        pack.setItem(38,new ItemStack(FITTING.get(),6));
+        h.assertTrue(!runJob(h,player,pos,WorkSite.ASSEMBLY,id),"pack bypassed tech");
+        team.known=15;
+        h.assertTrue(machine.canMake(bag,team.known) && Plans.logs(1).have(bag)==6,"joined counts");
+        h.assertTrue(runJob(h,player,pos,WorkSite.ASSEMBLY,id),"assembly failed");
+        var remaining=TravelPack.storage(player);
+        h.assertTrue(bag.countItem(MILL.asItem())==1 && bag.countItem(FITTING.get())==0 && bag.countItem(Items.OAK_LOG)==0
+            && remaining.getItem(0).getCount()==3 && remaining.getItem(38).getCount()==6 && remaining.getItem(53).isEmpty(),"wrong payment order");
+        h.assertTrue(!runJob(h,player,pos,WorkSite.ASSEMBLY,id) && TravelPack.storage(player).getItem(0).getCount()==3,"charged missing input");
+        var other=h.makeMockPlayer(GameType.SURVIVAL);
+        h.assertTrue(Plans.logs(1).have(other.getInventory())==0,"shared materials");
+        var restored=h.makeMockPlayer(GameType.SURVIVAL);
+        restored.load(player.saveWithoutId(new CompoundTag()));
+        h.assertTrue(TravelPack.storage(restored).getItem(38).getCount()==6 && TravelPack.storage(restored).getItem(53).isEmpty(),"reload rolled back");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void packStackAndSpace(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);var bag=p.getInventory();
+        p.setData(TravelPack.SIZE,27);
+        var shaft=java.util.Arrays.stream(Plans.MAKE).filter(v->v.result()==SHAFT).findFirst().orElseThrow();
+        TravelPack.storage(p).setItem(26,new ItemStack(Items.BIRCH_LOG,17));
+        for(int i=0;i<36;i++)bag.setItem(i,new ItemStack(Items.STONE,64));
+        h.assertTrue(!shaft.craft(bag,2) && Plans.logs(1).have(bag)==17,"overflow charged");
+        bag.setItem(9,new ItemStack(Items.OAK_LOG));
+        h.assertTrue(shaft.craft(bag,2) && bag.getItem(9).is(SHAFT.get()) && Plans.logs(1).have(bag)==17,"payment frees slot");
+        bag.clearContent();
+        bag.setItem(0,new ItemStack(Items.OAK_LOG,2));
+        h.assertTrue(shaft.stackBatches(bag,2)==16 && shaft.craft(bag,2,Plans.BATCH_STACK)
+            && bag.countItem(SHAFT.get())==64 && TravelPack.storage(p).getItem(26).getCount()==3,"shift cross-pack cap");
+        h.assertTrue(shaft.craft(bag,2,Plans.BATCH_STACK) && bag.countItem(SHAFT.get())==76 && TravelPack.storage(p).isEmpty(),"last batch");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void packTools(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);var bag=p.getInventory();
+        p.setData(TravelPack.SIZE,27);
+        var pack=TravelPack.storage(p);
+        var upgrade=java.util.Arrays.stream(Plans.MAKE).filter(v->v.result()==Items.NETHERITE_PICKAXE).findFirst().orElseThrow();
+        int optimized=1<<Plans.OPTIMIZE;
+        var pick=new ItemStack(Items.DIAMOND_PICKAXE);
+        pick.setDamageValue(17);
+        var enchant=h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+            .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY);
+        pick.enchant(enchant,3);
+        var name=net.minecraft.core.component.DataComponents.CUSTOM_NAME;
+        pick.set(name,net.minecraft.network.chat.Component.literal("Deep"));
+        pack.setItem(2,pick);
+        pack.setItem(6,new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+        pack.setItem(9,new ItemStack(Items.NETHERITE_INGOT));
+        bag.setItem(0,new ItemStack(Items.DIAMOND_PICKAXE));
+        h.assertTrue(!upgrade.craft(bag,optimized) && TravelPack.storage(p).getItem(9).getCount()==1,"ambiguous upgrade");
+        bag.clearContent();
+        var rod=new ItemStack(Items.FISHING_ROD);
+        rod.set(name,net.minecraft.network.chat.Component.literal("Keep"));
+        pack.setItem(3,rod);
+        var summary=TravelPack.materialSummary(p.getData(TravelPack.CONTENTS));
+        h.assertTrue(!summary.stream().anyMatch(s->s.is(Items.FISHING_ROD)||s.has(name))
+            && summary.stream().anyMatch(s->s.is(Items.DIAMOND_PICKAXE)),"unsafe preview");
+        h.assertTrue(upgrade.craft(bag,optimized) && bag.items.stream().anyMatch(s->s.is(Items.NETHERITE_PICKAXE)
+            && s.getDamageValue()==17 && s.has(name) && s.getEnchantments().getLevel(enchant)==3),"upgrade lost components");
+        var left=TravelPack.storage(p);
+        h.assertTrue(left.getItem(6).getCount()==1 && left.getItem(2).isEmpty() && left.getItem(9).isEmpty()
+            && ItemStack.matches(left.getItem(3),rod),"template or protected item lost");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void packResearchAndRepair(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);var bag=p.getInventory();
+        p.setData(TravelPack.SIZE,27);
+        var pack=TravelPack.storage(p);
+        pack.setItem(0,new ItemStack(Items.OAK_LOG,2));
+        pack.setItem(1,new ItemStack(Items.COBBLESTONE,3));
+        var research=new Research();
+        h.assertTrue(!research.submit(p,0,0) && Plans.logs(1).have(bag)==2,"partial study charge");
+        bag.setItem(10,new ItemStack(Items.COBBLESTONE));
+        h.assertTrue(research.submit(p,0,0) && bag.isEmpty() && TravelPack.storage(p).isEmpty(),"study payment");
+        var tool=new ItemStack(Items.IRON_PICKAXE);
+        tool.setDamageValue(5);
+        TravelPack.storage(p).setItem(7,new ItemStack(Items.IRON_INGOT));
+        h.assertTrue(FieldTools.quote(tool,bag,0).ok(),"missing repair preview");
+        FieldTools.repair(bag,0,tool);
+        h.assertTrue(!tool.isDamaged() && TravelPack.storage(p).isEmpty(),"pack repair");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void manualOven(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=p.getInventory();
+        p.setData(TravelPack.SIZE,27);
+        var pack=TravelPack.storage(p);
+        pack.setItem(0,new ItemStack(FLOUR.get(),4));
+        pack.setItem(1,new ItemStack(Items.HONEY_BOTTLE,2));
+        pack.setItem(2,new ItemStack(Items.CHARCOAL,2));
+        var pos=h.absolutePos(new BlockPos(2,2,2));
+        var l=h.getLevel();
+        l.setBlockAndUpdate(pos,OVEN_BLOCK.get().defaultBlockState());
+        p.setPos(pos.getCenter());
+        var team=Research.of(l).get(p.getUUID(),l.getGameTime());
+        team.known=1<<Plans.PROVISIONS;
+        team.honeyRecipe=true;
+        int id=indexFor(HONEY_LOAF);
+        var menu=new CraftMenu(2,bag,pos,WorkSite.OVEN);
+        var tray=menu.kitchen;
+        bag.setItem(9,new ItemStack(FLOUR.get(),4));
+        bag.setItem(10,new ItemStack(Items.HONEY_BOTTLE,2));
+        bag.setItem(11,new ItemStack(Items.CHARCOAL,2));
+        h.assertTrue(!Plans.MAKE[id].craft(bag,team.catalogue()) && !menu.clickMenuButton(p,id)
+            && bag.countItem(FLOUR.get())==4,"auto-fed kitchen");
+        h.assertTrue(!menu.getSlot(36).mayPlace(bag.getItem(11)) && !menu.getSlot(38).mayPlace(bag.getItem(9))
+            && !menu.getSlot(39).mayPlace(bag.getItem(9)) && !menu.getSlot(40).mayPlace(bag.getItem(9)),"wrong slot access");
+        menu.quickMoveStack(p,1);
+        menu.quickMoveStack(p,0);
+        h.assertTrue(!menu.clickMenuButton(p,id) && tray.inputs.countItem(FLOUR.get())==4,"took fuel from inventory");
+        menu.quickMoveStack(p,2);
+        h.assertTrue(tray.inputs.getItem(2).is(Items.CHARCOAL) && !menu.clickMenuButton(p,indexFor(Items.BREAD))
+            && !menu.clickMenuButton(p,id+Plans.BATCH_EIGHT),"wrong recipe or batch");
+        tray.outputs.setItem(1,new ItemStack(Items.GLASS_BOTTLE,64));
+        h.assertTrue(!menu.clickMenuButton(p,id) && tray.inputs.countItem(Items.HONEY_BOTTLE)==2,"bottle overflow");
+        tray.outputs.removeItem(1,1);
+        h.assertTrue(menu.clickMenuButton(p,id+Plans.BATCH_STACK) && tray.outputs.countItem(HONEY_LOAF.get())==2
+            && tray.outputs.countItem(Items.GLASS_BOTTLE)==64 && tray.inputs.countItem(Items.CHARCOAL)==1,"bottle batch cap");
+        menu.quickMoveStack(p,40);
+        h.assertTrue(menu.clickMenuButton(p,id) && tray.inputs.isEmpty() && !menu.clickMenuButton(p,id),"double charge");
+        menu.quickMoveStack(p,39);
+        h.assertTrue(bag.countItem(HONEY_LOAF.get())==4 && tray.outputs.countItem(Items.GLASS_BOTTLE)==1
+            && TravelPack.storage(p).countItem(FLOUR.get())==4 && TravelPack.storage(p).countItem(Items.CHARCOAL)==2,"pack or result changed");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void kitchenAllRecipes(GameTestHelper h){
+        int known=((1<<Plans.COUNT)-1)|Plans.HONEY_KNOWN;
+        for(var plan:Plans.MAKE)if(plan.site().kitchen()){
+            var tray=new KitchenTray(plan.site());
+            for(var c:plan.costs(known)){
+                var stack=new ItemStack(c.item(),c.count()*2);
+                int i=0;
+                while(i<3 && (!tray.inputs.getItem(i).isEmpty() || !tray.accepts(i,stack)))i++;
+                h.assertTrue(i<3,"unplaceable ingredient "+plan.name());
+                tray.inputs.setItem(i,stack);
+            }
+            h.assertTrue(tray.cook(plan,0,true,false)==0,"locked kitchen recipe");
+            tray.outputs.setItem(0,new ItemStack(Items.STONE));
+            h.assertTrue(tray.cook(plan,known,true,false)==0,"overwrote output");
+            tray.outputs.clearContent();
+            int limit=Math.min(2,new ItemStack(plan.result()).getMaxStackSize()/plan.count());
+            h.assertTrue(tray.cook(plan,known,true,true)==limit
+                && tray.outputs.countItem(plan.result().asItem())==limit*plan.count(),"kitchen batch "+plan.name());
+            if(limit==1){
+                h.assertTrue(tray.cook(plan,known,true,false)==0,"stacked non-stackable meal");
+                tray.outputs.removeItem(0,1);
+                h.assertTrue(tray.cook(plan,known,true,false)==1,"second serving lost");
+            }
+            h.assertTrue(tray.inputs.isEmpty(),"unpaid meal");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
     public static void packTerminal(GameTestHelper h){
         var p=h.makeMockPlayer(GameType.SURVIVAL);var bag=p.getInventory();
         p.setData(TravelPack.SIZE,27);
@@ -1929,12 +2108,19 @@ public final class WorkshopTests {
     }
     private static boolean runJob(GameTestHelper h,net.minecraft.world.entity.player.Player p,BlockPos pos,WorkSite site,int id){
         var station=new CraftMenu(8,p.getInventory(),pos,site);
-        if(!station.clickMenuButton(p,id))return false;
-        int ticks=station.duration();
-        for(int i=1;i<=ticks;i++)station.tick(h.getLevel().getGameTime()+i);
-        h.assertTrue(station.job()==-1,"unfinished "+site);
+        if(station.kitchen!=null){
+            for(var cost:Plans.MAKE[id&255].costs(station.known())){
+                for(int i=0;i<36;i++)if(cost.match(station.slots.get(i).getItem())){
+                    station.quickMoveStack(p,i);
+                    break;
+                }
+            }
+        }
+        boolean ok=station.clickMenuButton(p,id);
+        // Mock players do not receive vanilla clearContainer returns. Explicitly collect every stack.
+        for(int i=36;i<station.slots.size();i++)station.quickMoveStack(p,i);
         station.removed(p);
-        return true;
+        return ok;
     }
 
     @GameTest(template="test_room")
@@ -1949,18 +2135,20 @@ public final class WorkshopTests {
         l.setBlockAndUpdate(pos,KETTLE_BLOCK.get().defaultBlockState());
         bag.add(new ItemStack(POT.get()));bag.add(new ItemStack(FLOUR.get()));bag.add(new ItemStack(Items.COOKED_BEEF));
         var menu=new CraftMenu(2,bag,pos,WorkSite.KETTLE);
-        h.assertTrue(!menu.clickMenuButton(p,15),"cold pot");
+        for(int i=27;i<30;i++)menu.quickMoveStack(p,i);
+        h.assertTrue(!menu.clickMenuButton(p,15) && menu.kitchen.inputs.countItem(POT.get())==1,"cold pot");
         l.setBlockAndUpdate(pos.below(),Blocks.CAMPFIRE.defaultBlockState());
-        h.assertTrue(menu.clickMenuButton(p,15) && !menu.clickMenuButton(p,15),"queue re-entry");
+        h.assertTrue(menu.clickMenuButton(p,15) && menu.kitchen.outputs.countItem(STEW.get())==1 && bag.countItem(STEW.get())==0,"missing serving");
+        menu.quickMoveStack(p,39);
+        h.assertTrue(bag.countItem(STEW.get())==1 && bag.countItem(POT.get())==0,"collect stew");
+        h.assertTrue(!menu.clickMenuButton(p,15),"charged twice");
         long now=l.getGameTime();
-        menu.tick(++now);
+        bag.add(new ItemStack(POT.get()));bag.add(new ItemStack(FLOUR.get()));bag.add(new ItemStack(Items.COOKED_BEEF));
         l.setBlockAndUpdate(pos.below(),Blocks.AIR.defaultBlockState());
-        for(int i=0;i<100;i++)menu.tick(++now);
-        h.assertTrue(menu.progress()==1 && bag.countItem(POT.get())==1,"cold pot charged");
+        h.assertTrue(!menu.clickMenuButton(p,15) && bag.countItem(POT.get())==1,"cold pot charged");
         menu.removed(p);
         l.setBlockAndUpdate(pos.below(),Blocks.CAMPFIRE.defaultBlockState());
         h.assertTrue(!menu.clickMenuButton(p,15) && bag.countItem(POT.get())==1,"closed pot");
-        h.assertTrue(runJob(h,p,pos,WorkSite.KETTLE,15) && bag.countItem(STEW.get())==1,"no stew");
         l.setBlockAndUpdate(pos,OVEN_BLOCK.get().defaultBlockState());
         int loaf=0;
         for(int i=0;i<Plans.MAKE.length;i++)if(Plans.MAKE[i].result()==HONEY_LOAF)loaf=i;
@@ -1990,13 +2178,12 @@ public final class WorkshopTests {
         bag.add(new ItemStack(Items.OAK_LOG,20));bag.add(new ItemStack(Items.IRON_INGOT));bag.add(new ItemStack(WRENCH.get()));
         var menu=new CraftMenu(2,bag,pos,WorkSite.ASSEMBLY);
         h.assertTrue(!menu.clickMenuButton(p,2) && menu.clickMenuButton(p,1),"wrong site");
-        h.assertTrue(menu.clickMenuButton(p,CraftMenu.ASSIST) && !menu.clickMenuButton(p,CraftMenu.ASSIST) && menu.progress()==8,"assist cooldown");
-        h.assertTrue(menu.clickMenuButton(p,CraftMenu.CANCEL) && bag.countItem(Items.OAK_LOG)==20,"cancel cost");
-        h.assertTrue(runJob(h,p,pos,WorkSite.ASSEMBLY,1+Plans.BATCH_STACK) && bag.countItem(SHAFT.get())==64,"stack order");
+        h.assertTrue(bag.countItem(SHAFT.get())==4 && bag.countItem(Items.OAK_LOG)==19,"instant output");
+        h.assertTrue(!menu.clickMenuButton(p,250) && !menu.clickMenuButton(p,251),"obsolete job buttons");
+        h.assertTrue(runJob(h,p,pos,WorkSite.ASSEMBLY,1+Plans.BATCH_STACK) && bag.countItem(SHAFT.get())==68,"stack order");
         h.assertTrue(menu.clickMenuButton(p,1),"next job");
         l.setBlockAndUpdate(pos,MILL.get().defaultBlockState());
-        menu.tick(l.getGameTime()+1);
-        h.assertTrue(!menu.stillValid(p) && bag.countItem(Items.OAK_LOG)==4,"broken station");
+        h.assertTrue(!menu.clickMenuButton(p,1) && bag.countItem(Items.OAK_LOG)==2,"broken station");
         Workshop mill=(Workshop)l.getBlockEntity(pos);
         mill.assign(p);
         mill.items.setStackInSlot(0,new ItemStack(Items.TERRACOTTA));
@@ -2008,6 +2195,85 @@ public final class WorkshopTests {
         }
         var out=mill.items.getStackInSlot(2);
         h.assertTrue(out.is(TILES.asItem()) && out.getCount()==2,"finished tiles");
+        h.succeed();
+    }
+    private static int indexFor(net.minecraft.world.level.ItemLike item){
+        for(int i=0;i<Plans.MAKE.length;i++)if(Plans.MAKE[i].result()==item)return i;
+        throw new AssertionError("missing plan "+item);
+    }
+
+    @GameTest(template="test_room")
+    public static void instantDeskAndHooks(GameTestHelper h){
+        var l=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(3,1,3));
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var bag=p.getInventory();
+        p.setPos(pos.east().getCenter());
+        var team=Research.of(l).get(p.getUUID(),l.getGameTime());
+        l.setBlockAndUpdate(pos,DESK.get().defaultBlockState());
+        var desk=new BenchMenu(1,bag,(Workshop)l.getBlockEntity(pos));
+        int button=Plans.COUNT+indexFor(ASSEMBLY_BLOCK);
+        bag.add(new ItemStack(Items.CRAFTING_TABLE));
+        bag.add(new ItemStack(Items.BIRCH_LOG,2));
+        team.known=0;
+        h.assertTrue(!desk.clickMenuButton(p,button),"desk bypassed research");
+        team.known=1;
+        h.assertTrue(desk.clickMenuButton(p,button) && bag.countItem(ASSEMBLY_BLOCK.asItem())==1
+            && bag.countItem(Items.CRAFTING_TABLE)==0 && bag.countItem(Items.BIRCH_LOG)==0,"desk assembly");
+        l.setBlockAndUpdate(pos,ASSEMBLY_BLOCK.get().defaultBlockState());
+        var m=new CraftMenu(2,bag,pos,WorkSite.ASSEMBLY);
+        var hook=new ItemStack(HOOK.get());
+        hook.setDamageValue(22);
+        hook.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("river"));
+        bag.add(hook);bag.add(new ItemStack(BEARING.get()));bag.add(new ItemStack(Items.STRING,2));
+        int swing=indexFor(SWING_HOOK);
+        h.assertTrue(!m.clickMenuButton(p,swing),"early swing");
+        team.known=(1<<Plans.COUNT)-1;
+        h.assertTrue(m.clickMenuButton(p,swing) && bag.countItem(HOOK.get())==0 && bag.countItem(SWING_HOOK.get())==1,"upgrade 1");
+        bag.add(new ItemStack(PRECISION.get()));bag.add(new ItemStack(GEAR.get(),2));
+        h.assertTrue(m.clickMenuButton(p,indexFor(REEL_HOOK)) && bag.countItem(SWING_HOOK.get())==0,"upgrade 2");
+        var upgraded=bag.items.stream().filter(it->it.is(REEL_HOOK.get())).findFirst().orElseThrow();
+        h.assertTrue(upgraded.getDamageValue()==22 && upgraded.getHoverName().getString().equals("river"),"lost components");
+        h.assertTrue(FieldTools.quote(upgraded,bag,team.known).cost().item()==Items.IRON_INGOT,"repair consumes hook");
+        h.succeed();
+    }
+
+    @GameTest(template="test_room")
+    public static void grapple(GameTestHelper h){
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var l=h.getLevel();
+        var start=h.absolutePos(new BlockPos(3,1,1));
+        var wall=start.south(5).above();
+        l.setBlockAndUpdate(wall,Blocks.STONE.defaultBlockState());
+        p.setPos(start.getBottomCenter());p.setYRot(0);p.setXRot(0);
+        var hand=InteractionHand.MAIN_HAND;
+        p.setItemInHand(hand,new ItemStack(SWING_HOOK.get()));
+        SWING_HOOK.get().use(l,p,hand);
+        h.assertTrue(p.isUsingItem() && p.hasData(SwingHook.LINE),"missing anchor");
+        var rope=p.getData(SwingHook.LINE);
+        double before=rope.length;
+        SwingHook.input(p,0,1,1);
+        h.assertTrue(rope.length==before,"winding without reel");
+        SWING_HOOK.get().onUseTick(l,p,p.getUseItem(),72000);
+        var momentum=p.getDeltaMovement();
+        h.assertTrue(momentum.x>0 && momentum.length()<1.36,"directional swing");
+        p.releaseUsingItem();
+        h.assertTrue(!p.hasData(SwingHook.LINE) && p.getDeltaMovement().equals(momentum),"release lost velocity");
+        p.setItemInHand(hand,new ItemStack(REEL_HOOK.get()));
+        REEL_HOOK.get().use(l,p,hand);
+        var winch=p.getData(SwingHook.LINE);
+        SwingHook.input(p,0,0,1);
+        h.assertTrue(winch.length<before,"reel failed");
+        double shorter=winch.length;
+        SwingHook.input(p,0,0,1);
+        h.assertTrue(winch.length==shorter,"unbounded input");
+        for(int i=1;i<=30;i++)winch.control(l.getGameTime()+i*2,0,0,-1,true);
+        h.assertTrue(winch.length==18,"maximum length");
+        for(int i=31;i<=64;i++)winch.control(l.getGameTime()+i*2,0,0,1,true);
+        h.assertTrue(winch.length==2,"minimum length");
+        l.removeBlock(wall,false);
+        REEL_HOOK.get().onUseTick(l,p,p.getUseItem(),71999);
+        h.assertTrue(!p.isUsingItem() && !p.hasData(SwingHook.LINE),"lost surface");
         h.succeed();
     }
 }

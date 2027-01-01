@@ -5,22 +5,26 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import static dev.craftingepochs.Plans.*;
 
 import static dev.craftingepochs.BenchScreen.*;
 
 final class CraftScreen extends AbstractContainerScreen<CraftMenu> {
     private final CatalogPanel catalog;
+    private final KitchenPanel kitchen;
+    ItemStack lookup(int x,int y){
+        return kitchen!=null?kitchen.lookup(x,y):catalog.lookup(x,y);
+    }
     CraftScreen(CraftMenu m,Inventory inv,Component title){
         super(m,inv,title);
         imageWidth=300;imageHeight=236;
-        catalog=new CatalogPanel(inv,false,m);
+        kitchen=m.kitchen==null?null:new KitchenPanel(m);
+        catalog=kitchen==null?new CatalogPanel(inv,false,m):null;
     }
-    @Override public void removed(){catalog.save();PageMemory.flush();super.removed();}
+    @Override public void removed(){if(catalog!=null){catalog.save();PageMemory.flush();}super.removed();}
     @Override public void render(GuiGraphics g,int x,int y,float f){
         super.render(g,x,y,f);
         renderTooltip(g,x,y);
-        if(menu.job()<0)catalog.tip(g,x,y);
+        if(kitchen!=null)kitchen.tip(g,font,x,y);else catalog.tip(g,x,y);
     }
     @Override protected void renderBg(GuiGraphics g,float f,int x,int y){
         g.pose().pushPose();
@@ -38,54 +42,35 @@ final class CraftScreen extends AbstractContainerScreen<CraftMenu> {
     }
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,menu.site.title,10,11,GOLD,false);
-        int id=menu.job();
-        if(id<0){
-            String hint=switch(menu.site){
-                case KETTLE->menu.hot()?"营火已点燃 · 熄火暂停":"下方需要点燃的营火";
-                case OVEN->"每份配方消耗 1 煤或木炭";
-                default->"背包带扳手可手动加速";
-            };
-            g.drawString(font,hint,90,11,menu.hot()?MINT:GOLD,false);
-            catalog.draw(g,mx-leftPos,my-topPos,menu.known());
+        if(kitchen!=null){
+            kitchen.draw(g,font,mx-leftPos,my-topPos);
             return;
         }
-        var plan=MAKE[id];
-        center(g,font,menu.hot()?"制作中 · 关窗取消且不扣料":"已暂停 · 需重新点火",172,11,PAPER);
-        g.renderItem(new ItemStack(plan.result()),142,33);
-        center(g,font,plan.name()+" ×"+menu.runs()*plan.count(),150,55,GOLD);
-        g.fill(48,71,252,78,0xff101919);
-        g.fill(48,71,48+204*menu.progress()/Math.max(1,menu.duration()),78,MINT);
-        if(menu.toolWork()){
-            boolean wrench=menu.bag.countItem(Epochs.WRENCH.get())>0;
-            g.fill(48,89,147,110,wrench?GOLD:0xff425754);
-            center(g,font,wrench?"扳手加速":"需携带扳手",97,95,wrench?INK:PAPER);
-        }
-        g.fill(153,89,252,110,0xff874636);
-        center(g,font,"取消制作",202,95,PAPER);
-        center(g,font,"完成时扣料 · 成品放入背包",150,123,MINT);
+        g.drawString(font,"点击制作 · Shift + 点击最多一组",90,11,MINT,false);
+        catalog.draw(g,mx-leftPos,my-topPos,menu.known());
     }
     private void send(int id){minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id);}
     @Override public boolean mouseClicked(double mx,double my,int b){
         int x=(int)mx-leftPos,y=(int)my-topPos;
+        if(kitchen!=null){
+            if(menu.getCarried().isEmpty() && kitchen.click(x,y,b,hasShiftDown(),this::send))return true;
+            return super.mouseClicked(mx,my,b);
+        }
         if(x>=0 && x<imageWidth && y>=0 && y<149){
-            if(menu.job()<0)catalog.click(x,y,b,menu.known(),this::send);
-            else if(b==0 && y>=89 && y<110){
-                if(x>=48 && x<147 && menu.toolWork())send(CraftMenu.ASSIST);
-                if(x>=153 && x<252)send(CraftMenu.CANCEL);
-            }
+            catalog.click(x,y,b,menu.known(),this::send);
             return true;
         }
         catalog.blur();
         return super.mouseClicked(mx,my,b);
     }
     @Override public boolean keyPressed(int k,int scan,int mods){
-        return menu.job()<0 && catalog.key(k,scan,mods)||super.keyPressed(k,scan,mods);
+        return catalog!=null && catalog.key(k,scan,mods)||super.keyPressed(k,scan,mods);
     }
     @Override public boolean charTyped(char c,int mods){
-        return menu.job()<0 && catalog.character(c,mods)||super.charTyped(c,mods);
+        return catalog!=null && catalog.character(c,mods)||super.charTyped(c,mods);
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
-        if(menu.job()<0 && y<topPos+149){catalog.page(dy<0?1:-1);return true;}
+        if(catalog!=null && y<topPos+149){catalog.page(dy<0?1:-1);return true;}
         return super.mouseScrolled(x,y,dx,dy);
     }
 }

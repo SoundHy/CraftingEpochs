@@ -62,9 +62,9 @@ final class Research extends SavedData {
         if(id<0 || id>=Plans.COUNT)return false;
         var t=get(p.getUUID(),tick);
         if(!p.isCreative() && !t.instant)
-            return start(p.getUUID(),tick,id,()->Plans.pay(p.getInventory(),Plans.STUDY[id]));
+            return start(p.getUUID(),tick,id,()->MaterialOrder.pay(p.getInventory(),Plans.STUDY[id]));
         if(t.learned(id) || !t.ready(id) || t.job==id || t.waiting==id)return false;
-        if(!p.isCreative() && !Plans.pay(p.getInventory(),Plans.STUDY[id]))return false;
+        if(!p.isCreative() && !MaterialOrder.pay(p.getInventory(),Plans.STUDY[id]))return false;
         t.known|=1<<id;
         setDirty();
         return true;
@@ -114,8 +114,8 @@ final class Research extends SavedData {
         Team team=get(player,now);
         if(team.learned(Plans.MACHINING))return "已掌握机械加工，图纸保留";
         if(team.job==Plans.MACHINING || team.waiting==Plans.MACHINING)return "正在研究机械加工，图纸保留";
-        if(!Plans.pay(bag,new Plans.Cost[]{Plans.c(Epochs.DRAWING,1,"机械加工图纸")}))
-            return "需要机械加工图纸";
+        if(!Plans.pay(bag,new Plans.Cost[]{Plans.c(Epochs.DRAWING,1,"精密坯件工艺图纸")}))
+            return "需要精密坯件工艺图纸";
         team.known|=1<<Plans.MACHINING;
         team.fromDrawing=true;
         setDirty();

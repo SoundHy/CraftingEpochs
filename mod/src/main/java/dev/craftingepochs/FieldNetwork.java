@@ -40,8 +40,15 @@ final class FieldNetwork {
             p.displayClientMessage(Component.literal(result),true);
         }
     }
+    record RopeInput(int forward,int strafe,int wind) implements CustomPacketPayload {
+        static final Type<RopeInput> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(Epochs.ID,"rope_input"));
+        public Type<RopeInput> type(){return TYPE;}
+    }
     static void register(RegisterPayloadHandlersEvent e){
-        var r=e.registrar("3");
+        var r=e.registrar("4");
+        r.playToServer(RopeInput.TYPE,StreamCodec.composite(ByteBufCodecs.VAR_INT,RopeInput::forward,
+            ByteBufCodecs.VAR_INT,RopeInput::strafe,ByteBufCodecs.VAR_INT,RopeInput::wind,RopeInput::new),
+            (msg,c)->SwingHook.input(c.player(),msg.forward(),msg.strafe(),msg.wind()));
         r.playToServer(Shortcut.TYPE,StreamCodec.composite(ByteBufCodecs.BOOL,Shortcut::map,Shortcut::new),
             (s,c)->s.handle((ServerPlayer)c.player()));
         r.playBidirectional(Edit.TYPE,codec(),(s,c)->{

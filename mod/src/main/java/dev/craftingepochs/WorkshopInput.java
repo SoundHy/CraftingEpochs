@@ -20,6 +20,7 @@ public final class WorkshopInput {
     @SubscribeEvent public static void keys(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();
         if(!mc.options.keyUse.isDown())held=false;
+        if(mc.player!=null && mc.player.tickCount%2==0)ropeInput(0);
         if(preview!=null && (mc.level!=preview.world || mc.level.getGameTime()>=preview.until))preview=null;
         for(var key:new KeyMapping[]{PACK,MAP})while(key.consumeClick()){
             if(mc.screen==null&&mc.player!=null&&!mc.player.isSpectator()&&mc.player.isAlive())
@@ -33,6 +34,21 @@ public final class WorkshopInput {
             if(held){e.setCanceled(true);e.setSwingHand(false);}
             held=true;
         }
+    }
+    private static int axis(KeyMapping positive,KeyMapping negative){
+        return (positive.isDown()?1:0)-(negative.isDown()?1:0);
+    }
+    private static boolean ropeInput(int wind){
+        var mc=Minecraft.getInstance();
+        var p=mc.player;
+        if(p==null || mc.screen!=null || !p.isUsingItem() || !p.hasData(SwingHook.LINE)
+            || !(p.getUseItem().getItem() instanceof SwingHook hook) || wind!=0 && !hook.reel)return false;
+        var o=mc.options;
+        PacketDistributor.sendToServer(new FieldNetwork.RopeInput(axis(o.keyUp,o.keyDown),axis(o.keyLeft,o.keyRight),wind));
+        return true;
+    }
+    @SubscribeEvent public static void scroll(InputEvent.MouseScrollingEvent event){
+        if(event.getScrollDeltaY()!=0 && ropeInput(event.getScrollDeltaY()>0?1:-1))event.setCanceled(true);
     }
     static void project(BenchMenu m){
         var level=Minecraft.getInstance().level;

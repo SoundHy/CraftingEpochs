@@ -33,7 +33,7 @@ final class WorkshopTabs {
             add(out, SHAFT, FITTING, GEAR, BLANK, PRECISION, BEARING, PIPE, RATED, VALVE,
                 RAW_MOLD, MOLD, GRIT, LINING));
         var expedition = tab("expedition", parts, HOOK, (params, out) ->
-            add(out, PACK, FLAG, SIGNAL, HOOK, THERMAL, RECALL, DAGGER, HAMMER,
+            add(out, PACK, FLAG, SIGNAL, HOOK, SWING_HOOK, REEL_HOOK, THERMAL, RECALL, DAGGER, HAMMER,
                 HUNTER_CHESTPLATE, HUNTER_BOOTS, RANGER_CHESTPLATE, RANGER_BOOTS,
                 KNIGHT_CHESTPLATE, KNIGHT_BOOTS, RUNNER_CHESTPLATE, RUNNER_BOOTS, LAMP, BELT, MITT));
         tab("living", expedition, STEW, (params, out) ->
